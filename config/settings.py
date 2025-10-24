@@ -125,7 +125,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Dubai'
 
 USE_I18N = True
 
@@ -138,7 +138,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 EMAIL_BACKEND = env('EMAIL_BACKEND')
-TIME_ZONE = env('TIME_ZONE', default='UTC')
+TIME_ZONE = env('TIME_ZONE', default='Asia/Dubai')
 USE_TZ = True
 
 

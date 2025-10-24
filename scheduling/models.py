@@ -1,6 +1,8 @@
+# scheduling/models.py
 from django.db import models
 from django.conf import settings
 from catalog.models import Course
+from django.db.models import Q, F
 
 class AvailabilitySlot(models.Model):
     STATUS = [('OPEN','Open'),('CANCELED','Canceled')]
@@ -8,16 +10,9 @@ class AvailabilitySlot(models.Model):
     start_at = models.DateTimeField()
     end_at = models.DateTimeField()
     status = models.CharField(max_length=10, choices=STATUS, default='OPEN')
-    class Meta: unique_together = ('tutor','start_at','end_at')
-
-class Meta:
-    constraints = [
-        models.UniqueConstraint(
-            fields=['slot'],
-            condition=models.Q(status='CONFIRMED'),
-            name='unique_confirmed_booking_per_slot',
-        ),
-    ]
+    granularity_minutes = models.PositiveSmallIntegerField(default=15)  # NEW: booking step
+    class Meta:
+        unique_together = ('tutor','start_at','end_at')
 
 class Booking(models.Model):
     STATUS = [
@@ -30,6 +25,27 @@ class Booking(models.Model):
     tutor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='tutor_bookings', limit_choices_to={'role':'TUTOR'})
     course = models.ForeignKey(Course, on_delete=models.PROTECT)
     slot = models.ForeignKey(AvailabilitySlot, on_delete=models.PROTECT)
+
+    # NEW: sub-interval within the slot
+    start_at = models.DateTimeField()
+    end_at   = models.DateTimeField()
+
     status = models.CharField(max_length=24, choices=STATUS, default='CONFIRMED')
     cancel_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                check=Q(end_at__gt=F('start_at')),
+                name='valid_booking_duration'
+            ),
+            #models.ExclusionConstraint(
+              #  name="prevent_overlapping_bookings",
+               # expressions=[
+                #    ('slot', '='), 
+                #    ('start_at', 'OVERLAPS'),
+                #    ('end_at', 'OVERLAPS')
+                #],
+            #)
+        ]
