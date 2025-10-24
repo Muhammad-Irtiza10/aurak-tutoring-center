@@ -7,11 +7,17 @@ from rest_framework import viewsets, filters
 from .serializers import AvailabilitySlotSerializer, BookingSerializer
 from rest_framework import status as http_status
 from django.core.mail import send_mail
+from django.utils.timezone import now
 
 class AvailabilitySlotViewSet(viewsets.ModelViewSet):
     queryset = AvailabilitySlot.objects.all()
     serializer_class = AvailabilitySlotSerializer
 
+    def get_queryset(self):
+        return AvailabilitySlot.objects.filter(
+            start_at__gte=now(),
+            status='OPEN'
+        )
 
 class BookingViewSet(viewsets.ModelViewSet):
     queryset = Booking.objects.all()
