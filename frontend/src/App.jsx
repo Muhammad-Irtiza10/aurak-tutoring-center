@@ -14,6 +14,68 @@ import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, Messag
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
+// ------- DEMO MODE (turn off later) -------
+const DEMO = true;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// Subjects
+const demoSubjects = [
+  { id: 1, name: "Calculus I", description: "Limits · derivatives · intro integrals", department: "Math" },
+  { id: 2, name: "Calculus II", description: "Integration techniques · series", department: "Math" },
+  { id: 3, name: "Linear Algebra", description: "Matrices · vectors · eigenvalues", department: "Math" },
+  { id: 4, name: "Discrete Structures", description: "Logic · sets · combinatorics", department: "CS" },
+  { id: 5, name: "Intro to Programming", description: "Python basics · problem solving", department: "CS" },
+  { id: 6, name: "Data Structures", description: "Stacks · queues · trees · graphs", department: "CS" },
+  { id: 7, name: "Database Systems", description: "ERD · SQL · normalization", department: "CS" },
+  { id: 8, name: "Physics I", description: "Kinematics · Newton’s laws", department: "Physics" },
+];
+
+// Tutors (map some to subjects via demoTeaches)
+const demoTutors = [
+  { id: 101, name: "Omar Nassar",   email: "omar@aurak.edu",   bio: "Calculus specialist and exam coach.", avg_rating: 5, rate: 80, avatar_url: "https://i.pravatar.cc/150?img=15" },
+  { id: 102, name: "Fatima Al Qasimi", email: "fatima@aurak.edu", bio: "Data Structures & Algorithms mentor.", avg_rating: 4.6, rate: 90, avatar_url: "https://i.pravatar.cc/150?img=47" },
+  { id: 103, name: "Khaled Rahman", email: "khaled@aurak.edu", bio: "Linear Algebra with intuitive visuals.", avg_rating: 4.8, rate: 75, avatar_url: "https://i.pravatar.cc/150?img=5" },
+  { id: 104, name: "Maryam Haddad", email: "maryam@aurak.edu", bio: "Python and DB fundamentals for beginners.", avg_rating: 4.9, rate: 85, avatar_url: "https://i.pravatar.cc/150?img=32" },
+  { id: 105, name: "Rashid Al Amiri", email: "rashid@aurak.edu", bio: "Physics with practical examples.", avg_rating: 4.4, rate: 70, avatar_url: "https://i.pravatar.cc/150?img=22" },
+];
+
+const demoTeaches = {
+  101: [1, 2],         // Omar → Calc I & II
+  102: [6],            // Fatima → Data Structures
+  103: [3, 4],         // Khaled → Linear Algebra, Discrete
+  104: [5, 7],         // Maryam → Python, Databases
+  105: [8],            // Rashid → Physics I
+};
+
+// Reviews
+const demoReviews = [
+  { id: 1, tutor: 101, reviewer_name: "Nour A.",   rating: 5, comment: "Super helpful! Clear steps and tips." , created_at: "2025-10-20T10:00:00Z" },
+  { id: 2, tutor: 102, reviewer_name: "Hamad R.",  rating: 4, comment: "Great practice problems, explained well.", created_at: "2025-10-17T18:00:00Z" },
+  { id: 3, tutor: 104, reviewer_name: "Sara K.",   rating: 5, comment: "Made Python loops finally click!",      created_at: "2025-10-11T15:30:00Z" },
+  { id: 4, tutor: 103, reviewer_name: "Ali M.",    rating: 5, comment: "Matrices and eigenvalues made easy.",    created_at: "2025-09-28T09:45:00Z" },
+  { id: 5, tutor: 101, reviewer_name: "Leen T.",   rating: 4, comment: "Great pace for Calc II series.",         created_at: "2025-09-20T16:10:00Z" },
+];
+
+// Availability: generate slots for the next 3 days
+const iso = (d) => new Date(d).toISOString();
+const day = (offset = 0, h = 10, m = 0) => {
+  const t = new Date();
+  t.setHours(h, m, 0, 0);
+  t.setDate(t.getDate() + offset);
+  return t;
+};
+const makeSlots = (offset, hours) =>
+  hours.map(([h1, h2]) => ({ start: iso(day(offset, h1, 0)), end: iso(day(offset, h2, 0)) }));
+
+const demoAvail = {
+  101: [...makeSlots(0, [[10,11],[11,12],[14,15]]), ...makeSlots(1, [[9,10],[13,14]]), ...makeSlots(2, [[10,11],[15,16]])],
+  102: [...makeSlots(0, [[9,10],[10,11]]),          ...makeSlots(1, [[12,13]]),          ...makeSlots(2, [[16,17]])],
+  103: [...makeSlots(0, [[11,12]]),                  ...makeSlots(1, [[10,11],[11,12]]),  ...makeSlots(2, [[9,10],[10,11]])],
+  104: [...makeSlots(0, [[15,16]]),                  ...makeSlots(1, [[14,15],[15,16]]),  ...makeSlots(2, [[13,14]])],
+  105: [...makeSlots(0, [[13,14],[14,15]]),          ...makeSlots(1, [[9,10]]),            ...makeSlots(2, [[11,12]])],
+};
+
+
 /*************** helpers ***************/
 const cls = (...xs) => xs.filter(Boolean).join(" ");
 
@@ -41,47 +103,139 @@ async function request(path, { method = "GET", body, headers } = {}) {
   return ct.includes("application/json") ? res.json() : res.text();
 }
 
-const api = {
   // ---- AUTH (adjust to your endpoints) ----
+// const api = {
+//   async login({ email, password }) {
+//     // DRF simplejwt default: /api/auth/jwt/create/
+//     return request("/api/auth/jwt/create/", { method: "POST", body: { email, password } })
+//       .then((data) => { storage.token = data.access; return data; });
+//   },
+//   async register({ email, password, first_name, last_name }) {
+//     return request("/api/accounts/register/", { method: "POST", body: { email, password, first_name, last_name } });
+//   },
+//   async me() { return request("/api/accounts/me/"); },
+
+//
+//   // ---- CATALOG ----
+//   async subjects(params = {}) { // GET /api/catalog/subjects/?search=...
+//     const q = new URLSearchParams(params).toString();
+//     return request(`/api/catalog/subjects/${q ? `?${q}` : ""}`);
+//   },
+//   async tutors(params = {}) { // GET /api/catalog/tutors/?subject=ID
+//     const q = new URLSearchParams(params).toString();
+//     return request(`/api/catalog/tutors/${q ? `?${q}` : ""}`);
+//   },
+//   async tutor(id) { return request(`/api/catalog/tutors/${id}/`); },
+//
+//   // ---- SCHEDULING ----
+//   async availability(tutorId, params = {}) { // GET /api/scheduling/availability/?tutor=ID
+//     const q = new URLSearchParams({ tutor: tutorId, ...params }).toString();
+//     return request(`/api/scheduling/availability/${q ? `?${q}` : ""}`);
+//   },
+//   async book({ tutor, start, end, notes }) { // POST /api/scheduling/bookings/
+//     return request(`/api/scheduling/bookings/`, { method: "POST", body: { tutor, start, end, notes } });
+//   },
+//
+//   // ---- REVIEWS ----
+//   async reviews(params = {}) { // GET /api/reviews/?tutor=ID
+//     const q = new URLSearchParams(params).toString();
+//     return request(`/api/reviews/${q ? `?${q}` : ""}`);
+//   },
+//   async addReview({ tutor, rating, comment }) { // POST /api/reviews/
+//     return request(`/api/reviews/`, { method: "POST", body: { tutor, rating, comment } });
+//   },
+// };
+
+    // ------- API (mocked when DEMO=true) -------
+const realApi = {
   async login({ email, password }) {
-    // DRF simplejwt default: /api/auth/jwt/create/
     return request("/api/auth/jwt/create/", { method: "POST", body: { email, password } })
-      .then((data) => { storage.token = data.access; return data; });
+      .then((d) => { storage.token = d.access; return d; });
   },
   async register({ email, password, first_name, last_name }) {
     return request("/api/accounts/register/", { method: "POST", body: { email, password, first_name, last_name } });
   },
   async me() { return request("/api/accounts/me/"); },
 
-  // ---- CATALOG ----
-  async subjects(params = {}) { // GET /api/catalog/subjects/?search=...
+  async subjects(params = {}) {
     const q = new URLSearchParams(params).toString();
     return request(`/api/catalog/subjects/${q ? `?${q}` : ""}`);
   },
-  async tutors(params = {}) { // GET /api/catalog/tutors/?subject=ID
+  async tutors(params = {}) {
     const q = new URLSearchParams(params).toString();
     return request(`/api/catalog/tutors/${q ? `?${q}` : ""}`);
   },
   async tutor(id) { return request(`/api/catalog/tutors/${id}/`); },
 
-  // ---- SCHEDULING ----
-  async availability(tutorId, params = {}) { // GET /api/scheduling/availability/?tutor=ID
+  async availability(tutorId, params = {}) {
     const q = new URLSearchParams({ tutor: tutorId, ...params }).toString();
     return request(`/api/scheduling/availability/${q ? `?${q}` : ""}`);
   },
-  async book({ tutor, start, end, notes }) { // POST /api/scheduling/bookings/
+  async book({ tutor, start, end, notes }) {
     return request(`/api/scheduling/bookings/`, { method: "POST", body: { tutor, start, end, notes } });
   },
 
-  // ---- REVIEWS ----
-  async reviews(params = {}) { // GET /api/reviews/?tutor=ID
+  async reviews(params = {}) {
     const q = new URLSearchParams(params).toString();
     return request(`/api/reviews/${q ? `?${q}` : ""}`);
   },
-  async addReview({ tutor, rating, comment }) { // POST /api/reviews/
+  async addReview({ tutor, rating, comment }) {
     return request(`/api/reviews/`, { method: "POST", body: { tutor, rating, comment } });
   },
 };
+
+// --- mock layer ---
+const api = DEMO ? {
+  async login()        { return sleep(300).then(() => ({ access: "demo-token" })); },
+  async register()     { return sleep(300).then(() => ({ ok: true })); },
+  async me()           { return sleep(0).then(() => null); }, // keep unauthenticated in demo
+
+  async subjects(params = {}) {
+    const search = (params.search || "").toLowerCase();
+    let list = demoSubjects.filter(s => s.name.toLowerCase().includes(search));
+    if (params.limit) list = list.slice(0, Number(params.limit));
+    return sleep(250).then(() => list);
+  },
+
+  async tutors(params = {}) {
+    let list = [...demoTutors];
+    if (params.subject) {
+      const sid = Number(params.subject);
+      list = list.filter(t => (demoTeaches[t.id] || []).includes(sid));
+    }
+    return sleep(300).then(() => list);
+  },
+
+  async tutor(id) {
+    const t = demoTutors.find(x => String(x.id) === String(id));
+    return sleep(250).then(() => t);
+  },
+
+  async availability(tutorId, params = {}) {
+    const date = params.date; // "YYYY-MM-DD"
+    let slots = [...(demoAvail[tutorId] || [])];
+    if (date) slots = slots.filter(s => s.start.slice(0,10) === date);
+    return sleep(200).then(() => slots);
+  },
+
+  async book({ tutor, start, end, notes }) {
+    // no-op booking; just return a mock confirmation
+    return sleep(400).then(() => ({ id: Math.floor(Math.random()*10000), tutor, start, end, notes, status: "CONFIRMED" }));
+  },
+
+  async reviews(params = {}) {
+    let list = [...demoReviews];
+    if (params.tutor) list = list.filter(r => String(r.tutor) === String(params.tutor));
+    if (params.limit) list = list.slice(0, Number(params.limit));
+    return sleep(250).then(() => list);
+  },
+
+  async addReview({ tutor, rating, comment }) {
+    const item = { id: demoReviews.length + 1, tutor, rating, comment, reviewer_name: "You", created_at: new Date().toISOString() };
+    demoReviews.unshift(item);
+    return sleep(250).then(() => item);
+  },
+} : realApi;
 
 /*************** UI components ***************/
 const Shell = ({ children }) => {
@@ -193,6 +347,13 @@ function Tutors() {
   const subject = params.get("subject") || "";
   const [tutors, setTutors] = useState([]);
   useEffect(() => { api.tutors(subject ? { subject } : {}).then(setTutors).catch(() => setTutors([])); }, [subject]);
+  useEffect(() => {
+  const demo = [
+    { id: 1, name: "Omar Nassar", email: "omar@aurak.edu", bio: "Calculus specialist", avg_rating: 5, rate: 80 },
+    { id: 2, name: "Fatima Al Qasimi", email: "fatima@aurak.edu", bio: "Data Structures coach", avg_rating: 4, rate: 90 },
+  ];
+  setTutors(demo);
+}, []);
   return (
     <div>
       <h1 className="text-2xl font-semibold mb-4">Tutors {subject && <span className="text-slate-500 text-base">(subject #{subject})</span>}</h1>
