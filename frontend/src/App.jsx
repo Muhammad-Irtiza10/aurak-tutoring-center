@@ -2,6 +2,24 @@ import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare } from "lucide-react";
+import Hero3D from "./components/Hero3D.jsx";
+
+import { motion, useScroll, useTransform } from "framer-motion";
+
+const THEME_KEY = "theme";
+function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === "dark") root.classList.add("dark");
+  else root.classList.remove("dark");
+  localStorage.setItem(THEME_KEY, theme);
+}
+function useTheme() {
+  const [theme, setTheme] = React.useState(() => localStorage.getItem(THEME_KEY) || "light");
+  React.useEffect(() => applyTheme(theme), [theme]);
+  return [theme, setTheme];
+}
+
+
 
 /************************************
   Minimal frontend for a Django/DRF backend
@@ -13,6 +31,13 @@ import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, Messag
 *************************************/
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
+const ROLES = { STUDENT: "STUDENT", TUTOR: "TUTOR" };
+
+function demoSignIn(role = ROLES.STUDENT) {
+  localStorage.setItem("jwt", "demo-token");
+  localStorage.setItem("demo_role", role);
+}
 
 // ------- DEMO MODE (turn off later) -------
 const DEMO = true;
@@ -47,6 +72,26 @@ const demoTeaches = {
   105: [8],            // Rashid → Physics I
 };
 
+// helpers for demo dates (place these BEFORE demoBookings)
+const iso = (d) => new Date(d).toISOString();
+const day = (offset = 0, h = 10, m = 0) => {
+  const t = new Date();
+  t.setHours(h, m, 0, 0);
+  t.setDate(t.getDate() + offset);
+  return t;
+};
+
+const demoBookings = [
+  // status: PENDING | CONFIRMED | CANCELED
+  { id: 9001, tutor: 101, tutor_name: "Omar Nassar", student: 1, student_name: "You", subject: "Calculus I",
+    start: iso(day(0,10)), end: iso(day(0,11)), status: "CONFIRMED" },
+  { id: 9002, tutor: 102, tutor_name: "Fatima Al Qasimi", student: 1, student_name: "You", subject: "Data Structures",
+    start: iso(day(1,15)), end: iso(day(1,16)), status: "PENDING" },
+  { id: 9003, tutor: 101, tutor_name: "Omar Nassar", student: 2, student_name: "Nour A.", subject: "Calculus II",
+    start: iso(day(2,9)), end: iso(day(2,10)), status: "PENDING" }, // shows up on tutor view
+];
+
+
 // Reviews
 const demoReviews = [
   { id: 1, tutor: 101, reviewer_name: "Nour A.",   rating: 5, comment: "Super helpful! Clear steps and tips." , created_at: "2025-10-20T10:00:00Z" },
@@ -56,14 +101,6 @@ const demoReviews = [
   { id: 5, tutor: 101, reviewer_name: "Leen T.",   rating: 4, comment: "Great pace for Calc II series.",         created_at: "2025-09-20T16:10:00Z" },
 ];
 
-// Availability: generate slots for the next 3 days
-const iso = (d) => new Date(d).toISOString();
-const day = (offset = 0, h = 10, m = 0) => {
-  const t = new Date();
-  t.setHours(h, m, 0, 0);
-  t.setDate(t.getDate() + offset);
-  return t;
-};
 const makeSlots = (offset, hours) =>
   hours.map(([h1, h2]) => ({ start: iso(day(offset, h1, 0)), end: iso(day(offset, h2, 0)) }));
 
@@ -102,6 +139,9 @@ async function request(path, { method = "GET", body, headers } = {}) {
   const ct = res.headers.get("content-type") || "";
   return ct.includes("application/json") ? res.json() : res.text();
 }
+
+const AUTH_EVT = "auth-change";
+const notifyAuthChange = () => window.dispatchEvent(new Event(AUTH_EVT));
 
   // ---- AUTH (adjust to your endpoints) ----
 // const api = {
@@ -149,14 +189,16 @@ async function request(path, { method = "GET", body, headers } = {}) {
     // ------- API (mocked when DEMO=true) -------
 const realApi = {
   async login({ email, password }) {
-    return request("/api/auth/jwt/create/", { method: "POST", body: { email, password } })
-      .then((d) => { storage.token = d.access; return d; });
+  return request("/api/auth/jwt/create/", { method: "POST", body: { email, password } })
+    .then((d) => { storage.token = d.access; notifyAuthChange(); return d; });
   },
-  async register({ email, password, first_name, last_name }) {
-    return request("/api/accounts/register/", { method: "POST", body: { email, password, first_name, last_name } });
+  async register({ email, password, first_name, last_name, role }) {
+    return request("/api/accounts/register/", {
+      method: "POST",
+      body: { email, password, first_name, last_name, role }  // backend should accept role
+    });
   },
-  async me() { return request("/api/accounts/me/"); },
-
+  async me() { return request("/api/accounts/me/"); }, // backend should return { ..., role: "STUDENT"|"TUTOR" }
   async subjects(params = {}) {
     const q = new URLSearchParams(params).toString();
     return request(`/api/catalog/subjects/${q ? `?${q}` : ""}`);
@@ -174,6 +216,22 @@ const realApi = {
   async book({ tutor, start, end, notes }) {
     return request(`/api/scheduling/bookings/`, { method: "POST", body: { tutor, start, end, notes } });
   },
+// list bookings: mine as student by default; pass {as:"tutor"} to see tutor-view
+async bookings(params = {}) {
+  const q = new URLSearchParams(params).toString();
+  return request(`/api/scheduling/bookings/${q ? `?${q}` : ""}`);
+},
+async cancelBooking(id, reason = "") {
+  return request(`/api/scheduling/bookings/${id}/cancel/`, {
+    method: "POST",
+    body: { reason }
+  });
+},
+async confirmBooking(id) {
+  return request(`/api/scheduling/bookings/${id}/confirm/`, {
+    method: "POST"
+  });
+},
 
   async reviews(params = {}) {
     const q = new URLSearchParams(params).toString();
@@ -186,9 +244,23 @@ const realApi = {
 
 // --- mock layer ---
 const api = DEMO ? {
-  async login()        { return sleep(300).then(() => ({ access: "demo-token" })); },
-  async register()     { return sleep(300).then(() => ({ ok: true })); },
-  async me()           { return sleep(0).then(() => null); }, // keep unauthenticated in demo
+  async login() {
+    const role = localStorage.getItem("demo_role") || ROLES.STUDENT;
+    storage.token = "demo-token";
+    notifyAuthChange();
+    return { access: "demo-token", role };
+  },
+
+  async register({ email, password, first_name, last_name, role }) {
+    localStorage.setItem("demo_role", role || ROLES.STUDENT);
+    return sleep(300).then(() => ({ ok: true }));
+  },
+  async me() {
+    // if not "logged in", return null
+    if (!storage.token) return null;
+    const role = localStorage.getItem("demo_role") || ROLES.STUDENT;
+    return { id: 1, email: "you@example.com", first_name: "You", last_name: "", role };
+  },
 
   async subjects(params = {}) {
     const search = (params.search || "").toLowerCase();
@@ -235,79 +307,354 @@ const api = DEMO ? {
     demoReviews.unshift(item);
     return sleep(250).then(() => item);
   },
+
+  async bookings(params = {}) {
+  // params.as === "tutor" -> show bookings where tutor == me (we'll treat user id 101 as "me" if role=TUTOR)
+  const role = localStorage.getItem("demo_role") || ROLES.STUDENT;
+  let list = [...demoBookings];
+
+  if (role === ROLES.STUDENT && params.as !== "tutor") {
+    list = list.filter(b => b.student === 1); // "You"
+  } else {
+    // pretend logged-in tutor is 101
+    list = list.filter(b => b.tutor === 101);
+  }
+  // optional status filter
+  if (params.status) {
+    const want = String(params.status).toUpperCase();
+    list = list.filter(b => b.status === want);
+  }
+  return sleep(250).then(() => list);
+},
+
+async cancelBooking(id, reason = "") {
+  const i = demoBookings.findIndex(b => b.id === Number(id));
+  if (i >= 0) demoBookings[i] = { ...demoBookings[i], status: "CANCELED", cancel_reason: reason };
+  return sleep(250).then(() => demoBookings[i]);
+},
+
+async confirmBooking(id) {
+  const i = demoBookings.findIndex(b => b.id === Number(id));
+  if (i >= 0) demoBookings[i] = { ...demoBookings[i], status: "CONFIRMED" };
+  return sleep(250).then(() => demoBookings[i]);
+},
+
 } : realApi;
+
+// --- Count-up hook (put near top of App.jsx, after imports/helpers) ---
+function useCountUp(triggerRef, end = 100, duration = 900) {
+  const [val, setVal] = React.useState(0);
+  React.useEffect(() => {
+    if (!triggerRef?.current) return;
+    const el = triggerRef.current;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      const start = performance.now();
+      const tick = (t) => {
+        const p = Math.min(1, (t - start) / duration);
+        // easeInOut via cosine
+        setVal(Math.floor(end * (1 - Math.cos(Math.PI * p)) / 2));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      io.disconnect();
+    }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [triggerRef, end, duration]);
+  return val;
+}
+
+// --- Counters component (put below the hook) ---
+function StatsCounters() {
+  const ref = React.useRef(null);
+  const tutors = useCountUp(ref, 48);
+  const sessions = useCountUp(ref, 1280);
+  const subjects = useCountUp(ref, 36);
+
+  return (
+    <div ref={ref} className="grid sm:grid-cols-3 gap-4 rounded-2xl border bg-white/70 dark:bg-white/5 backdrop-blur p-4">
+      {[
+        { label: "Tutors", val: tutors },
+        { label: "Sessions Booked", val: sessions },
+        { label: "Subjects", val: subjects },
+      ].map((s) => (
+        <div key={s.label} className="text-center">
+          <div className="text-3xl font-semibold text-aurak-red dark:text-aurak-gold">
+            {s.val.toLocaleString()}
+          </div>
+          <div className="text-sm text-slate-600 dark:text-slate-300">{s.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /*************** UI components ***************/
 const Shell = ({ children }) => {
   const [me, setMe] = useState(null);
+  const [theme, setTheme] = useTheme();
   const nav = useNavigate();
-  useEffect(() => { api.me().then(setMe).catch(() => setMe(null)); }, [storage.token]);
-  const logout = () => { storage.token = ""; setMe(null); nav("/"); };
+
+  useEffect(() => {
+  const load = () => api.me().then(setMe).catch(() => setMe(null));
+  load(); // initial
+  window.addEventListener(AUTH_EVT, load);
+  return () => window.removeEventListener(AUTH_EVT, load);
+}, []);
+
+const logout = () => {
+  storage.token = "";
+  notifyAuthChange();
+  setMe(null);
+  nav("/");
+};
+
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur border-b">
+    <div className="min-h-screen bg-slate-50 dark:bg-aurak-dark dark:text-slate-100 transition-colors">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-aurak-dark/60 backdrop-blur border-b border-black/5 dark:border-white/10">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-          <Link to="/" className="text-xl font-semibold tracking-tight">AURAK Tutoring</Link>
+          <Link to="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <img src="/aurak-logo.png" className="h-6 w-6 rounded-full ring-1 ring-aurak-gold/40" alt="AURAK"/>
+            <span>AURAK Tutoring</span>
+          </Link>
+
           <nav className="ml-auto flex items-center gap-1">
             <Nav to="/catalog">Catalog</Nav>
             <Nav to="/tutors">Tutors</Nav>
             <Nav to="/schedule">Schedule</Nav>
             <Nav to="/reviews">Reviews</Nav>
+
+            {/* theme toggle */}
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="ml-2 px-2.5 py-1.5 rounded-xl border text-xs hover:bg-black/5 dark:hover:bg-white/5"
+              title="Toggle dark mode"
+            >
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
+
             {me ? (
               <div className="flex items-center gap-2 ml-2">
-                <Link to="/account" className="px-3 py-1.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><User className="w-4 h-4"/> {me.first_name || me.email}</Link>
-                <button onClick={logout} className="px-3 py-1.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><LogOut className="w-4 h-4"/>Logout</button>
+                {me.role === ROLES.STUDENT && <Nav to="/dashboard/student">My Bookings</Nav>}
+                {me.role === ROLES.TUTOR && <Nav to="/dashboard/tutor">My Availability</Nav>}
+                <Link to="/account" className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2">
+                  <User className="w-4 h-4"/>{me.first_name || me.email}
+                  <RoleBadge role={me.role} />
+                </Link>
+                <button onClick={logout} className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2">
+                  <LogOut className="w-4 h-4"/>Logout
+                </button>
               </div>
             ) : (
               <div className="flex items-center gap-2 ml-2">
-                <Link to="/login" className="px-3 py-1.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><LogIn className="w-4 h-4"/>Login</Link>
-                <Link to="/register" className="px-3 py-1.5 rounded-xl hover:bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl flex items-center gap-2"><Plus className="w-4 h-4"/>Register</Link>
+                <Link to="/login" className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"><LogIn className="w-4 h-4"/>Login</Link>
+                <Link to="/register" className="px-3 py-1.5 rounded-xl hover:bg-white border border-aurak-red/30 text-aurak-red rounded-xl flex items-center gap-2 dark:bg-transparent">
+                  <Plus className="w-4 h-4"/>Register
+                </Link>
               </div>
             )}
           </nav>
         </div>
       </header>
+
       <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
-      <footer className="max-w-6xl mx-auto px-4 pb-12 text-sm text-slate-500">© {new Date().getFullYear()} AURAK Tutoring Center</footer>
+      <footer className="max-w-6xl mx-auto px-4 pb-12 text-sm text-slate-500 dark:text-slate-400">
+        © {new Date().getFullYear()} AURAK Tutoring Center
+      </footer>
     </div>
   );
 };
 
 const Nav = ({ to, children }) => (
-  <NavLink to={to} className={({ isActive }) => cls("px-3 py-1.5 rounded-xl", isActive ? "bg-slate-900 text-white" : "hover:bg-slate-100")}>{children}</NavLink>
+  <NavLink
+    to={to}
+    className={({ isActive }) =>
+      cls(
+        "px-3 py-1.5 rounded-xl transition-colors",
+        isActive
+          ? "bg-slate-900 text-white dark:bg-white/10 dark:text-white"
+          : "hover:bg-slate-100 dark:hover:bg-white/10"
+      )
+    }
+  >
+    {children}
+  </NavLink>
 );
 
 const Card = ({ children }) => (
-  <div className="rounded-2xl border bg-white p-4 shadow-sm">{children}</div>
+  <div className="rounded-2xl border bg-white p-4 shadow-sm
+                  dark:bg-white/5 dark:border-white/10">
+    {children}
+  </div>
 );
+
+const RoleBadge = ({ role }) => {
+  if (!role) return null;
+  const isTutor = role === ROLES.TUTOR;
+  return (
+    <span className={cls(
+      "ml-2 text-xs px-2 py-0.5 rounded-full border",
+      isTutor ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"
+    )}>
+      {isTutor ? "Tutor" : "Student"}
+    </span>
+  );
+};
+
+function BookingsTable({ mode = "student" /* or "tutor" */ }) {
+  const [rows, setRows] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+
+  const load = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await api.bookings(mode === "tutor" ? { as: "tutor" } : {});
+      setRows(data);
+    } finally { setLoading(false); }
+  }, [mode]);
+
+  React.useEffect(() => { load(); }, [load]);
+
+  const cancel = async (id) => {
+    const reason = prompt("Cancel reason (optional):") || "";
+    await api.cancelBooking(id, reason);
+    await load();
+  };
+  const confirm = async (id) => {
+    await api.confirmBooking(id);
+    await load();
+  };
+
+  const fmt = (t) => new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-white dark:bg-white/5 dark:border-white/10">
+      <div className="divide-y divide-black/5 dark:divide-white/10">
+        <div className="grid grid-cols-12 px-4 py-2 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-300">
+          <div className="col-span-3">{mode === "tutor" ? "Student" : "Tutor"}</div>
+          <div className="col-span-2">Subject</div>
+          <div className="col-span-3">Start</div>
+          <div className="col-span-2">End</div>
+          <div className="col-span-2 text-right">Status</div>
+        </div>
+        {loading && <div className="p-4 text-slate-500">Loading…</div>}
+        {!loading && rows?.length === 0 && <div className="p-4 text-slate-500">No bookings yet.</div>}
+        {!loading && rows?.map((b) => (
+          <div key={b.id} className="grid grid-cols-12 items-center px-4 py-3">
+            <div className="col-span-3 font-medium">
+              {mode === "tutor" ? b.student_name : b.tutor_name}
+            </div>
+            <div className="col-span-2">{b.subject || "—"}</div>
+            <div className="col-span-3 text-slate-600 dark:text-slate-300">{fmt(b.start)}</div>
+            <div className="col-span-2 text-slate-600 dark:text-slate-300">{fmt(b.end)}</div>
+            <div className="col-span-2 flex items-center justify-end gap-2">
+              <span className={
+                "px-2 py-0.5 rounded-full text-xs border " + (
+                  b.status === "CONFIRMED" ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30"
+                  : b.status === "PENDING" ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30"
+                  : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30"
+                )
+              }>{b.status}</span>
+
+              {/* actions */}
+              {mode === "student" && b.status !== "CANCELED" && (
+                <button onClick={() => cancel(b.id)}
+                        className="px-2 py-1 text-xs rounded-lg border border-rose-300 text-rose-700 dark:border-rose-500/40 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                  Cancel
+                </button>
+              )}
+              {mode === "tutor" && b.status === "PENDING" && (
+                <>
+                  <button onClick={() => confirm(b.id)}
+                          className="px-2 py-1 text-xs rounded-lg border border-emerald-300 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10">
+                    Confirm
+                  </button>
+                  <button onClick={() => cancel(b.id)}
+                          className="px-2 py-1 text-xs rounded-lg border border-rose-300 text-rose-700 dark:border-rose-500/40 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                    Cancel
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 
 /*************** Pages ***************/
 function Home() {
   const [subjects, setSubjects] = useState([]);
   useEffect(() => { api.subjects({ limit: 6 }).then(setSubjects).catch(() => setSubjects([])); }, []);
+
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 400], [0, -60]); // subtle parallax
+
   return (
-    <div className="grid md:grid-cols-3 gap-6">
-      <Card>
-        <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><BookOpen className="w-5 h-5"/> Popular Subjects</h2>
-        <ul className="space-y-2">
-          {subjects.length === 0 && <li className="text-slate-500">No subjects yet. Configure /api/catalog/subjects/</li>}
-          {subjects.map((s) => (
-            <li key={s.id} className="flex items-center justify-between">
-              <span>{s.name}</span>
-              <Link to={`/tutors?subject=${s.id}`} className="text-indigo-600 hover:underline">Find tutors</Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card>
-        <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><CalendarDays className="w-5 h-5"/> Book a Session</h2>
-        <p className="text-slate-600 mb-3">Browse available time slots and reserve in seconds.</p>
-        <Link className="inline-block px-4 py-2 rounded-xl bg-slate-900 text-white" to="/schedule">Go to schedule</Link>
-      </Card>
-      <Card>
-        <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><MessageSquare className="w-5 h-5"/> Recent Reviews</h2>
-        <ReviewsList compact />
-      </Card>
+    <div className="space-y-8">
+      <motion.div style={{ y }}>
+        <Hero3D>
+          <div>
+            <h3 className="font-medium">Recent Reviews</h3>
+            <div className="mt-2"><ReviewsList compact /></div>
+          </div>
+        </Hero3D>
+      </motion.div>
+
+      <StatsCounters />
+
+      <div className="grid md:grid-cols-3 gap-6">
+        {/* … your three Card columns exactly as before … */}
+        {/* Change CTAs to brand */}
+        <Card>
+          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><BookOpen className="w-5 h-5"/> Popular Subjects</h2>
+          <ul className="space-y-2">
+            {subjects.length === 0 && <li className="text-slate-500">No subjects yet. Configure /api/catalog/subjects/</li>}
+            {subjects.map((s) => (
+              <li key={s.id} className="flex items-center justify-between">
+                <span>{s.name}</span>
+                <Link to={`/tutors?subject=${s.id}`} className="text-aurak-red hover:underline">Find tutors</Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card>
+          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><CalendarDays className="w-5 h-5"/> Book a Session</h2>
+          <p className="text-slate-600 dark:text-slate-300 mb-3">Browse available time slots and reserve in seconds.</p>
+          <Link className="inline-block px-4 py-2 rounded-xl bg-aurak-red text-white" to="/schedule">Go to schedule</Link>
+        </Card>
+        <Card>
+          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><MessageSquare className="w-5 h-5"/> Why students love us</h2>
+          <ul className="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <li>• Real-time availability</li>
+            <li>• Verified tutors & ratings</li>
+            <li>• Fast, clean booking flow</li>
+          </ul>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function StudentDashboard() {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">My Bookings</h1>
+      <BookingsTable mode="student" />
+    </div>
+  );
+}
+
+function TutorDashboard() {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">My Bookings</h1>
+      <BookingsTable mode="tutor" />
     </div>
   );
 }
@@ -333,7 +680,7 @@ function Catalog() {
                 <h3 className="font-medium">{s.name}</h3>
                 <p className="text-sm text-slate-600">{s.description}</p>
               </div>
-              <Link to={`/tutors?subject=${s.id}`} className="px-3 py-1.5 rounded-xl bg-slate-900 text-white">Browse</Link>
+              <Link to={`/tutors?subject=${s.id}`} className="px-3 py-1.5 rounded-xl bg-aurak-red text-white">Browse</Link>
             </div>
           </Card>
         ))}
@@ -347,13 +694,6 @@ function Tutors() {
   const subject = params.get("subject") || "";
   const [tutors, setTutors] = useState([]);
   useEffect(() => { api.tutors(subject ? { subject } : {}).then(setTutors).catch(() => setTutors([])); }, [subject]);
-  useEffect(() => {
-  const demo = [
-    { id: 1, name: "Omar Nassar", email: "omar@aurak.edu", bio: "Calculus specialist", avg_rating: 5, rate: 80 },
-    { id: 2, name: "Fatima Al Qasimi", email: "fatima@aurak.edu", bio: "Data Structures coach", avg_rating: 4, rate: 90 },
-  ];
-  setTutors(demo);
-}, []);
   return (
     <div>
       <h1 className="text-2xl font-semibold mb-4">Tutors {subject && <span className="text-slate-500 text-base">(subject #{subject})</span>}</h1>
@@ -369,8 +709,19 @@ const starsEl = (n) => Array.from({ length: 5 }, (_, i) => <Star key={i} classNa
 
 const TutorCard = ({ tutor }) => (
   <Card>
-    <div className="flex items-start gap-3">
-      <img alt="avatar" src={tutor.avatar_url || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(tutor.name || tutor.email || "Tutor")}`} className="w-14 h-14 rounded-xl object-cover"/>
+    <div
+      className="flex items-start gap-3 transition-transform"
+      onMouseMove={(e) => {
+        const el = e.currentTarget;
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const rx = ((y / rect.height) - 0.5) * -6;
+        const ry = ((x / rect.width) - 0.5) *  8;
+        el.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      }}
+      onMouseLeave={(e) => (e.currentTarget.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg)")}
+    >
+      <img alt="avatar" src={tutor.avatar_url || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(tutor.name || tutor.email || "Tutor")}`} className="w-14 h-14 rounded-xl object-cover shadow" />
       <div className="grow">
         <div className="flex items-center justify-between">
           <Link to={`/tutors/${tutor.id}`} className="font-medium hover:underline">{tutor.name || tutor.email}</Link>
@@ -379,7 +730,7 @@ const TutorCard = ({ tutor }) => (
         <p className="text-sm text-slate-600 mt-1">{tutor.bio || "Experienced tutor"}</p>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-slate-700 font-medium">{tutor.rate ? `$${tutor.rate}/hr` : "Rate on request"}</span>
-          <Link to={`/schedule?tutor=${tutor.id}`} className="px-3 py-1.5 rounded-xl bg-slate-900 text-white">Book</Link>
+          <Link to={`/schedule?tutor=${tutor.id}`} className="px-3 py-1.5 rounded-xl bg-aurak-red text-white">Book</Link>
         </div>
       </div>
     </div>
@@ -528,16 +879,42 @@ function Register() {
   const [last_name, setLast] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState(ROLES.STUDENT);
+
   const submit = async (e) => {
     e.preventDefault();
-    try { await api.register({ email, password, first_name, last_name }); await api.login({ email, password }); nav("/"); } catch (e) { alert(e.message); }
+    try {
+      await api.register({ email, password, first_name, last_name, role });
+      await api.login({ email, password }); // demo returns token
+      nav("/");
+    } catch (e) { alert(e.message); }
   };
+
   return (
     <AuthCard title="Create an account" onSubmit={submit} submitText="Register">
-      <Input label="First name" value={first_name} onChange={setFirst}/>
-      <Input label="Last name" value={last_name} onChange={setLast}/>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <Input label="First name" value={first_name} onChange={setFirst}/>
+        <Input label="Last name" value={last_name} onChange={setLast}/>
+      </div>
       <Input label="Email" value={email} onChange={setEmail} type="email"/>
       <Input label="Password" value={password} onChange={setPassword} type="password"/>
+
+      {/* role select */}
+      <label className="block">
+        <div className="text-sm text-slate-700 mb-2">Register as</div>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer">
+            <input type="radio" name="role" value={ROLES.STUDENT}
+              checked={role === ROLES.STUDENT} onChange={() => setRole(ROLES.STUDENT)} />
+            <span>Student</span>
+          </label>
+          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer">
+            <input type="radio" name="role" value={ROLES.TUTOR}
+              checked={role === ROLES.TUTOR} onChange={() => setRole(ROLES.TUTOR)} />
+            <span>Tutor</span>
+          </label>
+        </div>
+      </label>
     </AuthCard>
   );
 }
@@ -550,12 +927,21 @@ function Account() {
     <div className="grid md:grid-cols-2 gap-6">
       <Card>
         <h2 className="text-xl font-semibold mb-2">Profile</h2>
-        <p className="text-slate-700">{me.first_name} {me.last_name}</p>
+        <p className="text-slate-700 flex items-center gap-2">{me.first_name} {me.last_name} <RoleBadge role={me.role}/></p>
         <p className="text-slate-600">{me.email}</p>
       </Card>
       <Card>
-        <h2 className="text-xl font-semibold mb-2">My bookings</h2>
-        <p className="text-slate-500">(Hook this to /api/scheduling/bookings/?mine=1)</p>
+        {me.role === ROLES.STUDENT ? (
+          <>
+            <h2 className="text-xl font-semibold mb-2">My bookings</h2>
+            <p className="text-slate-500">(Hook to /api/scheduling/bookings/?mine=1)</p>
+          </>
+        ) : (
+          <>
+            <h2 className="text-xl font-semibold mb-2">My availability</h2>
+            <p className="text-slate-500">(Hook to /api/scheduling/availability/?tutor=ME)</p>
+          </>
+        )}
       </Card>
     </div>
   );
@@ -567,7 +953,7 @@ function AuthCard({ title, onSubmit, submitText, children }) {
       <h1 className="text-2xl font-semibold mb-4">{title}</h1>
       <form onSubmit={onSubmit} className="space-y-3 max-w-md">
         {children}
-        <button className="w-full px-4 py-2 rounded-xl bg-slate-900 text-white">{submitText}</button>
+        <button className="w-full px-4 py-2 rounded-xl bg-aurak-red text-white">{submitText}</button>
       </form>
     </Card>
   );
@@ -598,6 +984,8 @@ function AppRouter() {
             <Route path="/login" element={<Login/>} />
             <Route path="/register" element={<Register/>} />
             <Route path="/account" element={<Account/>} />
+            <Route path="/dashboard/student" element={<StudentDashboard/>} />
+            <Route path="/dashboard/tutor"   element={<TutorDashboard/>} />
           </Routes>
         </AnimatePresence>
       </Shell>
