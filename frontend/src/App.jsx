@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare } from "lucide-react";
 import Hero3D from "./components/Hero3D.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
 
 import { motion, useScroll, useTransform } from "framer-motion";
 
@@ -40,7 +41,7 @@ function demoSignIn(role = ROLES.STUDENT) {
 }
 
 // ------- DEMO MODE (turn off later) -------
-const DEMO = true;
+const DEMO = false;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 // Subjects
@@ -189,56 +190,91 @@ const notifyAuthChange = () => window.dispatchEvent(new Event(AUTH_EVT));
     // ------- API (mocked when DEMO=true) -------
 const realApi = {
   async login({ email, password }) {
-  return request("/api/auth/jwt/create/", { method: "POST", body: { email, password } })
-    .then((d) => { storage.token = d.access; notifyAuthChange(); return d; });
+    // Use username for login (Django SimpleJWT expects username)
+    return request("/api/accounts/login/", { 
+      method: "POST", 
+      body: { username: email, password }  // Changed: email->username
+    }).then((d) => { 
+      storage.token = d.access; 
+      notifyAuthChange(); 
+      return d; 
+    });
   },
   async register({ email, password, first_name, last_name, role }) {
     return request("/api/accounts/register/", {
       method: "POST",
-      body: { email, password, first_name, last_name, role }  // backend should accept role
+      body: { 
+        username: email, // Add username
+        email, 
+        password, 
+        password2: password,  // Add password2 for validation
+        first_name, 
+        last_name, 
+        role 
+      }
     });
   },
-  async me() { return request("/api/accounts/me/"); }, // backend should return { ..., role: "STUDENT"|"TUTOR" }
+  async me() { 
+    return request("/api/accounts/me/"); 
+  },
   async subjects(params = {}) {
     const q = new URLSearchParams(params).toString();
-    return request(`/api/catalog/subjects/${q ? `?${q}` : ""}`);
+    // Changed: subjects -> courses (backend uses Course model)
+    return request(`/api/catalog/courses/${q ? `?${q}` : ""}`);
   },
   async tutors(params = {}) {
     const q = new URLSearchParams(params).toString();
     return request(`/api/catalog/tutors/${q ? `?${q}` : ""}`);
   },
-  async tutor(id) { return request(`/api/catalog/tutors/${id}/`); },
+  async tutor(id) { 
+    return request(`/api/catalog/tutors/${id}/`); 
+  },
 
   async availability(tutorId, params = {}) {
     const q = new URLSearchParams({ tutor: tutorId, ...params }).toString();
-    return request(`/api/scheduling/availability/${q ? `?${q}` : ""}`);
+    // Changed: availability -> slots (backend uses AvailabilitySlot model)
+    return request(`/api/scheduling/slots/${q ? `?${q}` : ""}`);
   },
-  async book({ tutor, start, end, notes }) {
-    return request(`/api/scheduling/bookings/`, { method: "POST", body: { tutor, start, end, notes } });
+  async book({ tutor, course, slot, start_at, end_at, notes }) {
+    return request(`/api/scheduling/bookings/`, { 
+      method: "POST", 
+      body: { 
+        tutor,
+        course,
+        slot,
+        start_at,
+        end_at,
+        notes 
+      } 
+    });
   },
-// list bookings: mine as student by default; pass {as:"tutor"} to see tutor-view
-async bookings(params = {}) {
-  const q = new URLSearchParams(params).toString();
-  return request(`/api/scheduling/bookings/${q ? `?${q}` : ""}`);
-},
-async cancelBooking(id, reason = "") {
-  return request(`/api/scheduling/bookings/${id}/cancel/`, {
-    method: "POST",
-    body: { reason }
-  });
-},
-async confirmBooking(id) {
-  return request(`/api/scheduling/bookings/${id}/confirm/`, {
-    method: "POST"
-  });
-},
+  // list bookings: mine as student by default; pass {as:"tutor"} to see tutor-view
+  async bookings(params = {}) {
+    const q = new URLSearchParams(params).toString();
+    return request(`/api/scheduling/bookings/${q ? `?${q}` : ""}`);
+  },
+  async cancelBooking(id, payload) {
+    return request(`/api/scheduling/bookings/${id}/cancel/`, {
+      method: "POST",
+      body: payload
+    });
+  },
+  async confirmBooking(id) {
+    return request(`/api/scheduling/bookings/${id}/confirm/`, {
+      method: "POST"
+    });
+  },
 
   async reviews(params = {}) {
     const q = new URLSearchParams(params).toString();
-    return request(`/api/reviews/${q ? `?${q}` : ""}`);
+    // Changed: /api/reviews/ -> /api/reviews/reviews/
+    return request(`/api/reviews/reviews/${q ? `?${q}` : ""}`);
   },
-  async addReview({ tutor, rating, comment }) {
-    return request(`/api/reviews/`, { method: "POST", body: { tutor, rating, comment } });
+  async addReview({ booking, tutor, rating, comment }) {
+    return request(`/api/reviews/reviews/`, { 
+      method: "POST", 
+      body: { booking, tutor, rating, comment } 
+    });
   },
 };
 
@@ -395,6 +431,8 @@ const Shell = ({ children }) => {
   const [me, setMe] = useState(null);
   const [theme, setTheme] = useTheme();
   const nav = useNavigate();
+  const location = useLocation();
+  const isAuthPage = location.pathname === '/';
 
   useEffect(() => {
   const load = () => api.me().then(setMe).catch(() => setMe(null));
@@ -413,9 +451,11 @@ const logout = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-aurak-dark dark:text-slate-100 transition-colors">
+      {/* Hide header on auth page */}
+      {!isAuthPage && (
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-aurak-dark/60 backdrop-blur border-b border-black/5 dark:border-white/10">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <Link to="/home" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
             <img src="/aurak-logo.png" className="h-6 w-6 rounded-full ring-1 ring-aurak-gold/40" alt="AURAK"/>
             <span>AURAK Tutoring</span>
           </Link>
@@ -447,22 +487,18 @@ const logout = () => {
                   <LogOut className="w-4 h-4"/>Logout
                 </button>
               </div>
-            ) : (
-              <div className="flex items-center gap-2 ml-2">
-                <Link to="/login" className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"><LogIn className="w-4 h-4"/>Login</Link>
-                <Link to="/register" className="px-3 py-1.5 rounded-xl hover:bg-white border border-aurak-red/30 text-aurak-red rounded-xl flex items-center gap-2 dark:bg-transparent">
-                  <Plus className="w-4 h-4"/>Register
-                </Link>
-              </div>
-            )}
+            ) : null}
           </nav>
         </div>
       </header>
+      )}
 
-      <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+      <main className={isAuthPage ? "" : "max-w-6xl mx-auto px-4 py-8"}>{children}</main>
+      {!isAuthPage && (
       <footer className="max-w-6xl mx-auto px-4 pb-12 text-sm text-slate-500 dark:text-slate-400">
         © {new Date().getFullYear()} AURAK Tutoring Center
       </footer>
+      )}
     </div>
   );
 };
@@ -642,19 +678,678 @@ function Home() {
 }
 
 function StudentDashboard() {
+  const [bookings, setBookings] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [loading, setLoading] = useState(true);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+
+  useEffect(() => {
+    api.bookings().then(data => {
+      console.log('Student bookings:', data);
+      setBookings(data);
+    }).catch(err => {
+      console.error('Error fetching bookings:', err);
+      setBookings([]);
+    }).finally(() => setLoading(false));
+  }, []);
+
+  // Helper: Get start of week (Monday) from selected date
+  const getWeekStart = (dateStr) => {
+    const d = new Date(dateStr);
+    const day = d.getDay();
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    d.setDate(diff);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  };
+
+  // Helper: Get array of days in the current week
+  const getWeekDays = () => {
+    const start = getWeekStart(selectedDate);
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      return d.toISOString().slice(0, 10);
+    });
+  };
+
+  const weekDays = getWeekDays();
+
+  // Helper: Get bookings for a specific day and hour
+  const getBookingsForDayAndHour = (day, hour) => {
+    return bookings.filter(booking => {
+      if (!booking.start_at) return false;
+      const bookingDate = new Date(booking.start_at);
+      const bookingDay = bookingDate.toISOString().slice(0, 10);
+      const bookingHour = bookingDate.getHours();
+      return bookingDay === day && bookingHour === hour && !booking.status?.startsWith('CANCELED');
+    });
+  };
+
+  const goToPreviousWeek = () => {
+    const date = new Date(selectedDate);
+    date.setDate(date.getDate() - 7);
+    setSelectedDate(date.toISOString().slice(0, 10));
+  };
+
+  const goToNextWeek = () => {
+    const date = new Date(selectedDate);
+    date.setDate(date.getDate() + 7);
+    setSelectedDate(date.toISOString().slice(0, 10));
+  };
+
+  const goToToday = () => {
+    setSelectedDate(new Date().toISOString().slice(0, 10));
+  };
+
+  const openCancelBookingModal = (booking) => {
+    setSelectedBooking(booking);
+    setCancelModalOpen(true);
+  };
+
+  const closeCancelModal = () => {
+    setCancelModalOpen(false);
+    setSelectedBooking(null);
+    setCancelReason('');
+  };
+
+  const handleCancelBooking = async () => {
+    try {
+      const payload = { status: 'CANCELLED' };
+      if (cancelReason.trim()) {
+        payload.cancel_reason = cancelReason;
+      }
+      
+      await api.cancelBooking(selectedBooking.id, payload);
+      alert('Booking cancelled successfully');
+      
+      // Refresh bookings
+      const updatedBookings = await api.bookings();
+      setBookings(updatedBookings);
+      
+      closeCancelModal();
+    } catch (error) {
+      console.error('Failed to cancel booking:', error);
+      alert('Failed to cancel booking. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">My Bookings</h1>
+        <div className="flex items-center justify-center py-12">
+          <p className="text-slate-500 dark:text-slate-400">Loading your bookings...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Operating hours: 9 AM - 6 PM
+  const hours = Array.from({ length: 10 }, (_, i) => i + 9);
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">My Bookings</h1>
-      <BookingsTable mode="student" />
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">My Bookings</h1>
+        <div className="flex gap-2">
+          <button
+            onClick={goToPreviousWeek}
+            className="px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded hover:bg-slate-300 dark:hover:bg-slate-600"
+          >
+            ← Previous Week
+          </button>
+          <button
+            onClick={goToToday}
+            className="px-3 py-1 bg-aurak-red text-white rounded hover:bg-red-700"
+          >
+            Today
+          </button>
+          <button
+            onClick={goToNextWeek}
+            className="px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded hover:bg-slate-300 dark:hover:bg-slate-600"
+          >
+            Next Week →
+          </button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <p className="text-sm text-blue-600 dark:text-blue-400">Total Bookings</p>
+          <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{bookings.length}</p>
+        </div>
+        <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+          <p className="text-sm text-green-600 dark:text-green-400">This Week</p>
+          <p className="text-2xl font-bold text-green-700 dark:text-green-300">
+            {bookings.filter(b => {
+              if (!b.start_at) return false;
+              const bookingDate = b.start_at.slice(0, 10);
+              return weekDays.includes(bookingDate);
+            }).length}
+          </p>
+        </div>
+        <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+          <p className="text-sm text-purple-600 dark:text-purple-400">Confirmed</p>
+          <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">
+            {bookings.filter(b => b.status === 'CONFIRMED').length}
+          </p>
+        </div>
+      </div>
+
+      {/* Calendar Grid */}
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow overflow-hidden">
+        <div className="overflow-x-auto">
+          <div className="inline-block min-w-full align-middle">
+            {/* Header with days */}
+            <div className="grid grid-cols-8 bg-slate-100 dark:bg-slate-900 border-b dark:border-slate-700">
+              <div className="p-3 text-center font-medium">Time</div>
+              {weekDays.map((day, i) => {
+                const dayName = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i];
+                const dayDate = day.slice(5, 10); // MM/DD format
+                const isToday = day === new Date().toISOString().slice(0, 10);
+                return (
+                  <div key={day} className={`p-3 text-center border-l dark:border-slate-700 ${isToday ? 'bg-aurak-red text-white font-bold' : ''}`}>
+                    <div className="font-medium">{dayName}</div>
+                    <div className="text-xs">{dayDate}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Time slots grid */}
+            {hours.map((hour) => {
+              const displayHour = hour > 12 ? hour - 12 : hour;
+              const period = hour >= 12 ? 'PM' : 'AM';
+              const timeLabel = `${displayHour}:00 ${period}`;
+              
+              return (
+                <div key={hour} className="grid grid-cols-8 min-h-[80px]">
+                  <div className="p-2 text-sm font-medium border-r dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+                    {timeLabel}
+                  </div>
+                  {weekDays.map((day) => {
+                    const dayBookings = getBookingsForDayAndHour(day, hour);
+                  
+                    return (
+                      <div key={`${day}-${hour}`} className="border-l border-t dark:border-slate-700 p-2 relative">
+                        {/* Booked Slots */}
+                        {dayBookings.map((booking, idx) => (
+                          <div 
+                            key={`booking-${idx}`} 
+                            onClick={() => openCancelBookingModal(booking)}
+                            className="text-xs p-2 mb-1 rounded bg-blue-100 dark:bg-blue-900 border border-blue-300 dark:border-blue-700 cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 transition"
+                            title="Click to cancel booking"
+                          >
+                            <div className="font-semibold text-blue-900 dark:text-blue-100">
+                              {booking.subject || 'Tutoring Session'}
+                            </div>
+                            <div className="text-[10px] text-blue-700 dark:text-blue-300">
+                              Tutor: {booking.tutor_name}
+                            </div>
+                            <div className="text-[10px] text-blue-600 dark:text-blue-400">
+                              {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
+                              {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {bookings.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-slate-500 dark:text-slate-400">You don't have any bookings yet.</p>
+          <Link to="/schedule" className="text-aurak-red hover:underline mt-2 inline-block">
+            Browse available tutors →
+          </Link>
+        </div>
+      )}
+
+      {/* Cancel Booking Modal */}
+      {cancelModalOpen && selectedBooking && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={closeCancelModal}>
+          <div className="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Cancel Booking</h2>
+            
+            <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-700 rounded">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Tutor:</strong> {selectedBooking.tutor_name}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Subject:</strong> {selectedBooking.subject}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Time:</strong> {selectedBooking.start_at ? new Date(selectedBooking.start_at).toLocaleString() : 'N/A'}
+              </p>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">
+                Reason for Cancellation <span className="text-slate-400">(optional)</span>
+              </label>
+              <textarea
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="Optional: Let the tutor know why you're cancelling"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                rows="4"
+              />
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={closeCancelModal}
+                className="px-4 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"
+              >
+                Close
+              </button>
+              <button
+                onClick={handleCancelBooking}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition"
+              >
+                Confirm Cancellation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function TutorDashboard() {
+  const [me, setMe] = useState(null);
+  const [slots, setSlots] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [loading, setLoading] = useState(true);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [isTutorCancelling, setIsTutorCancelling] = useState(false);
+
+  useEffect(() => {
+    // First get current user info
+    api.me().then(user => {
+      setMe(user);
+      console.log('Fetching slots for tutor ID:', user.id);
+      // Then fetch tutor's availability slots using their ID
+      return Promise.all([
+        api.availability(user.id, {}).then(data => {
+          console.log('Received slots:', data);
+          setSlots(data);
+          return data;
+        }).catch(err => {
+          console.error('Error fetching slots:', err);
+          setSlots([]);
+        }),
+        api.bookings({ as: 'tutor' }).then(data => {
+          console.log('Received bookings:', data);
+          setBookings(data);
+          return data;
+        }).catch(err => {
+          console.error('Error fetching bookings:', err);
+          setBookings([]);
+        })
+      ]);
+    }).finally(() => setLoading(false));
+  }, []);
+
+  // Group slots and bookings by day and time
+  const getWeekDays = (dateStr) => {
+    const date = new Date(dateStr);
+    const day = date.getDay();
+    const diff = date.getDate() - day + (day === 0 ? -6 : 1); // Start from Monday
+    const monday = new Date(date.setDate(diff));
+    
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      return d.toISOString().slice(0, 10);
+    });
+  };
+
+  const weekDays = getWeekDays(selectedDate);
+  const hours = Array.from({ length: 10 }, (_, i) => i + 9); // 9 AM - 6 PM (9, 10, 11, 12, 13, 14, 15, 16, 17, 18)
+
+  const getSlotsForDayAndHour = (day, hour) => {
+    return slots.filter(slot => {
+      const slotDate = slot.start_at?.slice(0, 10) || '';
+      const slotHour = slot.start_at ? new Date(slot.start_at).getHours() : -1;
+      return slotDate === day && slotHour === hour;
+    });
+  };
+
+  const getBookingsForDayAndHour = (day, hour) => {
+    return bookings.filter(booking => {
+      const bookingDate = booking.start_at?.slice(0, 10) || '';
+      const bookingHour = booking.start_at ? new Date(booking.start_at).getHours() : -1;
+      return bookingDate === day && bookingHour === hour && !booking.status?.startsWith('CANCELED');
+    });
+  };
+
+  const calculateBookingPercentage = (booking) => {
+    if (!booking.start_at || !booking.end_at) return 0;
+    const start = new Date(booking.start_at);
+    const end = new Date(booking.end_at);
+    const duration = (end - start) / (1000 * 60); // minutes
+    return (duration / 60) * 100; // percentage of 1 hour
+  };
+
+  const getBookingColor = (percentage) => {
+    if (percentage <= 25) return 'bg-blue-200 dark:bg-blue-800';
+    if (percentage <= 50) return 'bg-green-200 dark:bg-green-800';
+    if (percentage <= 75) return 'bg-yellow-200 dark:bg-yellow-800';
+    return 'bg-orange-200 dark:bg-orange-800';
+  };
+
+  const goToPreviousWeek = () => {
+    const date = new Date(selectedDate);
+    date.setDate(date.getDate() - 7);
+    setSelectedDate(date.toISOString().slice(0, 10));
+  };
+
+  const goToNextWeek = () => {
+    const date = new Date(selectedDate);
+    date.setDate(date.getDate() + 7);
+    setSelectedDate(date.toISOString().slice(0, 10));
+  };
+
+  const goToToday = () => {
+    setSelectedDate(new Date().toISOString().slice(0, 10));
+  };
+
+  const openCancelBookingModal = (booking, isTeacher = false) => {
+    setSelectedBooking(booking);
+    setIsTutorCancelling(isTeacher);
+    setCancelModalOpen(true);
+  };
+
+  const closeCancelModal = () => {
+    setCancelModalOpen(false);
+    setSelectedBooking(null);
+    setCancelReason('');
+    setIsTutorCancelling(false);
+  };
+
+  const handleCancelBooking = async () => {
+    // For tutors, reason is mandatory
+    if (isTutorCancelling && !cancelReason.trim()) {
+      alert('Please provide a reason for cancellation');
+      return;
+    }
+
+    try {
+      const payload = { status: 'CANCELLED' };
+      if (cancelReason.trim()) {
+        payload.cancel_reason = cancelReason;
+      }
+      
+      await api.cancelBooking(selectedBooking.id, payload);
+      alert('Booking cancelled successfully');
+      
+      // Refresh both bookings AND slots (for tutors, cancellation removes the slot)
+      const [updatedBookings, updatedSlots] = await Promise.all([
+        api.bookings({ as: 'tutor' }),
+        me ? api.availability(me.id, {}) : Promise.resolve([])
+      ]);
+      setBookings(updatedBookings);
+      setSlots(updatedSlots);
+      
+      closeCancelModal();
+    } catch (error) {
+      console.error('Failed to cancel booking:', error);
+      alert('Failed to cancel booking. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold">My Availability & Bookings</h1>
+        <div className="flex items-center justify-center py-12">
+          <p className="text-slate-500 dark:text-slate-400">Loading calendar...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">My Bookings</h1>
-      <BookingsTable mode="tutor" />
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">My Availability & Bookings</h1>
+        <div className="flex items-center gap-2">
+          <button onClick={goToPreviousWeek} className="px-3 py-2 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-600">
+            ← Previous
+          </button>
+          <button onClick={goToToday} className="px-3 py-2 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-600">
+            Today
+          </button>
+          <button onClick={goToNextWeek} className="px-3 py-2 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-600">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-4 text-sm">
+        <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <div className="text-slate-600 dark:text-slate-400">Available Slots</div>
+          <div className="text-2xl font-bold">{slots.length}</div>
+        </div>
+        <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <div className="text-slate-600 dark:text-slate-400">Total Bookings</div>
+          <div className="text-2xl font-bold">{bookings.length}</div>
+        </div>
+      </div>
+
+      {/* No slots message */}
+      {slots.length === 0 && (
+        <div className="p-6 text-center bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl">
+          <p className="text-yellow-800 dark:text-yellow-200 font-medium mb-2">No Available Slots Found</p>
+          <p className="text-sm text-yellow-700 dark:text-yellow-300">
+            You don't have any available slots set up yet, or all your slots are in the past.
+            Please contact an administrator to set up your availability schedule.
+          </p>
+        </div>
+      )}
+
+      {/* Calendar Grid */}
+      <div className="overflow-x-auto">
+        <div className="min-w-[1000px] border rounded-xl dark:border-slate-700">
+          {/* Header */}
+          <div className="grid grid-cols-8 border-b dark:border-slate-700">
+            <div className="p-3 font-semibold bg-slate-100 dark:bg-slate-800">Time</div>
+            {weekDays.map((day, idx) => {
+              const date = new Date(day);
+              const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+              return (
+                <div key={day} className="p-3 text-center border-l dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                  <div className="font-semibold">{dayNames[date.getDay()]}</div>
+                  <div className="text-sm text-slate-600 dark:text-slate-400">
+                    {date.getDate()}/{date.getMonth() + 1}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Time Slots */}
+          <div className="divide-y dark:divide-slate-700">
+            {hours.map((hour) => {
+              // Format hour as AM/PM
+              const displayHour = hour > 12 ? hour - 12 : hour;
+              const period = hour >= 12 ? 'PM' : 'AM';
+              const timeLabel = `${displayHour}:00 ${period}`;
+              
+              return (
+                <div key={hour} className="grid grid-cols-8 min-h-[80px]">
+                  <div className="p-2 text-sm font-medium border-r dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+                    {timeLabel}
+                  </div>
+                  {weekDays.map((day) => {
+                    const daySlots = getSlotsForDayAndHour(day, hour);
+                    const dayBookings = getBookingsForDayAndHour(day, hour);
+                    
+                    // Check if there's a booking for this slot
+                    const hasBooking = dayBookings.length > 0;
+                  
+                  return (
+                    <div key={`${day}-${hour}`} className="border-l dark:border-slate-700 p-0 relative h-[80px] overflow-hidden">
+                      {hasBooking ? (
+                        // When there's a booking, show it at the top with available space below
+                        <>
+                          {dayBookings.map((booking, idx) => {
+                            const percentage = calculateBookingPercentage(booking);
+                            const colorClass = getBookingColor(percentage);
+                            const bookingHeight = Math.max((percentage / 100) * 80, 20); // 15min=20px, 30min=40px, 45min=60px, 60min=80px
+                            const remainingHeight = 80 - bookingHeight;
+                            
+                            return (
+                              <React.Fragment key={`booking-${idx}`}>
+                                {/* Booked portion - at the top */}
+                                <div 
+                                  onClick={() => openCancelBookingModal(booking, true)}
+                                  className={`text-xs p-2 ${colorClass} border-b-2 border-slate-400 dark:border-slate-600 cursor-pointer hover:opacity-90 transition-opacity flex flex-col justify-center`}
+                                  style={{ height: `${bookingHeight}px` }}
+                                  title="Click to cancel booking"
+                                >
+                                  <div className="font-semibold text-slate-900 dark:text-white text-[11px]">BOOKED</div>
+                                  <div className="text-[10px] text-slate-800 dark:text-slate-200 truncate">
+                                    {booking.student_name || 'Student'}
+                                  </div>
+                                  <div className="text-[10px] text-slate-800 dark:text-slate-200 truncate">
+                                    {booking.subject || 'Session'}
+                                  </div>
+                                  <div className="text-[9px] text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                    {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
+                                    {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                  </div>
+                                </div>
+                                
+                                {/* Available portion - at the bottom (only if not 100% booked) */}
+                                {remainingHeight > 0 && (
+                                  <div 
+                                    className="bg-slate-200 dark:bg-slate-700"
+                                    style={{ height: `${remainingHeight}px` }}
+                                  />
+                                )}
+                              </React.Fragment>
+                            );
+                          })}
+                        </>
+                      ) : (
+                        // When there's NO booking, show available slots with text
+                        <div className="p-1">
+                          {daySlots.map((slot, idx) => {
+                            const courses = Array.isArray(slot.courses) ? slot.courses.join(', ') : 'Available';
+                            const displayCourses = courses.length > 50 ? courses.substring(0, 50) + '...' : courses;
+                            return (
+                              <div 
+                                key={`slot-${idx}`} 
+                                className="text-xs p-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                                title={courses}
+                              >
+                                <div className="font-medium text-[10px] break-words">{displayCourses}</div>
+                                <div className="text-[9px] mt-0.5 whitespace-nowrap">
+                                  {slot.start_at ? new Date(slot.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
+                                  {slot.end_at ? new Date(slot.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center gap-6 text-sm">
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-slate-200 dark:bg-slate-700"></div>
+          <span>Available Slot</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-blue-200 dark:bg-blue-800"></div>
+          <span>≤15 min booked</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-green-200 dark:bg-green-800"></div>
+          <span>≤30 min booked</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-yellow-200 dark:bg-yellow-800"></div>
+          <span>≤45 min booked</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-4 h-4 rounded bg-orange-200 dark:bg-orange-800"></div>
+          <span>60 min booked</span>
+        </div>
+      </div>
+
+      {/* Cancel Booking Modal */}
+      {cancelModalOpen && selectedBooking && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={closeCancelModal}>
+          <div className="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Cancel Booking</h2>
+            
+            <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-700 rounded">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Student:</strong> {selectedBooking.student_name}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Time:</strong> {selectedBooking.start_at ? new Date(selectedBooking.start_at).toLocaleString() : 'N/A'}
+              </p>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">
+                Reason for Cancellation {isTutorCancelling && <span className="text-red-500">*</span>}
+              </label>
+              <textarea
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder={isTutorCancelling ? "Please provide a reason (required)" : "Optional reason"}
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                rows="4"
+                required={isTutorCancelling}
+              />
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={closeCancelModal}
+                className="px-4 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"
+              >
+                Close
+              </button>
+              <button
+                onClick={handleCancelBooking}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition"
+              >
+                Confirm Cancellation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -774,33 +1469,281 @@ function TutorDetail({ id }) {
 function BookingWidget({ tutorId }) {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0,10));
   const [slots, setSlots] = useState([]);
-  const [notes, setNotes] = useState("");
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [bookingForm, setBookingForm] = useState({
+    course: '',
+    start_time: '',
+    end_time: '',
+    duration: 60, // in minutes
+    notes: ''
+  });
   const nav = useNavigate();
 
   useEffect(() => {
     api.availability(tutorId, { date }).then(setSlots).catch(() => setSlots([]));
+    // Fetch courses that this tutor teaches
+    api.subjects().then(setCourses).catch(() => setCourses([]));
   }, [tutorId, date]);
 
-  const book = async (slot) => {
+  const openBookingModal = (slot) => {
+    setSelectedSlot(slot);
+    // Pre-fill start time from slot
+    if (slot.start_at) {
+      const startDate = new Date(slot.start_at);
+      const endDate = new Date(slot.end_at);
+      setBookingForm({
+        ...bookingForm,
+        start_time: startDate.toTimeString().slice(0, 5), // HH:MM format
+        end_time: endDate.toTimeString().slice(0, 5),
+        duration: (endDate - startDate) / (1000 * 60) // minutes
+      });
+    }
+  };
+
+  const closeModal = () => {
+    setSelectedSlot(null);
+    setBookingForm({
+      course: '',
+      start_time: '',
+      end_time: '',
+      duration: 60,
+      notes: ''
+    });
+  };
+
+  const handleDurationChange = (minutes) => {
+    setBookingForm({ ...bookingForm, duration: minutes });
+    if (bookingForm.start_time && selectedSlot) {
+      // Calculate end time based on duration
+      const slotStart = new Date(selectedSlot.start_at);
+      const [hours, mins] = bookingForm.start_time.split(':');
+      const startDateTime = new Date(slotStart);
+      startDateTime.setHours(parseInt(hours), parseInt(mins), 0);
+      
+      const endDateTime = new Date(startDateTime.getTime() + minutes * 60000);
+      const endTime = `${endDateTime.getHours().toString().padStart(2, '0')}:${endDateTime.getMinutes().toString().padStart(2, '0')}`;
+      setBookingForm({ ...bookingForm, duration: minutes, end_time: endTime });
+    }
+  };
+
+  const submitBooking = async (e) => {
+    e.preventDefault();
+    
+    if (!bookingForm.course) {
+      alert('Please select a course');
+      return;
+    }
+
     try {
-      await api.book({ tutor: tutorId, start: slot.start, end: slot.end, notes });
+      // Create start and end datetime strings
+      const slotDate = new Date(selectedSlot.start_at);
+      const [startHours, startMins] = bookingForm.start_time.split(':');
+      const [endHours, endMins] = bookingForm.end_time.split(':');
+      
+      const startDateTime = new Date(slotDate);
+      startDateTime.setHours(parseInt(startHours), parseInt(startMins), 0);
+      
+      const endDateTime = new Date(slotDate);
+      endDateTime.setHours(parseInt(endHours), parseInt(endMins), 0);
+
+      await api.book({
+        tutor: tutorId,
+        course: parseInt(bookingForm.course),
+        slot: selectedSlot.id,
+        start_at: startDateTime.toISOString(),
+        end_at: endDateTime.toISOString(),
+        notes: bookingForm.notes
+      });
+      
+      closeModal();
       nav("/schedule?success=1");
-    } catch (e) { alert(e.message); }
+    } catch (e) {
+      alert(e.message || 'Booking failed. Please try again.');
+    }
+  };
+
+  const formatTime = (dateStr) => {
+    if (!dateStr) return 'Invalid Date';
+    try {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return 'Invalid Date';
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return 'Invalid Date';
+    }
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'Invalid Date';
+    try {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return 'Invalid Date';
+      return date.toLocaleDateString();
+    } catch {
+      return 'Invalid Date';
+    }
   };
 
   return (
     <div className="space-y-3">
-      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="px-3 py-2 border rounded-xl"/>
-      <div className="grid grid-cols-2 gap-2">
-        {slots.length === 0 && <p className="text-slate-500">No slots. Configure /api/scheduling/availability/</p>}
-        {slots.map((s) => (
-          <button key={s.start} onClick={() => book(s)} className="px-3 py-2 rounded-xl border hover:bg-slate-50 text-left">
-            <div className="font-medium">{new Date(s.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {new Date(s.end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-            <div className="text-xs text-slate-500">{new Date(s.start).toLocaleDateString()}</div>
-          </button>
-        ))}
+      <input 
+        type="date" 
+        value={date} 
+        onChange={(e) => setDate(e.target.value)} 
+        className="px-3 py-2 border rounded-xl dark:bg-slate-800 dark:border-slate-600 dark:text-white w-full"
+      />
+      <div className="grid grid-cols-2 gap-2 max-h-[400px] overflow-y-auto">
+        {slots.length === 0 && <p className="text-slate-500 dark:text-slate-400 col-span-2">No available slots for this date.</p>}
+        {slots.map((s, idx) => {
+          const startTime = formatTime(s.start_at);
+          const endTime = formatTime(s.end_at);
+          const slotDate = formatDate(s.start_at);
+          const courses = Array.isArray(s.courses) ? s.courses.join(', ') : '';
+          
+          return (
+            <button 
+              key={`${s.start_at}-${idx}`} 
+              onClick={() => openBookingModal(s)} 
+              className="px-3 py-2 rounded-xl border hover:bg-blue-50 dark:hover:bg-blue-900/20 dark:border-slate-600 text-left transition-colors"
+            >
+              <div className="font-medium text-slate-900 dark:text-white">
+                {startTime} - {endTime}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">{slotDate}</div>
+              {courses && <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">{courses}</div>}
+            </button>
+          );
+        })}
       </div>
-      <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes for the tutor (optional)" className="w-full px-3 py-2 border rounded-xl"/>
+
+      {/* Booking Modal */}
+      {selectedSlot && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
+          <div 
+            className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">Book a Session</h3>
+            
+            <form onSubmit={submitBooking} className="space-y-4">
+              {/* Selected Slot Info */}
+              <div className="p-3 bg-slate-100 dark:bg-slate-700 rounded-xl">
+                <div className="text-sm text-slate-600 dark:text-slate-400">Selected Slot</div>
+                <div className="font-medium text-slate-900 dark:text-white">
+                  {formatDate(selectedSlot.start_at)}
+                </div>
+                <div className="text-sm text-slate-700 dark:text-slate-300">
+                  {formatTime(selectedSlot.start_at)} - {formatTime(selectedSlot.end_at)}
+                </div>
+              </div>
+
+              {/* Course Selection */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Course/Subject *
+                </label>
+                <select
+                  value={bookingForm.course}
+                  onChange={(e) => setBookingForm({ ...bookingForm, course: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white"
+                  required
+                >
+                  <option value="">Select a course...</option>
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Duration Selection */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Duration *
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {[15, 30, 45, 60].map((mins) => (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => handleDurationChange(mins)}
+                      className={cls(
+                        "px-3 py-2 rounded-xl border text-sm font-medium transition-colors",
+                        bookingForm.duration === mins
+                          ? "bg-blue-600 text-white border-blue-600"
+                          : "border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+                      )}
+                    >
+                      {mins} min
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Time Display */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Start Time
+                  </label>
+                  <input
+                    type="time"
+                    value={bookingForm.start_time}
+                    onChange={(e) => setBookingForm({ ...bookingForm, start_time: e.target.value })}
+                    className="w-full px-3 py-2 border rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    End Time
+                  </label>
+                  <input
+                    type="time"
+                    value={bookingForm.end_time}
+                    onChange={(e) => setBookingForm({ ...bookingForm, end_time: e.target.value })}
+                    className="w-full px-3 py-2 border rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Notes */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Notes (optional)
+                </label>
+                <textarea 
+                  value={bookingForm.notes} 
+                  onChange={(e) => setBookingForm({ ...bookingForm, notes: e.target.value })} 
+                  placeholder="Any special requests or topics you'd like to cover..."
+                  className="w-full px-3 py-2 border rounded-xl dark:bg-slate-800 dark:border-slate-600 dark:text-white dark:placeholder-slate-400"
+                  rows="3"
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="flex-1 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                >
+                  Confirm Booking
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -921,27 +1864,576 @@ function Register() {
 
 function Account() {
   const [me, setMe] = useState(null);
-  useEffect(() => { api.me().then(setMe).catch(() => setMe(null)); }, []);
-  if (!me) return <p className="text-slate-500">Not logged in.</p>;
+  const [bookingHistory, setBookingHistory] = useState([]);
+  const [taughtCourses, setTaughtCourses] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [reviews, setReviews] = useState([]);
+  const [myReviews, setMyReviews] = useState([]); // Reviews I've written as a student
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [selectedBookingForReview, setSelectedBookingForReview] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  
+  useEffect(() => { 
+    api.me().then(user => {
+      setMe(user);
+      
+      // Fetch booking history based on role
+      if (user.role === ROLES.STUDENT) {
+        // Get student's booking history (including completed and cancelled)
+        api.bookings({ include_cancelled: true }).then(bookings => {
+          setBookingHistory(bookings);
+          setLoadingHistory(false);
+        }).catch(() => {
+          setBookingHistory([]);
+          setLoadingHistory(false);
+        });
+        
+        // Fetch all reviews to check which bookings have been reviewed
+        api.reviews({}).then(allReviews => {
+          setMyReviews(allReviews);
+        }).catch(() => setMyReviews([]));
+        
+      } else if (user.role === ROLES.TUTOR) {
+        // Get tutor's teaching history
+        api.bookings({ as: 'tutor', include_cancelled: true }).then(bookings => {
+          setBookingHistory(bookings);
+          setLoadingHistory(false);
+        }).catch(() => {
+          setBookingHistory([]);
+          setLoadingHistory(false);
+        });
+        
+        // Get courses the tutor teaches
+        api.subjects().then(allCourses => {
+          // Filter to get only courses taught by this tutor
+          // We'll need to fetch availability to see which courses
+          api.availability(user.id, {}).then(slots => {
+            const coursesSet = new Set();
+            slots.forEach(slot => {
+              if (slot.courses && Array.isArray(slot.courses)) {
+                slot.courses.forEach(course => coursesSet.add(course));
+              }
+            });
+            setTaughtCourses(Array.from(coursesSet));
+          }).catch(() => setTaughtCourses([]));
+        }).catch(() => setTaughtCourses([]));
+        
+        // Fetch reviews for this tutor
+        api.reviews({ tutor: user.id }).then(setReviews).catch(() => setReviews([]));
+      }
+    }).catch(() => setMe(null));
+  }, []);
+  
+  // Helper function to check if a booking has been reviewed
+  const hasBeenReviewed = (bookingId) => {
+    return myReviews.some(review => review.booking === bookingId);
+  };
+  
+  const openReviewModal = (booking) => {
+    setSelectedBookingForReview(booking);
+    setReviewRating(5);
+    setReviewComment('');
+    setReviewModalOpen(true);
+  };
+  
+  const closeReviewModal = () => {
+    setReviewModalOpen(false);
+    setSelectedBookingForReview(null);
+    setReviewRating(5);
+    setReviewComment('');
+  };
+  
+  const handleSubmitReview = async () => {
+    if (!selectedBookingForReview) return;
+    
+    if (reviewRating < 1 || reviewRating > 5) {
+      alert('Please select a rating between 1 and 5 stars');
+      return;
+    }
+    
+    setSubmittingReview(true);
+    
+    const reviewData = {
+      booking: selectedBookingForReview.id,
+      tutor: selectedBookingForReview.tutor_id,  // Changed from tutor to tutor_id
+      rating: reviewRating,
+      comment: reviewComment
+    };
+    
+    console.log('Submitting review:', reviewData);
+    console.log('Selected booking:', selectedBookingForReview);
+    
+    try {
+      const result = await api.addReview(reviewData);
+      console.log('Review submitted successfully:', result);
+      
+      alert('Review submitted successfully!');
+      closeReviewModal();
+      
+      // Refresh reviews list
+      const updatedReviews = await api.reviews({});
+      setMyReviews(updatedReviews);
+      
+      // Refresh booking history
+      const updatedBookings = await api.bookings({ include_cancelled: true });
+      setBookingHistory(updatedBookings);
+    } catch (error) {
+      console.error('Failed to submit review:', error);
+      console.error('Error details:', error.message);
+      // Parse the error message to show more details
+      let errorMessage = 'Failed to submit review.';
+      if (error.message) {
+        try {
+          // Try to parse JSON error from backend
+          const errorData = JSON.parse(error.message.split(': ')[1] || '{}');
+          console.log('Parsed error:', errorData);
+          if (errorData.booking) {
+            errorMessage = Array.isArray(errorData.booking) ? errorData.booking[0] : errorData.booking;
+          } else if (errorData.detail) {
+            errorMessage = errorData.detail;
+          } else {
+            errorMessage = error.message;
+          }
+        } catch (parseError) {
+          console.error('Could not parse error:', parseError);
+          errorMessage = error.message;
+        }
+      }
+      alert(errorMessage);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+  
+  // Helper function to mark a booking as completed (tutor only)
+  const markAsCompleted = async (bookingId) => {
+    if (!confirm('Mark this session as completed?')) return;
+    
+    try {
+      // Use the custom backend action
+      const response = await fetch(`http://localhost:8000/api/scheduling/bookings/${bookingId}/mark-completed/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${storage.token}`
+        }
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Backend error:', errorData);
+        alert(`Failed to update: ${errorData.detail || JSON.stringify(errorData)}`);
+        return;
+      }
+      
+      const result = await response.json();
+      console.log('Updated booking:', result);
+      alert('Session marked as completed!');
+      
+      // Refresh booking history for tutor
+      const updatedBookings = await api.bookings({ as: 'tutor', include_cancelled: true });
+      setBookingHistory(updatedBookings);
+    } catch (error) {
+      console.error('Failed to mark as completed:', error);
+      alert('Failed to update session status: ' + error.message);
+    }
+  };
+  
+  if (!me) return (
+    <div className="text-center py-12">
+      <p className="text-slate-500">Not logged in. Please login to view your profile.</p>
+    </div>
+  );
+  
+  // Helper to format date
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'N/A';
+    return new Date(dateStr).toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+  
+  // Separate history by status
+  const completedSessions = bookingHistory.filter(b => b.status === 'COMPLETED');
+  const upcomingSessions = bookingHistory.filter(b => b.status === 'CONFIRMED');
+  const cancelledSessions = bookingHistory.filter(b => b.status?.startsWith('CANCELED'));
+  
   return (
-    <div className="grid md:grid-cols-2 gap-6">
+    <div className="max-w-4xl mx-auto space-y-6">
+      <h1 className="text-3xl font-bold mb-6">My Profile</h1>
+      
+      {/* Main Profile Card */}
       <Card>
-        <h2 className="text-xl font-semibold mb-2">Profile</h2>
-        <p className="text-slate-700 flex items-center gap-2">{me.first_name} {me.last_name} <RoleBadge role={me.role}/></p>
-        <p className="text-slate-600">{me.email}</p>
+        <div className="flex items-start gap-4">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold">
+            {me.first_name?.[0] || me.username?.[0] || 'U'}
+          </div>
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-2">
+              <h2 className="text-2xl font-semibold">
+                {me.first_name && me.last_name ? `${me.first_name} ${me.last_name}` : me.username}
+              </h2>
+              <RoleBadge role={me.role}/>
+            </div>
+            <p className="text-slate-600 dark:text-slate-400 mb-1">
+              <strong>Email:</strong> {me.email}
+            </p>
+            <p className="text-slate-600 dark:text-slate-400 mb-1">
+              <strong>Username:</strong> {me.username}
+            </p>
+            {me.phone && (
+              <p className="text-slate-600 dark:text-slate-400 mb-1">
+                <strong>Phone:</strong> {me.phone}
+              </p>
+            )}
+            {me.gender && (
+              <p className="text-slate-600 dark:text-slate-400 mb-1">
+                <strong>Gender:</strong> {me.gender}
+              </p>
+            )}
+          </div>
+        </div>
       </Card>
+
+      {/* Role-specific Info */}
+      {me.role === ROLES.STUDENT && me.student_profile && (
+        <Card>
+          <h3 className="text-xl font-semibold mb-3 flex items-center gap-2">
+            <BookOpen className="w-5 h-5"/>
+            Student Information
+          </h3>
+          <p className="text-slate-700 dark:text-slate-300">
+            <strong>Major:</strong> {me.student_profile.major || 'Not specified'}
+          </p>
+        </Card>
+      )}
+
+      {me.role === ROLES.TUTOR && me.tutor_profile && (
+        <>
+          <Card>
+            <h3 className="text-xl font-semibold mb-3 flex items-center gap-2">
+              <Star className="w-5 h-5"/>
+              Tutor Information
+            </h3>
+            {me.tutor_profile.bio && (
+              <p className="text-slate-700 dark:text-slate-300 mb-3">
+                <strong>Bio:</strong> {me.tutor_profile.bio}
+              </p>
+            )}
+            <p className="text-slate-700 dark:text-slate-300 mb-2">
+              <strong>Experience:</strong> {me.tutor_profile.experience_years} years
+            </p>
+            <p className="text-slate-700 dark:text-slate-300">
+              <strong>Rating:</strong> {me.tutor_profile.rating_avg || 'No ratings yet'} 
+              {me.tutor_profile.rating_count > 0 && ` (${me.tutor_profile.rating_count} reviews)`}
+            </p>
+          </Card>
+
+          {/* Courses Taught */}
+          <Card>
+            <h3 className="text-xl font-semibold mb-3 flex items-center gap-2">
+              <BookOpen className="w-5 h-5"/>
+              Courses I Teach
+            </h3>
+            {taughtCourses.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {taughtCourses.map((course, idx) => (
+                  <span 
+                    key={idx}
+                    className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm"
+                  >
+                    {course}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-slate-500 dark:text-slate-400">No courses assigned yet. Contact admin to set up your courses.</p>
+            )}
+          </Card>
+        </>
+      )}
+
+      {/* Session History */}
       <Card>
-        {me.role === ROLES.STUDENT ? (
-          <>
-            <h2 className="text-xl font-semibold mb-2">My bookings</h2>
-            <p className="text-slate-500">(Hook to /api/scheduling/bookings/?mine=1)</p>
-          </>
+        <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+          <CalendarDays className="w-5 h-5"/>
+          {me.role === ROLES.STUDENT ? 'My Session History' : 'Teaching History'}
+        </h3>
+        
+        {loadingHistory ? (
+          <p className="text-slate-500">Loading history...</p>
+        ) : bookingHistory.length === 0 ? (
+          <p className="text-slate-500 dark:text-slate-400">
+            {me.role === ROLES.STUDENT ? 'No sessions attended yet.' : 'No sessions taught yet.'}
+          </p>
         ) : (
-          <>
-            <h2 className="text-xl font-semibold mb-2">My availability</h2>
-            <p className="text-slate-500">(Hook to /api/scheduling/availability/?tutor=ME)</p>
-          </>
+          <div className="space-y-4">
+            {/* Upcoming Sessions */}
+            {upcomingSessions.length > 0 && (
+              <div>
+                <h4 className="font-semibold text-green-700 dark:text-green-400 mb-2">
+                  Upcoming Sessions ({upcomingSessions.length})
+                </h4>
+                <div className="space-y-2">
+                  {upcomingSessions.slice(0, 5).map(booking => (
+                    <div key={booking.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="flex-1">
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {booking.subject || 'Session'}
+                          </p>
+                          <p className="text-sm text-slate-600 dark:text-slate-300">
+                            {me.role === ROLES.STUDENT ? `Tutor: ${booking.tutor_name}` : `Student: ${booking.student_name}`}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {formatDate(booking.start_at)}
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-2 items-end">
+                          <span className="px-2 py-1 bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200 rounded text-xs font-medium">
+                            Confirmed
+                          </span>
+                          {me.role === ROLES.TUTOR && (
+                            <button 
+                              onClick={() => markAsCompleted(booking.id)}
+                              className="text-xs px-2 py-1 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded transition-colors"
+                              title="Mark this session as completed after it finishes"
+                            >
+                              ✓ Mark Completed
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Completed Sessions */}
+            {completedSessions.length > 0 && (
+              <div>
+                <h4 className="font-semibold text-blue-700 dark:text-blue-400 mb-2">
+                  Completed Sessions ({completedSessions.length})
+                </h4>
+                <div className="space-y-2">
+                  {completedSessions.slice(0, 5).map(booking => (
+                    <div key={booking.id} className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex justify-between items-start gap-3">
+                        <div className="flex-1">
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {booking.subject || 'Session'}
+                          </p>
+                          <p className="text-sm text-slate-600 dark:text-slate-300">
+                            {me.role === ROLES.STUDENT ? `Tutor: ${booking.tutor_name}` : `Student: ${booking.student_name}`}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {formatDate(booking.start_at)}
+                          </p>
+                        </div>
+                        <div className="flex flex-col gap-2 items-end">
+                          <span className="px-2 py-1 bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200 rounded text-xs font-medium">
+                            Completed
+                          </span>
+                          {me.role === ROLES.STUDENT && !hasBeenReviewed(booking.id) && (
+                            <button
+                              onClick={() => openReviewModal(booking)}
+                              className="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded text-xs font-medium transition-colors"
+                            >
+                              ⭐ Leave Review
+                            </button>
+                          )}
+                          {me.role === ROLES.STUDENT && hasBeenReviewed(booking.id) && (
+                            <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                              ✓ Reviewed
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Cancelled Sessions */}
+            {cancelledSessions.length > 0 && (
+              <div>
+                <h4 className="font-semibold text-slate-600 dark:text-slate-400 mb-2">
+                  Cancelled Sessions ({cancelledSessions.length})
+                </h4>
+                <div className="space-y-2">
+                  {cancelledSessions.slice(0, 3).map(booking => (
+                    <div key={booking.id} className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {booking.subject || 'Session'}
+                          </p>
+                          <p className="text-sm text-slate-600 dark:text-slate-300">
+                            {me.role === ROLES.STUDENT ? `Tutor: ${booking.tutor_name}` : `Student: ${booking.student_name}`}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {formatDate(booking.start_at)}
+                          </p>
+                        </div>
+                        <span className="px-2 py-1 bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded text-xs font-medium">
+                          Cancelled
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
+      </Card>
+
+      {/* Reviews Section (Tutor Only) */}
+      {me.role === ROLES.TUTOR && (
+        <Card>
+          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <Star className="w-5 h-5 text-yellow-500"/>
+            Student Reviews
+          </h3>
+          {reviews.length === 0 ? (
+            <p className="text-slate-500 dark:text-slate-400">No reviews yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {reviews.map(review => (
+                <div key={review.id} className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <p className="font-medium text-slate-900 dark:text-white">
+                        {review.reviewer_name}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {new Date(review.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${i < review.rating ? 'fill-yellow-500 text-yellow-500' : 'text-slate-300 dark:text-slate-600'}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {review.comment && (
+                    <p className="text-sm text-slate-700 dark:text-slate-300 mt-2">
+                      "{review.comment}"
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Review Modal (Student Only) */}
+      {reviewModalOpen && selectedBookingForReview && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={closeReviewModal}>
+          <div className="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Leave a Review</h2>
+            
+            <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-700 rounded">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Session:</strong> {selectedBookingForReview.subject}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Tutor:</strong> {selectedBookingForReview.tutor_name}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {formatDate(selectedBookingForReview.start_at)}
+              </p>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">
+                Rating <span className="text-red-500">*</span>
+              </label>
+              <div className="flex items-center gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setReviewRating(star)}
+                    className="focus:outline-none transition-transform hover:scale-110"
+                  >
+                    <Star
+                      className={`w-8 h-8 ${star <= reviewRating ? 'fill-yellow-500 text-yellow-500' : 'text-slate-300 dark:text-slate-600'}`}
+                    />
+                  </button>
+                ))}
+                <span className="ml-2 text-sm text-slate-600 dark:text-slate-400">
+                  {reviewRating} {reviewRating === 1 ? 'star' : 'stars'}
+                </span>
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">
+                Comment <span className="text-slate-400">(optional)</span>
+              </label>
+              <textarea
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="Share your experience with this tutor..."
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                rows="4"
+              />
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={closeReviewModal}
+                disabled={submittingReview}
+                className="px-4 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmitReview}
+                disabled={submittingReview}
+                className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {submittingReview ? 'Submitting...' : 'Submit Review'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Links */}
+      <Card>
+        <h3 className="text-xl font-semibold mb-4">Quick Actions</h3>
+        <div className="flex flex-wrap gap-3">
+          {me.role === ROLES.STUDENT && (
+            <Link to="/dashboard/student" className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
+              View My Bookings
+            </Link>
+          )}
+          {me.role === ROLES.TUTOR && (
+            <Link to="/dashboard/tutor" className="px-4 py-2 bg-amber-600 text-white rounded-xl hover:bg-amber-700 transition-colors">
+              Manage Availability
+            </Link>
+          )}
+          <Link to="/catalog" className="px-4 py-2 bg-slate-600 text-white rounded-xl hover:bg-slate-700 transition-colors">
+            Browse Courses
+          </Link>
+          <Link to="/tutors" className="px-4 py-2 bg-slate-600 text-white rounded-xl hover:bg-slate-700 transition-colors">
+            Find Tutors
+          </Link>
+        </div>
       </Card>
     </div>
   );
@@ -975,14 +2467,13 @@ function AppRouter() {
       <Shell>
         <AnimatePresence mode="wait">
           <Routes>
-            <Route path="/" element={<Home/>} />
+            <Route path="/" element={<AuthPage/>} />
+            <Route path="/home" element={<Home/>} />
             <Route path="/catalog" element={<Catalog/>} />
             <Route path="/tutors" element={<Tutors/>} />
             <Route path="/tutors/:id" element={<DynamicTutorDetail/>} />
             <Route path="/schedule" element={<Schedule/>} />
             <Route path="/reviews" element={<Reviews/>} />
-            <Route path="/login" element={<Login/>} />
-            <Route path="/register" element={<Register/>} />
             <Route path="/account" element={<Account/>} />
             <Route path="/dashboard/student" element={<StudentDashboard/>} />
             <Route path="/dashboard/tutor"   element={<TutorDashboard/>} />

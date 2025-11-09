@@ -1,0 +1,532 @@
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { User, GraduationCap, Mail, Lock, Phone, BookOpen, Briefcase, Image } from 'lucide-react';
+
+const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
+const cls = (...xs) => xs.filter(Boolean).join(" ");
+
+// API helper
+async function request(path, { method = "GET", body, headers } = {}) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...headers
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(errText || `HTTP ${res.status}`);
+  }
+  const ct = res.headers.get("content-type") || "";
+  return ct.includes("application/json") ? res.json() : res.text();
+}
+
+export default function AuthPage() {
+  const [activeTab, setActiveTab] = useState('student'); // 'student' or 'tutor'
+  const [mode, setMode] = useState('login'); // 'login' or 'register'
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-indigo-900 flex items-center justify-center p-4">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-5xl"
+      >
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+            AURAK Tutoring Center
+          </h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Connect with expert tutors and excel in your studies
+          </p>
+        </div>
+
+        {/* Main Card */}
+        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+          {/* Tabs */}
+          <div className="flex border-b border-gray-200 dark:border-gray-700">
+            <button
+              onClick={() => setActiveTab('student')}
+              className={cls(
+                "flex-1 py-4 px-6 text-center font-semibold transition-all",
+                activeTab === 'student'
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-600"
+              )}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <GraduationCap className="w-5 h-5" />
+                <span>Student</span>
+              </div>
+            </button>
+            <button
+              onClick={() => setActiveTab('tutor')}
+              className={cls(
+                "flex-1 py-4 px-6 text-center font-semibold transition-all",
+                activeTab === 'tutor'
+                  ? "bg-amber-600 text-white"
+                  : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-600"
+              )}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <Briefcase className="w-5 h-5" />
+                <span>Tutor</span>
+              </div>
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="p-8">
+            <AnimatePresence mode="wait">
+              {mode === 'login' ? (
+                <LoginForm key="login" role={activeTab} onSwitchToRegister={() => setMode('register')} navigate={navigate} />
+              ) : (
+                <RegisterForm key="register" role={activeTab} onSwitchToLogin={() => setMode('login')} navigate={navigate} />
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="text-center mt-6 text-gray-600 dark:text-gray-400 text-sm">
+          <p>© {new Date().getFullYear()} AURAK Tutoring Center. All rights reserved.</p>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// Login Form Component
+function LoginForm({ role, onSwitchToRegister, navigate }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const data = await request("/api/accounts/login/", {
+        method: "POST",
+        body: { email, password }
+      });
+
+      // Store token
+      localStorage.setItem("jwt", data.access);
+      
+      // Check if user role matches selected tab
+      if (data.user.role.toLowerCase() !== role) {
+        setError(`This account is registered as a ${data.user.role.toLowerCase()}. Please use the correct tab.`);
+        localStorage.removeItem("jwt");
+        setLoading(false);
+        return;
+      }
+
+      // Trigger auth change event so Shell component updates
+      window.dispatchEvent(new Event("auth-change"));
+      
+      // Small delay to ensure event is processed, then navigate
+      setTimeout(() => {
+        navigate('/home');
+      }, 100);
+    } catch (err) {
+      setError(err.message || 'Login failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 20 }}
+    >
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+        Sign in as {role === 'student' ? 'Student' : 'Tutor'}
+      </h2>
+
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <Mail className="w-4 h-4 inline mr-2" />
+            Email
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="your.email@example.com"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <Lock className="w-4 h-4 inline mr-2" />
+            Password
+          </label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className={cls(
+            "w-full py-3 rounded-xl font-semibold text-white transition-all",
+            role === 'student' ? "bg-blue-600 hover:bg-blue-700" : "bg-amber-600 hover:bg-amber-700",
+            loading && "opacity-50 cursor-not-allowed"
+          )}
+        >
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+      </form>
+
+      <div className="mt-6 text-center">
+        <p className="text-gray-600 dark:text-gray-400">
+          Don't have an account?{' '}
+          <button
+            onClick={onSwitchToRegister}
+            className={cls(
+              "font-semibold hover:underline",
+              role === 'student' ? "text-blue-600" : "text-amber-600"
+            )}
+          >
+            Register here
+          </button>
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+// Register Form Component
+function RegisterForm({ role, onSwitchToLogin, navigate }) {
+  const [formData, setFormData] = useState({
+    first_name: '',
+    last_name: '',
+    username: '',
+    email: '',
+    password: '',
+    password2: '',
+    gender: '',
+    phone: '',
+    // Student specific
+    major: '',
+    // Tutor specific
+    bio: '',
+    experience_years: '',
+    photo: ''
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    // Validate passwords match
+    if (formData.password !== formData.password2) {
+      setError("Passwords don't match");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const endpoint = role === 'student' 
+        ? "/api/accounts/register/student/"
+        : "/api/accounts/register/tutor/";
+
+      const payload = {
+        username: formData.username,
+        email: formData.email,
+        password: formData.password,
+        password2: formData.password2,
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        gender: formData.gender,
+        phone: formData.phone
+      };
+
+      if (role === 'student') {
+        payload.major = formData.major;
+      } else {
+        payload.bio = formData.bio;
+        payload.experience_years = parseInt(formData.experience_years) || 0;
+        if (formData.photo) payload.photo = formData.photo;
+      }
+
+      await request(endpoint, {
+        method: "POST",
+        body: payload
+      });
+
+      alert('Registration successful! Please login with your credentials.');
+      onSwitchToLogin();
+    } catch (err) {
+      setError(err.message || 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 20 }}
+    >
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+        Register as {role === 'student' ? 'Student' : 'Tutor'}
+      </h2>
+
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              First Name *
+            </label>
+            <input
+              type="text"
+              name="first_name"
+              value={formData.first_name}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Last Name *
+            </label>
+            <input
+              type="text"
+              name="last_name"
+              value={formData.last_name}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Username *
+          </label>
+          <input
+            type="text"
+            name="username"
+            value={formData.username}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Email *
+          </label>
+          <input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+            required
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Password *
+            </label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Confirm Password *
+            </label>
+            <input
+              type="password"
+              name="password2"
+              value={formData.password2}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Gender
+            </label>
+            <select
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+            >
+              <option value="">Select...</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+              placeholder="+971501234567"
+            />
+          </div>
+        </div>
+
+        {/* Student Specific Fields */}
+        {role === 'student' && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <BookOpen className="w-4 h-4 inline mr-2" />
+              Major *
+            </label>
+            <input
+              type="text"
+              name="major"
+              value={formData.major}
+              onChange={handleChange}
+              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+              placeholder="e.g., Computer Science"
+              required
+            />
+          </div>
+        )}
+
+        {/* Tutor Specific Fields */}
+        {role === 'tutor' && (
+          <>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Bio *
+              </label>
+              <textarea
+                name="bio"
+                value={formData.bio}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+                rows="3"
+                placeholder="Tell us about your teaching experience..."
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Years of Experience *
+              </label>
+              <input
+                type="number"
+                name="experience_years"
+                value={formData.experience_years}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+                min="0"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <Image className="w-4 h-4 inline mr-2" />
+                Photo URL (optional)
+              </label>
+              <input
+                type="url"
+                name="photo"
+                value={formData.photo}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+                placeholder="https://example.com/photo.jpg"
+              />
+            </div>
+          </>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className={cls(
+            "w-full py-3 rounded-xl font-semibold text-white transition-all",
+            role === 'student' ? "bg-blue-600 hover:bg-blue-700" : "bg-amber-600 hover:bg-amber-700",
+            loading && "opacity-50 cursor-not-allowed"
+          )}
+        >
+          {loading ? 'Registering...' : 'Register'}
+        </button>
+      </form>
+
+      <div className="mt-6 text-center">
+        <p className="text-gray-600 dark:text-gray-400">
+          Already have an account?{' '}
+          <button
+            onClick={onSwitchToLogin}
+            className={cls(
+              "font-semibold hover:underline",
+              role === 'student' ? "text-blue-600" : "text-amber-600"
+            )}
+          >
+            Sign in here
+          </button>
+        </p>
+      </div>
+    </motion.div>
+  );
+}

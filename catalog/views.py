@@ -1,11 +1,30 @@
 from rest_framework import viewsets
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
 from .models import Course, Language, TutorLanguage, Teaches
-from .serializers import CourseSerializer, LanguageSerializer, TutorLanguageSerializer, TeachesSerializer
+from .serializers import (
+    CourseSerializer, LanguageSerializer, TutorLanguageSerializer, 
+    TeachesSerializer, TutorListSerializer
+)
+from accounts.models import TutorProfile
 
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
+    
+    def get_queryset(self):
+        queryset = Course.objects.all()
+        # Support search by name or code
+        search = self.request.query_params.get('search', None)
+        if search:
+            queryset = queryset.filter(
+                name__icontains=search
+            ) | queryset.filter(
+                code__icontains=search
+            )
+        return queryset
 
 
 class LanguageViewSet(viewsets.ModelViewSet):
@@ -21,3 +40,62 @@ class TutorLanguageViewSet(viewsets.ModelViewSet):
 class TeachesViewSet(viewsets.ModelViewSet):
     queryset = Teaches.objects.all()
     serializer_class = TeachesSerializer
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def tutor_list(request):
+    """
+    List all tutors with optional filtering by course/subject
+    Query params:
+      - subject: Filter tutors who teach this course ID
+    """
+    from django.db.models import Avg, Count
+    from reviews.models import Review
+    
+    tutors = TutorProfile.objects.select_related('user').all()
+    
+    # Filter by course/subject if provided
+    subject_id = request.query_params.get('subject', None)
+    if subject_id:
+        # Get tutor IDs who teach this course
+        tutor_ids = Teaches.objects.filter(course_id=subject_id).values_list('tutor_id', flat=True)
+        tutors = tutors.filter(user_id__in=tutor_ids)
+    
+    # Update ratings for all tutors (in case they're stale)
+    for tutor in tutors:
+        stats = Review.objects.filter(tutor=tutor.user).aggregate(
+            avg_rating=Avg('rating'),
+            count=Count('id')
+        )
+        if stats['avg_rating'] is not None:
+            tutor.rating_avg = stats['avg_rating']
+            tutor.rating_count = stats['count']
+    
+    serializer = TutorListSerializer(tutors, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def tutor_detail(request, tutor_id):
+    """Get detailed info for a specific tutor"""
+    from django.db.models import Avg, Count
+    from reviews.models import Review
+    
+    try:
+        tutor = TutorProfile.objects.select_related('user').get(user_id=tutor_id)
+        
+        # Update rating (in case it's stale)
+        stats = Review.objects.filter(tutor=tutor.user).aggregate(
+            avg_rating=Avg('rating'),
+            count=Count('id')
+        )
+        if stats['avg_rating'] is not None:
+            tutor.rating_avg = stats['avg_rating']
+            tutor.rating_count = stats['count']
+        
+        serializer = TutorListSerializer(tutor)
+        return Response(serializer.data)
+    except TutorProfile.DoesNotExist:
+        return Response({"error": "Tutor not found"}, status=404)
