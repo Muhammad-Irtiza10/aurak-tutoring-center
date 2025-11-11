@@ -33,7 +33,7 @@ class BookingSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'student', 'student_name', 'tutor_id', 'tutor_name', 
             'course', 'subject', 'slot', 'start_at', 'end_at', 
-            'status', 'cancel_reason', 'created_at'
+            'status', 'cancel_reason', 'created_at', 'additional_students'
         ]
         read_only_fields = ['student', 'student_name', 'tutor_id', 'tutor_name', 'subject', 'created_at']
     

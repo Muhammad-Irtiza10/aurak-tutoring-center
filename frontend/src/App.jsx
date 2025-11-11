@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare } from "lucide-react";
+import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle } from "lucide-react";
 import Hero3D from "./components/Hero3D.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 
@@ -536,6 +536,44 @@ const RoleBadge = ({ role }) => {
     )}>
       {isTutor ? "Tutor" : "Student"}
     </span>
+  );
+};
+const AlertModal = ({ isOpen, onClose, title, message, type = "error" }) => {
+  if (!isOpen) return null;
+  
+  const icons = {
+    error: <X className="w-6 h-6 text-red-600" />,
+    success: <Check className="w-6 h-6 text-green-600" />,
+    warning: <AlertCircle className="w-6 h-6 text-yellow-600" />
+  };
+  
+  const colors = {
+    error: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
+    success: "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800",
+    warning: "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
+  };
+  
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div 
+        className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={cls("flex items-start gap-3 p-3 rounded-xl border mb-4", colors[type])}>
+          <div className="flex-shrink-0 mt-0.5">{icons[type]}</div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{title}</h3>
+            <p className="text-sm text-slate-700 dark:text-slate-300">{message}</p>
+          </div>
+        </div>
+        <button
+          onClick={onClose}
+          className="w-full px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white hover:bg-slate-800 dark:hover:bg-slate-600 font-medium"
+        >
+          OK
+        </button>
+      </div>
+    </div>
   );
 };
 
@@ -1476,14 +1514,17 @@ function BookingWidget({ tutorId }) {
     start_time: '',
     end_time: '',
     duration: 60, // in minutes
-    notes: ''
+    notes: '',
+    additional_students: []
   });
+  const [emailInput, setEmailInput] = useState('');
+  const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'error' });
   const nav = useNavigate();
 
   useEffect(() => {
     api.availability(tutorId, { date }).then(setSlots).catch(() => setSlots([]));
     // Fetch courses that this tutor teaches
-    api.subjects().then(setCourses).catch(() => setCourses([]));
+    api.subjects({ tutor: tutorId }).then(setCourses).catch(() => setCourses([]));
   }, [tutorId, date]);
 
   const openBookingModal = (slot) => {
@@ -1531,7 +1572,12 @@ function BookingWidget({ tutorId }) {
     e.preventDefault();
     
     if (!bookingForm.course) {
-      alert('Please select a course');
+      setAlertModal({
+        isOpen: true,
+        title: 'Course Required',
+        message: 'Please select a course before booking.',
+        type: 'warning'
+      });
       return;
     }
 
@@ -1553,16 +1599,32 @@ function BookingWidget({ tutorId }) {
         slot: selectedSlot.id,
         start_at: startDateTime.toISOString(),
         end_at: endDateTime.toISOString(),
-        notes: bookingForm.notes
+        notes: bookingForm.notes,
+        additional_students: bookingForm.additional_students
       });
       
       closeModal();
       nav("/schedule?success=1");
     } catch (e) {
-      alert(e.message || 'Booking failed. Please try again.');
+      // Parse error message to show clean text
+      let errorMessage = 'Booking failed. Please try again.';
+      if (e.message) {
+        // Remove HTTP status codes and technical jargon
+        errorMessage = e.message.replace(/HTTP \d+:\s*/i, '').replace(/\["non_field_errors":\["|"\]\]/g, '');
+        // Clean up common error patterns
+        if (errorMessage.includes('overlaps')) {
+          errorMessage = 'This booking overlaps with an existing session. Please choose a different time slot.';
+        }
+      }
+      
+      setAlertModal({
+        isOpen: true,
+        title: 'Booking Failed',
+        message: errorMessage,
+        type: 'error'
+      });
     }
   };
-
   const formatTime = (dateStr) => {
     if (!dateStr) return 'Invalid Date';
     try {
@@ -1724,6 +1786,75 @@ function BookingWidget({ tutorId }) {
                 />
               </div>
 
+              {/* Additional Students for Group Booking */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  Additional Students (Optional)
+                </label>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
+                  Add email addresses of other students joining this session
+                </p>
+                
+                {/* Display added emails as chips */}
+                {bookingForm.additional_students.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {bookingForm.additional_students.map((email, idx) => (
+                      <div key={idx} className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-sm">
+                        <span>{email}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = bookingForm.additional_students.filter((_, i) => i !== idx);
+                            setBookingForm({ ...bookingForm, additional_students: updated });
+                          }}
+                          className="text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-blue-100"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                {/* Input to add emails */}
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder="student@aurak.edu"
+                    className="flex-1 px-3 py-2 border rounded-xl dark:bg-slate-700 dark:border-slate-600 dark:text-white"
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (emailInput && emailInput.includes('@')) {
+                          setBookingForm({ 
+                            ...bookingForm, 
+                            additional_students: [...bookingForm.additional_students, emailInput] 
+                          });
+                          setEmailInput('');
+                        }
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (emailInput && emailInput.includes('@')) {
+                        setBookingForm({ 
+                          ...bookingForm, 
+                          additional_students: [...bookingForm.additional_students, emailInput] 
+                        });
+                        setEmailInput('');
+                      }
+                    }}
+                    className="px-3 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+
               {/* Action Buttons */}
               <div className="flex gap-3">
                 <button
@@ -1744,6 +1875,14 @@ function BookingWidget({ tutorId }) {
           </div>
         </div>
       )}
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        title={alertModal.title}
+        message={alertModal.message}
+        type={alertModal.type}
+      />
     </div>
   );
 }
@@ -1804,15 +1943,33 @@ function Login() {
   const nav = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'error' });
+  
   const submit = async (e) => {
     e.preventDefault();
-    try { await api.login({ email, password }); nav("/"); } catch (e) { alert(e.message); }
+    try { 
+      await api.login({ email, password }); 
+      setAlertModal({ isOpen: true, title: 'Success!', message: 'Login successful! Redirecting...', type: 'success' });
+      setTimeout(() => nav("/home"), 1500);
+    } catch (e) { 
+      setAlertModal({ isOpen: true, title: 'Login Failed', message: e.message || 'Invalid credentials', type: 'error' });
+    }
   };
+  
   return (
-    <AuthCard title="Login" onSubmit={submit} submitText="Sign in">
-      <Input label="Email" value={email} onChange={setEmail} type="email"/>
-      <Input label="Password" value={password} onChange={setPassword} type="password"/>
-    </AuthCard>
+    <>
+      <AuthCard title="Login" onSubmit={submit} submitText="Sign in">
+        <Input label="Email" value={email} onChange={setEmail} type="email"/>
+        <Input label="Password" value={password} onChange={setPassword} type="password"/>
+      </AuthCard>
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        title={alertModal.title}
+        message={alertModal.message}
+        type={alertModal.type}
+      />
+    </>
   );
 }
 
@@ -1823,42 +1980,55 @@ function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(ROLES.STUDENT);
+  const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'error' });
 
   const submit = async (e) => {
     e.preventDefault();
     try {
       await api.register({ email, password, first_name, last_name, role });
-      await api.login({ email, password }); // demo returns token
-      nav("/");
-    } catch (e) { alert(e.message); }
+      await api.login({ email, password });
+      setAlertModal({ isOpen: true, title: 'Success!', message: 'Registration successful! Redirecting...', type: 'success' });
+      setTimeout(() => nav("/home"), 1500);
+    } catch (e) { 
+      setAlertModal({ isOpen: true, title: 'Registration Failed', message: e.message || 'Please try again', type: 'error' });
+    }
   };
 
   return (
-    <AuthCard title="Create an account" onSubmit={submit} submitText="Register">
-      <div className="grid sm:grid-cols-2 gap-3">
-        <Input label="First name" value={first_name} onChange={setFirst}/>
-        <Input label="Last name" value={last_name} onChange={setLast}/>
-      </div>
-      <Input label="Email" value={email} onChange={setEmail} type="email"/>
-      <Input label="Password" value={password} onChange={setPassword} type="password"/>
-
-      {/* role select */}
-      <label className="block">
-        <div className="text-sm text-slate-700 mb-2">Register as</div>
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer">
-            <input type="radio" name="role" value={ROLES.STUDENT}
-              checked={role === ROLES.STUDENT} onChange={() => setRole(ROLES.STUDENT)} />
-            <span>Student</span>
-          </label>
-          <label className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer">
-            <input type="radio" name="role" value={ROLES.TUTOR}
-              checked={role === ROLES.TUTOR} onChange={() => setRole(ROLES.TUTOR)} />
-            <span>Tutor</span>
-          </label>
+    <>
+      <AuthCard title="Create an account" onSubmit={submit} submitText="Register">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Input label="First name" value={first_name} onChange={setFirst}/>
+          <Input label="Last name" value={last_name} onChange={setLast}/>
         </div>
-      </label>
-    </AuthCard>
+        <Input label="Email" value={email} onChange={setEmail} type="email"/>
+        <Input label="Password" value={password} onChange={setPassword} type="password"/>
+
+        {/* role select */}
+        <label className="block">
+          <div className="text-sm text-slate-700 mb-2">Register as</div>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer">
+              <input type="radio" name="role" value={ROLES.STUDENT}
+                checked={role === ROLES.STUDENT} onChange={() => setRole(ROLES.STUDENT)} />
+              <span>Student</span>
+            </label>
+            <label className="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer">
+              <input type="radio" name="role" value={ROLES.TUTOR}
+                checked={role === ROLES.TUTOR} onChange={() => setRole(ROLES.TUTOR)} />
+              <span>Tutor</span>
+            </label>
+          </div>
+        </label>
+      </AuthCard>
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        title={alertModal.title}
+        message={alertModal.message}
+        type={alertModal.type}
+      />
+    </>
   );
 }
 
@@ -2199,7 +2369,7 @@ function Account() {
                           <span className="px-2 py-1 bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200 rounded text-xs font-medium">
                             Confirmed
                           </span>
-                          {me.role === ROLES.TUTOR && (
+                          {me.role === ROLES.TUTOR && new Date(booking.end_at) < new Date() && (
                             <button 
                               onClick={() => markAsCompleted(booking.id)}
                               className="text-xs px-2 py-1 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded transition-colors"

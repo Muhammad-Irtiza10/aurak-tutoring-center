@@ -58,11 +58,13 @@ class BookingViewSet(viewsets.ModelViewSet):
         else:
             return queryset.filter(student=user)
 
+    
     def perform_create(self, serializer):
         """Auto-fill student and tutor from request data"""
         tutor_id = self.request.data.get('tutor')
         course_id = self.request.data.get('course')
         slot_id = self.request.data.get('slot')
+        additional_students = self.request.data.get('additional_students', [])
         
         # Find tutor user
         try:
@@ -73,28 +75,94 @@ class BookingViewSet(viewsets.ModelViewSet):
         
         # Find or create slot if not provided
         if not slot_id:
-            # Try to find an appropriate slot or create booking without slot validation
-            # For now, we'll require slot_id
             from rest_framework.exceptions import ValidationError
             raise ValidationError({'slot': 'Slot ID is required'})
         
+        # Get course for email
+        from catalog.models import Course
+        try:
+            course = Course.objects.get(id=course_id)
+        except Course.DoesNotExist:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({'course': 'Invalid course ID'})
+        
+        # Create main booking
         booking = serializer.save(
             student=self.request.user,
             tutor=tutor
         )
         
-        # Send email notification
+        # Create bookings for additional students
+        if additional_students:
+            for email in additional_students:
+                try:
+                    student_user = User.objects.get(email=email, role='STUDENT')
+                    Booking.objects.create(
+                        student=student_user,
+                        tutor=tutor,
+                        course=course,
+                        slot=booking.slot,
+                        start_at=booking.start_at,
+                        end_at=booking.end_at,
+                        notes=f"Group session booked by {self.request.user.email}. " + self.request.data.get('notes', ''),
+                        status='CONFIRMED'
+                    )
+                except User.DoesNotExist:
+                    pass  # Skip invalid emails
+        
+        # Send email notifications
+        student_emails = [self.request.user.email]
+        if additional_students:
+            # Only add emails that exist as student accounts
+            for email in additional_students:
+                if User.objects.filter(email=email, role='STUDENT').exists():
+                    student_emails.append(email)
+        
         try:
+            # Email to all students
             send_mail(
-                subject="New Booking Confirmed",
-                message=f"You have booked a session from {booking.start_at} to {booking.end_at}.",
-                from_email="noreply@aurak.tutoring",
-                recipient_list=[booking.student.email, booking.tutor.email],
-                fail_silently=True
-            )
-        except Exception:
-            pass  # Don't fail if email doesn't send
+                subject=f'Booking Confirmed - {course.name}',
+                message=f'''Your tutoring session has been confirmed!
 
+Tutor: {tutor.first_name} {tutor.last_name}
+Course: {course.name}
+Date & Time: {booking.start_at.strftime('%B %d, %Y at %I:%M %p')} - {booking.end_at.strftime('%I:%M %p')}
+Duration: {int((booking.end_at - booking.start_at).total_seconds() / 60)} minutes
+
+Notes: {self.request.data.get('notes', 'N/A')}
+
+Group members: {', '.join(student_emails)}
+
+See you there!
+AURAK Tutoring Center
+                ''',
+                from_email="noreply@aurak.tutoring",
+                recipient_list=student_emails,
+                fail_silently=True,
+            )
+            
+            # Email to tutor
+            send_mail(
+                subject=f'New Booking - {course.name}',
+                message=f'''You have a new tutoring session booked!
+
+Student(s): {', '.join(student_emails)}
+Course: {course.name}
+Date & Time: {booking.start_at.strftime('%B %d, %Y at %I:%M %p')} - {booking.end_at.strftime('%I:%M %p')}
+Duration: {int((booking.end_at - booking.start_at).total_seconds() / 60)} minutes
+
+Notes: {self.request.data.get('notes', 'N/A')}
+
+AURAK Tutoring Center
+                ''',
+                from_email="noreply@aurak.tutoring",
+                recipient_list=[tutor.email],
+                fail_silently=True,
+            )
+        except Exception as e:
+            print(f"Email error: {e}")  # Log but don't fail
+            pass
+        
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel_booking(self, request, pk=None):
         """Cancel a booking"""

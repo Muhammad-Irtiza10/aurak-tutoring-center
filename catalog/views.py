@@ -16,6 +16,11 @@ class CourseViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         queryset = Course.objects.all()
+        # Filter by tutor if provided
+        tutor = self.request.query_params.get('tutor', None)
+        if tutor:
+            tutor_courses = Teaches.objects.filter(tutor_id=tutor).values_list('course_id', flat=True)
+            queryset = queryset.filter(id__in=tutor_courses)
         # Support search by name or code
         search = self.request.query_params.get('search', None)
         if search:

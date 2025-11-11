@@ -52,6 +52,7 @@ class Booking(models.Model):
 
     status = models.CharField(max_length=24, choices=STATUS, default='CONFIRMED')
     cancel_reason = models.TextField(blank=True)
+    additional_students = models.JSONField(default=list, blank=True, help_text="List of additional student email addresses")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
