@@ -104,3 +104,25 @@ def tutor_detail(request, tutor_id):
         return Response(serializer.data)
     except TutorProfile.DoesNotExist:
         return Response({"error": "Tutor not found"}, status=404)
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def stats(request):
+    """Get system statistics for homepage"""
+    from scheduling.models import Booking
+    from accounts.models import User
+    
+    # Count tutors (users with role='TUTOR')
+    tutors_count = User.objects.filter(role='TUTOR').count()
+    
+    # Count confirmed bookings
+    sessions_count = Booking.objects.filter(status='CONFIRMED').count()
+    
+    # Count distinct courses/subjects
+    subjects_count = Course.objects.count()
+    
+    return Response({
+        'tutors': tutors_count,
+        'sessions': sessions_count,
+        'subjects': subjects_count
+    })

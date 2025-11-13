@@ -179,14 +179,14 @@ SIMPLE_JWT = {
 }
 
 
-# Email Configuration
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # For development (prints to console)
-DEFAULT_FROM_EMAIL = 'noreply@aurak-tutoring.edu'
+# Email Configuration - REAL EMAIL SENDING via Gmail
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'tutorbot10@gmail.com'  # ← YOUR Gmail address
+EMAIL_HOST_PASSWORD = 'cbvz puic ybtj jssi'  # ← Paste the 16-char password from Step 2 (remove spaces)
+DEFAULT_FROM_EMAIL = 'AURAK Tutoring Center <noreply@aurak.tutoring>'
 
-# For production, uncomment and configure:
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.gmail.com'
-# EMAIL_PORT = 587
-# EMAIL_USE_TLS = True
-# EMAIL_HOST_USER = 'your-email@gmail.com'
-# EMAIL_HOST_PASSWORD = 'your-app-password'
+# For development/testing (prints to console instead):
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

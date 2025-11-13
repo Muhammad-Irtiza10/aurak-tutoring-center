@@ -1,4 +1,4 @@
-from rest_framework.decorators import api_view, action
+from rest_framework.decorators import api_view, action, permission_classes
 from rest_framework.response import Response
 from .models import AvailabilitySlot, Booking
 from .queries import get_free_windows_for_slot, split_into_granularity
@@ -10,6 +10,8 @@ from django.utils.timezone import now
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from accounts.models import User
+from rest_framework.permissions import AllowAny
+from scheduling.models import Booking
 
 class AvailabilitySlotViewSet(viewsets.ModelViewSet):
     queryset = AvailabilitySlot.objects.all()
@@ -112,12 +114,20 @@ class BookingViewSet(viewsets.ModelViewSet):
         
         # Send email notifications
         student_emails = [self.request.user.email]
+        additional_student_emails = []  # Separate list for display
+
         if additional_students:
             # Only add emails that exist as student accounts
             for email in additional_students:
                 if User.objects.filter(email=email, role='STUDENT').exists():
                     student_emails.append(email)
-        
+                    additional_student_emails.append(email)
+
+        # Build group members text only if there are additional students
+        group_members_text = ""
+        if additional_student_emails:
+            group_members_text = f"\n\nGroup members: {', '.join(additional_student_emails)}"
+
         try:
             # Email to all students
             send_mail(
@@ -129,9 +139,7 @@ Course: {course.name}
 Date & Time: {booking.start_at.strftime('%B %d, %Y at %I:%M %p')} - {booking.end_at.strftime('%I:%M %p')}
 Duration: {int((booking.end_at - booking.start_at).total_seconds() / 60)} minutes
 
-Notes: {self.request.data.get('notes', 'N/A')}
-
-Group members: {', '.join(student_emails)}
+Notes: {self.request.data.get('notes', 'N/A')}{group_members_text}
 
 See you there!
 AURAK Tutoring Center
@@ -162,7 +170,7 @@ AURAK Tutoring Center
         except Exception as e:
             print(f"Email error: {e}")  # Log but don't fail
             pass
-        
+
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel_booking(self, request, pk=None):
         """Cancel a booking"""

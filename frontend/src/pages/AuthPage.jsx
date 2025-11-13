@@ -1,11 +1,51 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, GraduationCap, Mail, Lock, Phone, BookOpen, Briefcase, Image } from 'lucide-react';
+import { User, GraduationCap, Mail, Lock, Phone, BookOpen, Briefcase, Image, X, Check, AlertCircle } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 const cls = (...xs) => xs.filter(Boolean).join(" ");
+
+// AlertModal Component
+const AlertModal = ({ isOpen, onClose, title, message, type = "error" }) => {
+  if (!isOpen) return null;
+  
+  const icons = {
+    error: <X className="w-6 h-6 text-red-600" />,
+    success: <Check className="w-6 h-6 text-green-600" />,
+    warning: <AlertCircle className="w-6 h-6 text-yellow-600" />
+  };
+  
+  const colors = {
+    error: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
+    success: "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800",
+    warning: "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
+  };
+  
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div 
+        className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={cls("flex items-start gap-3 p-3 rounded-xl border mb-4", colors[type])}>
+          <div className="flex-shrink-0 mt-0.5">{icons[type]}</div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{title}</h3>
+            <p className="text-sm text-slate-700 dark:text-slate-300">{message}</p>
+          </div>
+        </div>
+        <button
+          onClick={onClose}
+          className="w-full px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl hover:opacity-90 transition-opacity font-medium"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+};
 
 // API helper
 async function request(path, { method = "GET", body, headers } = {}) {
@@ -18,8 +58,15 @@ async function request(path, { method = "GET", body, headers } = {}) {
     body: body ? JSON.stringify(body) : undefined
   });
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(errText || `HTTP ${res.status}`);
+    const ct = res.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const errData = await res.json();
+      const errorMsg = errData.error || errData.detail || errData.message || JSON.stringify(errData);
+      throw new Error(errorMsg);
+    } else {
+      const errText = await res.text();
+      throw new Error(errText || `HTTP ${res.status}`);
+    }
   }
   const ct = res.headers.get("content-type") || "";
   return ct.includes("application/json") ? res.json() : res.text();
@@ -108,6 +155,7 @@ function LoginForm({ role, onSwitchToRegister, navigate }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '', type: 'error' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -125,22 +173,40 @@ function LoginForm({ role, onSwitchToRegister, navigate }) {
       
       // Check if user role matches selected tab
       if (data.user.role.toLowerCase() !== role) {
-        setError(`This account is registered as a ${data.user.role.toLowerCase()}. Please use the correct tab.`);
+        setAlertModal({ 
+          isOpen: true, 
+          title: 'Wrong Account Type', 
+          message: `This account is registered as a ${data.user.role.toLowerCase()}. Please use the correct tab.`, 
+          type: 'error' 
+        });
         localStorage.removeItem("jwt");
         setLoading(false);
         return;
       }
 
+      // Show success modal
+      setAlertModal({ 
+        isOpen: true, 
+        title: 'Success!', 
+        message: 'Login successful! Redirecting...', 
+        type: 'success' 
+      });
+
       // Trigger auth change event so Shell component updates
       window.dispatchEvent(new Event("auth-change"));
       
-      // Small delay to ensure event is processed, then navigate
+      // Navigate after showing modal
       setTimeout(() => {
+        setAlertModal({ isOpen: false, title: '', message: '', type: 'error' });
         navigate('/home');
-      }, 100);
+      }, 2000);
     } catch (err) {
-      setError(err.message || 'Login failed. Please check your credentials.');
-    } finally {
+      setAlertModal({ 
+        isOpen: true, 
+        title: 'Login Failed', 
+        message: err.message || 'Invalid email or password. Please check your credentials.', 
+        type: 'error' 
+      });
       setLoading(false);
     }
   };
@@ -219,6 +285,13 @@ function LoginForm({ role, onSwitchToRegister, navigate }) {
           </button>
         </p>
       </div>
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        title={alertModal.title}
+        message={alertModal.message}
+        type={alertModal.type}
+      />
     </motion.div>
   );
 }

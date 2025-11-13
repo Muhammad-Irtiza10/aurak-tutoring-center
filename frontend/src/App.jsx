@@ -134,8 +134,16 @@ async function request(path, { method = "GET", body, headers } = {}) {
     body: body ? JSON.stringify(body) : undefined
   });
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`HTTP ${res.status}: ${errText}`);
+    const ct = res.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const errData = await res.json();
+      // Extract meaningful error message
+      const errorMsg = errData.error || errData.detail || errData.message || JSON.stringify(errData);
+      throw new Error(errorMsg);
+    } else {
+      const errText = await res.text();
+      throw new Error(errText || `Request failed with status ${res.status}`);
+    }
   }
   const ct = res.headers.get("content-type") || "";
   return ct.includes("application/json") ? res.json() : res.text();
@@ -276,6 +284,9 @@ const realApi = {
       body: { booking, tutor, rating, comment } 
     });
   },
+  async stats() {
+    return request('/api/catalog/stats/');
+  },
 };
 
 // --- mock layer ---
@@ -402,11 +413,25 @@ function useCountUp(triggerRef, end = 100, duration = 900) {
 }
 
 // --- Counters component (put below the hook) ---
+// --- Counters component (put below the hook) ---
 function StatsCounters() {
   const ref = React.useRef(null);
-  const tutors = useCountUp(ref, 48);
-  const sessions = useCountUp(ref, 1280);
-  const subjects = useCountUp(ref, 36);
+  const [liveStats, setLiveStats] = useState({ tutors: 48, sessions: 1280, subjects: 36 });
+  
+  useEffect(() => {
+    // Fetch live stats from backend
+    realApi.stats()
+      .then(data => {
+        setLiveStats(data);
+      })
+      .catch(err => {
+        console.error('Failed to load stats:', err);
+      });
+  }, []);
+
+  const tutors = useCountUp(ref, liveStats.tutors);
+  const sessions = useCountUp(ref, liveStats.sessions);
+  const subjects = useCountUp(ref, liveStats.subjects);
 
   return (
     <div ref={ref} className="grid sm:grid-cols-3 gap-4 rounded-2xl border bg-white/70 dark:bg-white/5 backdrop-blur p-4">
@@ -434,12 +459,26 @@ const Shell = ({ children }) => {
   const location = useLocation();
   const isAuthPage = location.pathname === '/';
 
+
   useEffect(() => {
-  const load = () => api.me().then(setMe).catch(() => setMe(null));
-  load(); // initial
-  window.addEventListener(AUTH_EVT, load);
-  return () => window.removeEventListener(AUTH_EVT, load);
-}, []);
+    const load = () => {
+      // Only call api.me() if we have a token
+      if (storage.token) {
+        api.me().then(setMe).catch(() => setMe(null));
+      } else {
+        setMe(null);
+      }
+    };
+    load(); // initial
+    window.addEventListener(AUTH_EVT, load);
+    return () => window.removeEventListener(AUTH_EVT, load);
+  }, []);
+  //useEffect(() => {
+    //const load = () => api.me().then(setMe).catch(() => setMe(null));
+    //load(); // initial
+    //window.addEventListener(AUTH_EVT, load);
+    //return () => window.removeEventListener(AUTH_EVT, load);
+  //}, []);
 
 const logout = () => {
   storage.token = "";
@@ -743,24 +782,35 @@ function StudentDashboard() {
     return d;
   };
 
+
   // Helper: Get array of days in the current week
   const getWeekDays = () => {
-    const start = getWeekStart(selectedDate);
+    // Parse selectedDate without timezone issues
+    const [year, month, day] = selectedDate.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    
+    const dayOfWeek = date.getDay();
+    const diff = date.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+    const monday = new Date(date.setDate(diff));
+    
     return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(start);
-      d.setDate(start.getDate() + i);
-      return d.toISOString().slice(0, 10);
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
     });
   };
-
   const weekDays = getWeekDays();
 
+  // Helper: Get bookings for a specific day and hour
   // Helper: Get bookings for a specific day and hour
   const getBookingsForDayAndHour = (day, hour) => {
     return bookings.filter(booking => {
       if (!booking.start_at) return false;
+      const bookingDay = booking.start_at.slice(0, 10);
       const bookingDate = new Date(booking.start_at);
-      const bookingDay = bookingDate.toISOString().slice(0, 10);
       const bookingHour = bookingDate.getHours();
       return bookingDay === day && bookingHour === hour && !booking.status?.startsWith('CANCELED');
     });
@@ -886,9 +936,12 @@ function StudentDashboard() {
             <div className="grid grid-cols-8 bg-slate-100 dark:bg-slate-900 border-b dark:border-slate-700">
               <div className="p-3 text-center font-medium">Time</div>
               {weekDays.map((day, i) => {
-                const dayName = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i];
+                const [year, month, dayNum] = day.split('-').map(Number);
+                const date = new Date(year, month - 1, dayNum);
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const dayName = dayNames[date.getDay()];
                 const dayDate = day.slice(5, 10); // MM/DD format
-                const isToday = day === new Date().toISOString().slice(0, 10);
+                const isToday = day === new Date().toISOString().slice(0, 10);  
                 return (
                   <div key={day} className={`p-3 text-center border-l dark:border-slate-700 ${isToday ? 'bg-aurak-red text-white font-bold' : ''}`}>
                     <div className="font-medium">{dayName}</div>
@@ -915,25 +968,30 @@ function StudentDashboard() {
                     return (
                       <div key={`${day}-${hour}`} className="border-l border-t dark:border-slate-700 p-2 relative">
                         {/* Booked Slots */}
-                        {dayBookings.map((booking, idx) => (
-                          <div 
-                            key={`booking-${idx}`} 
-                            onClick={() => openCancelBookingModal(booking)}
-                            className="text-xs p-2 mb-1 rounded bg-blue-100 dark:bg-blue-900 border border-blue-300 dark:border-blue-700 cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800 transition"
-                            title="Click to cancel booking"
-                          >
-                            <div className="font-semibold text-blue-900 dark:text-blue-100">
-                              {booking.subject || 'Tutoring Session'}
+                        {dayBookings.map((booking, idx) => {
+                          // Check if session has ended
+                          const sessionEnded = booking.end_at ? new Date(booking.end_at) < new Date() : false;
+                          
+                          return (
+                            <div 
+                              key={`booking-${idx}`} 
+                              onClick={() => !sessionEnded && openCancelBookingModal(booking)}
+                              className={`text-xs p-2 mb-1 rounded ${sessionEnded ? 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-600 opacity-60 cursor-not-allowed' : 'bg-blue-100 dark:bg-blue-900 border-blue-300 dark:border-blue-700 cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800'} border transition`}
+                              title={sessionEnded ? "Session completed" : "Click to cancel booking"}
+                            >
+                              <div className={`font-semibold ${sessionEnded ? 'text-slate-700 dark:text-slate-300' : 'text-blue-900 dark:text-blue-100'}`}>
+                                {sessionEnded ? 'COMPLETED' : (booking.subject || 'Tutoring Session')}
+                              </div>
+                              <div className={`text-[10px] ${sessionEnded ? 'text-slate-600 dark:text-slate-400' : 'text-blue-700 dark:text-blue-300'}`}>
+                                Tutor: {booking.tutor_name}
+                              </div>
+                              <div className={`text-[10px] ${sessionEnded ? 'text-slate-500 dark:text-slate-500' : 'text-blue-600 dark:text-blue-400'}`}>
+                                {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
+                                {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                              </div>
                             </div>
-                            <div className="text-[10px] text-blue-700 dark:text-blue-300">
-                              Tutor: {booking.tutor_name}
-                            </div>
-                            <div className="text-[10px] text-blue-600 dark:text-blue-400">
-                              {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
-                              {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     );
                   })}
@@ -1045,15 +1103,21 @@ function TutorDashboard() {
 
   // Group slots and bookings by day and time
   const getWeekDays = (dateStr) => {
-    const date = new Date(dateStr);
-    const day = date.getDay();
-    const diff = date.getDate() - day + (day === 0 ? -6 : 1); // Start from Monday
+    // Parse date without timezone issues
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    
+    const dayOfWeek = date.getDay();
+    const diff = date.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
     const monday = new Date(date.setDate(diff));
     
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(monday);
       d.setDate(monday.getDate() + i);
-      return d.toISOString().slice(0, 10);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
     });
   };
 
@@ -1067,7 +1131,6 @@ function TutorDashboard() {
       return slotDate === day && slotHour === hour;
     });
   };
-
   const getBookingsForDayAndHour = (day, hour) => {
     return bookings.filter(booking => {
       const bookingDate = booking.start_at?.slice(0, 10) || '';
@@ -1209,7 +1272,8 @@ function TutorDashboard() {
           <div className="grid grid-cols-8 border-b dark:border-slate-700">
             <div className="p-3 font-semibold bg-slate-100 dark:bg-slate-800">Time</div>
             {weekDays.map((day, idx) => {
-              const date = new Date(day);
+              const [year, month, dayNum] = day.split('-').map(Number);
+              const date = new Date(year, month - 1, dayNum);
               const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
               return (
                 <div key={day} className="p-3 text-center border-l dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
@@ -1231,7 +1295,7 @@ function TutorDashboard() {
               const timeLabel = `${displayHour}:00 ${period}`;
               
               return (
-                <div key={hour} className="grid grid-cols-8 min-h-[80px]">
+                <div key={hour} className="grid grid-cols-8 min-h-[120px]">
                   <div className="p-2 text-sm font-medium border-r dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
                     {timeLabel}
                   </div>
@@ -1243,42 +1307,46 @@ function TutorDashboard() {
                     const hasBooking = dayBookings.length > 0;
                   
                   return (
-                    <div key={`${day}-${hour}`} className="border-l dark:border-slate-700 p-0 relative h-[80px] overflow-hidden">
+                    <div key={`${day}-${hour}`} className="border-l dark:border-slate-700 p-0 relative h-[120px] overflow-hidden">
                       {hasBooking ? (
                         // When there's a booking, show it at the top with available space below
                         <>
                           {dayBookings.map((booking, idx) => {
                             const percentage = calculateBookingPercentage(booking);
                             const colorClass = getBookingColor(percentage);
-                            const bookingHeight = Math.max((percentage / 100) * 80, 20); // 15min=20px, 30min=40px, 45min=60px, 60min=80px
-                            const remainingHeight = 80 - bookingHeight;
+                            const bookingHeight = Math.max((percentage / 100) * 110, 30);
+                            const remainingHeight = 110 - bookingHeight;
+                            
+                            // Check if session has ended
+                            const sessionEnded = booking.end_at ? new Date(booking.end_at) < new Date() : false;
                             
                             return (
                               <React.Fragment key={`booking-${idx}`}>
                                 {/* Booked portion - at the top */}
                                 <div 
-                                  onClick={() => openCancelBookingModal(booking, true)}
-                                  className={`text-xs p-2 ${colorClass} border-b-2 border-slate-400 dark:border-slate-600 cursor-pointer hover:opacity-90 transition-opacity flex flex-col justify-center`}
+                                  onClick={() => !sessionEnded && openCancelBookingModal(booking, true)}
+                                  className={`text-xs p-2 m-1 rounded-lg ${colorClass} ${sessionEnded ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'} transition-opacity flex flex-col justify-center`}
                                   style={{ height: `${bookingHeight}px` }}
-                                  title="Click to cancel booking"
+                                  title={sessionEnded ? "Session completed" : "Click to cancel booking"}
                                 >
-                                  <div className="font-semibold text-slate-900 dark:text-white text-[11px]">BOOKED</div>
-                                  <div className="text-[10px] text-slate-800 dark:text-slate-200 truncate">
+                                  <div className="font-semibold text-slate-900 dark:text-white text-xs">
+                                    {sessionEnded ? 'COMPLETED' : 'BOOKED'}
+                                  </div>
+                                  <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
                                     {booking.student_name || 'Student'}
                                   </div>
-                                  <div className="text-[10px] text-slate-800 dark:text-slate-200 truncate">
+                                  <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
                                     {booking.subject || 'Session'}
                                   </div>
-                                  <div className="text-[9px] text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                  <div className="text-[10px] text-slate-700 dark:text-slate-300">
                                     {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
                                     {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                                   </div>
                                 </div>
-                                
                                 {/* Available portion - at the bottom (only if not 100% booked) */}
                                 {remainingHeight > 0 && (
                                   <div 
-                                    className="bg-slate-200 dark:bg-slate-700"
+                                    className="bg-slate-200 dark:bg-slate-700 m-1 rounded-lg"
                                     style={{ height: `${remainingHeight}px` }}
                                   />
                                 )}
@@ -1288,18 +1356,18 @@ function TutorDashboard() {
                         </>
                       ) : (
                         // When there's NO booking, show available slots with text
-                        <div className="p-1">
+                        <div className="h-full p-1 flex flex-col gap-1">
                           {daySlots.map((slot, idx) => {
                             const courses = Array.isArray(slot.courses) ? slot.courses.join(', ') : 'Available';
                             const displayCourses = courses.length > 50 ? courses.substring(0, 50) + '...' : courses;
                             return (
                               <div 
                                 key={`slot-${idx}`} 
-                                className="text-xs p-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                                className="flex-1 p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 flex flex-col justify-center"
                                 title={courses}
                               >
-                                <div className="font-medium text-[10px] break-words">{displayCourses}</div>
-                                <div className="text-[9px] mt-0.5 whitespace-nowrap">
+                                <div className="font-medium text-sm break-words">{displayCourses}</div>
+                                <div className="text-xs mt-1 whitespace-nowrap">
                                   {slot.start_at ? new Date(slot.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
                                   {slot.end_at ? new Date(slot.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                                 </div>
@@ -1427,13 +1495,36 @@ function Tutors() {
   const subject = params.get("subject") || "";
   const [tutors, setTutors] = useState([]);
   useEffect(() => { api.tutors(subject ? { subject } : {}).then(setTutors).catch(() => setTutors([])); }, [subject]);
+  
+  // Find the highest rating
+  const highestRating = tutors.length > 0 ? Math.max(...tutors.map(t => t.avg_rating || 0)) : 0;
+  
+  // Get all tutors with the highest rating (only if rating > 0)
+  const recommendedTutors = highestRating > 0 
+    ? tutors.filter(t => (t.avg_rating || 0) === highestRating)
+    : [];
+  
   return (
-    <div>
-      <h1 className="text-2xl font-semibold mb-4">Tutors {subject && <span className="text-slate-500 text-base">(subject #{subject})</span>}</h1>
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {tutors.map((t) => (<TutorCard key={t.id} tutor={t}/>))}
-        {tutors.length === 0 && <p className="text-slate-500">No tutors found. Check /api/catalog/tutors/ endpoint.</p>}
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold mb-4">Tutors {subject && <span className="text-slate-500 text-base">(subject #{subject})</span>}</h1>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {tutors.map((t) => (<TutorCard key={t.id} tutor={t}/>))}
+          {tutors.length === 0 && <p className="text-slate-500">No tutors found. Check /api/catalog/tutors/ endpoint.</p>}
+        </div>
       </div>
+      
+      {recommendedTutors.length > 0 && (
+        <div>
+          <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <Star className="w-5 h-5 fill-yellow-400 stroke-yellow-400" />
+            Recommended Tutors
+          </h2>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {recommendedTutors.map((t) => (<TutorCard key={t.id} tutor={t}/>))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1460,9 +1551,9 @@ const TutorCard = ({ tutor }) => (
           <Link to={`/tutors/${tutor.id}`} className="font-medium hover:underline">{tutor.name || tutor.email}</Link>
           <div className="flex items-center gap-1">{starsEl(Math.round(tutor.avg_rating || 0))}</div>
         </div>
-        <p className="text-sm text-slate-600 mt-1">{tutor.bio || "Experienced tutor"}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{tutor.bio || "Experienced tutor"}</p>
         <div className="mt-3 flex items-center justify-between">
-          <span className="text-slate-700 font-medium">{tutor.rate ? `$${tutor.rate}/hr` : "Rate on request"}</span>
+          <span className="text-slate-700 dark:text-slate-300 font-medium">{tutor.rate ? `$${tutor.rate}/hr` : "Rate on request"}</span>
           <Link to={`/schedule?tutor=${tutor.id}`} className="px-3 py-1.5 rounded-xl bg-aurak-red text-white">Book</Link>
         </div>
       </div>
@@ -1491,7 +1582,7 @@ function TutorDetail({ id }) {
         </Card>
         <Card>
           <h3 className="font-medium mb-2">Reviews</h3>
-          <ReviewsList items={reviews} emptyText="No reviews yet." />
+          <ReviewsList items={reviews} emptyText="No reviews yet." showNames={true} />
         </Card>
       </div>
       <div className="space-y-4">
@@ -1604,7 +1695,17 @@ function BookingWidget({ tutorId }) {
       });
       
       closeModal();
-      nav("/schedule?success=1");
+      setAlertModal({
+        isOpen: true,
+        title: 'Booking Successful!',
+        message: 'Your session has been booked successfully! Email notifications have been sent to all participants.',
+        type: 'success'
+      });
+      setTimeout(() => {
+        setAlertModal({ isOpen: false, title: '', message: '', type: 'error' });
+      }, 3000);
+      // Redirect after user sees success message
+      setTimeout(() => nav("/dashboard/student"), 2500);
     } catch (e) {
       // Parse error message to show clean text
       let errorMessage = 'Booking failed. Please try again.';
@@ -1641,7 +1742,14 @@ function BookingWidget({ tutorId }) {
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return 'Invalid Date';
-      return date.toLocaleDateString();
+      
+      // Use UTC to avoid timezone shifts
+      const year = date.getUTCFullYear();
+      const month = date.getUTCMonth();
+      const day = date.getUTCDate();
+      
+      const localDate = new Date(year, month, day);
+      return localDate.toLocaleDateString();
     } catch {
       return 'Invalid Date';
     }
@@ -1909,7 +2017,7 @@ function Schedule() {
   );
 }
 
-function ReviewsList({ items, compact=false, emptyText = "No reviews." }) {
+function ReviewsList({ items, compact=false, emptyText = "No reviews.", showNames=false }) {
   const [data, setData] = useState(items || []);
   useEffect(() => { if (!items) api.reviews({ limit: compact ? 3 : 50 }).then(setData).catch(() => setData([])); }, [items, compact]);
   if (!data || data.length === 0) return <p className="text-slate-500">{emptyText}</p>;
@@ -1918,16 +2026,15 @@ function ReviewsList({ items, compact=false, emptyText = "No reviews." }) {
       {data.map((r) => (
         <div key={r.id} className={cls("py-2", compact && "pt-3")}>
           <div className="flex items-center justify-between">
-            <div className="font-medium">{r.reviewer_name || "Student"}</div>
+            <div className="font-medium">{showNames ? (r.reviewer_name || "Student") : "Anonymous"}</div>
             <div className="flex items-center gap-1">{starsEl(r.rating)}</div>
           </div>
-          <p className="text-slate-700 text-sm mt-1">{r.comment}</p>
+          <p className="text-slate-700 dark:text-slate-300 text-sm mt-1">{r.comment}</p>
         </div>
       ))}
     </div>
   );
 }
-
 function Reviews() {
   return (
     <div>
@@ -1947,15 +2054,20 @@ function Login() {
   
   const submit = async (e) => {
     e.preventDefault();
+    console.log('Login submitted'); // ADD THIS
     try { 
       await api.login({ email, password }); 
+      console.log('Login successful, showing modal'); // ADD THIS
       setAlertModal({ isOpen: true, title: 'Success!', message: 'Login successful! Redirecting...', type: 'success' });
-      setTimeout(() => nav("/home"), 1500);
+      setTimeout(() => {
+        setAlertModal({ isOpen: false, title: '', message: '', type: 'error' });
+        nav("/home");
+      }, 2000);
     } catch (e) { 
+      console.log('Login failed, showing error modal:', e.message); // ADD THIS
       setAlertModal({ isOpen: true, title: 'Login Failed', message: e.message || 'Invalid credentials', type: 'error' });
     }
-  };
-  
+  };  
   return (
     <>
       <AuthCard title="Login" onSubmit={submit} submitText="Sign in">

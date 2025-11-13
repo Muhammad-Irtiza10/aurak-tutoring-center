@@ -31,7 +31,7 @@ function RedDiscWithLogo() {
         </mesh>
         <mesh rotation={[0, 0, 0]} position={[0, 0.065, 0]}>
           <cylinderGeometry args={[1.21, 1.21, 0.001, 80]} />
-          <meshBasicMaterial map={map} transparent />
+          <meshBasicMaterial map={map} transparent={true} />
         </mesh>
         <mesh scale={[1.28, 1, 1.28]} position={[0, 0.061, 0]}>
           <torusGeometry args={[1.22, 0.03, 16, 100]} />
@@ -178,7 +178,7 @@ function GlassKnot(props) {
 /* ---------- exported hero ---------- */
 export default function Hero3D({ children }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-b from-aurak-red/5 via-white to-white dark:from-aurak-dark/40 dark:via-aurak-dark dark:to-aurak-dark shadow-soft">
+    <div className="relative overflow-hidden rounded-3xl border bg-gradient-to-b from-aurak-red/5 via-white to-white dark:from-slate-800 dark:via-slate-900 dark:to-slate-900 shadow-soft">
       <div className="absolute inset-0 -z-0">
         <Canvas dpr={[1, 1.5]} camera={{ position: [0, 1.4, 5], fov: 42 }}>
           <color attach="background" args={["transparent"]} />
@@ -198,25 +198,24 @@ export default function Hero3D({ children }) {
         </Canvas>
       </div>
 
-      <div className="relative z-10 px-6 md:px-10 py-12 md:py-16 flex flex-col md:flex-row items-center gap-8">
-        <div className="max-w-xl">
-          <div className="inline-flex items-center gap-2 text-xs px-2.5 py-1 rounded-full border bg-white/70 dark:bg-white/10 backdrop-blur">
+      <div className="relative z-10 px-6 md:px-10 py-12 md:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div className="max-w-sm md:max-w-md">
+          <div className="inline-flex items-center gap-2 text-xs px-2.5 py-1 rounded-full border bg-white/70 dark:bg-slate-700/80 backdrop-blur text-slate-900 dark:text-slate-100">
             <span className="h-2 w-2 rounded-full bg-aurak-gold" /> AURAK Tutoring
           </div>
-          <h1 className="mt-3 text-3xl md:text-5xl font-semibold tracking-tight">
+          <h1 className="mt-3 text-xl md:text-3xl font-semibold tracking-tight leading-tight text-slate-900 dark:text-slate-900">
             Learn with the best at <span className="text-aurak-red">AURAK</span>
           </h1>
-          <p className="mt-3 text-slate-600 dark:text-slate-300">
-            Real-time availability, verified tutors, and a delightful booking experience.
+          <p className="mt-2 text-sm md:text-base text-slate-600 dark:text-slate-300 max-w-md">
+            Real-time availability, verified tutors, and a delightful<br />booking experience.
           </p>
           <div className="mt-5 flex items-center gap-3">
             <a href="/tutors" className="px-4 py-2 rounded-xl bg-aurak-red text-white">Find a Tutor</a>
             <a href="/catalog" className="px-4 py-2 rounded-xl border text-aurak-red border-aurak-red/30 bg-white/70 dark:bg-white/10 backdrop-blur hover:bg-white dark:hover:bg-white/20">Explore Subjects</a>
           </div>
         </div>
-
-        <div className="shrink-0 w-full md:w-80">
-          <div className="rounded-2xl border bg-white/70 dark:bg-white/10 backdrop-blur p-4 shadow-soft">
+        <div className="shrink-0 w-full md:w-80 md:ml-auto">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 backdrop-blur p-4 shadow-soft">
             {children}
           </div>
         </div>
