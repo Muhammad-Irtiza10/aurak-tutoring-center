@@ -117,3 +117,33 @@ def me(request):
     serializer = UserSerializer(request.user)
     return Response(serializer.data)
 
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def import_data(request):
+    """
+    Temporary endpoint to import data from JSON fixture
+    WARNING: This should be removed after data import is complete
+    """
+    from django.core.management import call_command
+    from django.http import JsonResponse
+    import os
+    
+    # Security: Only allow if SECRET_KEY contains 'dev' or a special flag is set
+    if not os.environ.get('ALLOW_DATA_IMPORT', 'False') == 'True':
+        return Response({
+            'error': 'Data import not allowed. Set ALLOW_DATA_IMPORT=True environment variable.'
+        }, status=status.HTTP_403_FORBIDDEN)
+    
+    try:
+        call_command('loaddata', 'data_backup.json')
+        return Response({
+            'message': 'Data imported successfully!',
+            'success': True
+        }, status=status.HTTP_200_OK)
+    except Exception as e:
+        return Response({
+            'error': str(e),
+            'success': False
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
