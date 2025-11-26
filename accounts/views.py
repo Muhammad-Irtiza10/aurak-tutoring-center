@@ -149,10 +149,10 @@ def import_data(request):
                 'success': False
             }, status=status.HTTP_404_NOT_FOUND)
         
-        # Load the data
-        call_command('loaddata', str(file_path))
+        # Flush database and load data
+        call_command('flush_and_load')
         return Response({
-            'message': 'Data imported successfully!',
+            'message': 'Database flushed and data imported successfully!',
             'success': True
         }, status=status.HTTP_200_OK)
     except Exception as e:
