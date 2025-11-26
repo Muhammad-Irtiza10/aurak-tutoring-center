@@ -118,7 +118,7 @@ def me(request):
     return Response(serializer.data)
 
 
-@api_view(['POST'])
+@api_view(['POST', 'GET'])
 @permission_classes([AllowAny])
 def import_data(request):
     """
@@ -128,6 +128,8 @@ def import_data(request):
     from django.core.management import call_command
     from django.http import JsonResponse
     import os
+    import traceback
+    from pathlib import Path
     
     # Security: Only allow if SECRET_KEY contains 'dev' or a special flag is set
     if not os.environ.get('ALLOW_DATA_IMPORT', 'False') == 'True':
@@ -136,14 +138,30 @@ def import_data(request):
         }, status=status.HTTP_403_FORBIDDEN)
     
     try:
-        call_command('loaddata', 'data_backup.json')
+        # Check if file exists
+        from django.conf import settings
+        file_path = Path(settings.BASE_DIR) / 'data_backup.json'
+        
+        if not file_path.exists():
+            return Response({
+                'error': f'File not found: {file_path}',
+                'base_dir': str(settings.BASE_DIR),
+                'success': False
+            }, status=status.HTTP_404_NOT_FOUND)
+        
+        # Load the data
+        call_command('loaddata', str(file_path))
         return Response({
             'message': 'Data imported successfully!',
             'success': True
         }, status=status.HTTP_200_OK)
     except Exception as e:
+        import sys
+        exc_type, exc_value, exc_traceback = sys.exc_info()
+        tb_lines = traceback.format_exception(exc_type, exc_value, exc_traceback)
         return Response({
             'error': str(e),
+            'traceback': ''.join(tb_lines),
             'success': False
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
