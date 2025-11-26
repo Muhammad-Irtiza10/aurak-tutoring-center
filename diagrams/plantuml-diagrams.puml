@@ -1,0 +1,1137 @@
+/' 
+AURAK Tutoring Center - PlantUML Diagrams
+Copy each diagram section separately into PlantUML to generate images
+'/
+
+/' ============================================
+   DIAGRAM 1: HIGH-LEVEL SYSTEM ARCHITECTURE
+   ============================================ '/
+
+@startuml system-architecture
+!define RECTANGLE class
+
+skinparam backgroundColor #FEFEFE
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+title AURAK Tutoring Center - System Architecture
+
+package "Client Layer (Frontend)" #E3F2FD {
+    package "React 19 + Vite SPA" #BBDEFB {
+        component "UI Layer" as UI #90CAF9 {
+            [Tailwind CSS]
+            [Lucide Icons]
+            [Framer Motion]
+        }
+        
+        component "State Management" as State #90CAF9 {
+            [React Hooks]
+            [Local Storage]
+            [JWT Tokens]
+        }
+        
+        component "Routing" as Router #90CAF9 {
+            [React Router v7]
+        }
+        
+        component "3D Visualization" as ThreeJS #90CAF9 {
+            [Three.js]
+            [@react-three/fiber]
+            [@react-three/drei]
+        }
+    }
+}
+
+package "Application Layer (Backend)" #FFF3E0 {
+    package "Django 5.1 + DRF" #FFE0B2 {
+        component "API Endpoints" as API #FFCC80 {
+            [/api/accounts/]
+            [/api/catalog/]
+            [/api/scheduling/]
+            [/api/reviews/]
+        }
+        
+        component "Authentication" as Auth #FFCC80 {
+            [JWT Tokens]
+            [Simple JWT]
+            [Permissions]
+        }
+        
+        component "Serializers" as Serializers #FFCC80 {
+            [DRF Serializers]
+            [Validation]
+        }
+        
+        component "Views" as Views #FFCC80 {
+            [APIView]
+            [ViewSets]
+            [Filters]
+        }
+    }
+}
+
+package "Business Logic Layer" #F3E5F5 {
+    package "Django Apps" #E1BEE7 {
+        component "accounts" as Accounts #CE93D8 {
+            [User Model]
+            [StudentProfile]
+            [TutorProfile]
+        }
+        
+        component "catalog" as Catalog #CE93D8 {
+            [Course]
+            [Language]
+            [Teaches]
+        }
+        
+        component "scheduling" as Scheduling #CE93D8 {
+            [Booking]
+            [AvailabilitySlot]
+            [WeeklyAvailability]
+        }
+        
+        component "reviews" as Reviews #CE93D8 {
+            [Review]
+            [Rating Aggregation]
+        }
+    }
+}
+
+package "Data Layer" #E8F5E9 {
+    database "PostgreSQL" as DB #81C784 {
+        [accounts_user]
+        [accounts_studentprofile]
+        [accounts_tutorprofile]
+        [catalog_course]
+        [scheduling_booking]
+        [scheduling_availabilityslot]
+        [reviews_review]
+    }
+}
+
+' Connections
+UI -down-> API : HTTP/REST\nJSON + JWT
+State -down-> API
+Router -down-> API
+
+API -down-> Auth
+API -down-> Serializers
+API -down-> Views
+
+Views -down-> Accounts
+Views -down-> Catalog
+Views -down-> Scheduling
+Views -down-> Reviews
+
+Accounts -down-> DB : Django ORM
+Catalog -down-> DB
+Scheduling -down-> DB
+Reviews -down-> DB
+
+note right of UI
+  • Tailwind CSS for styling
+  • Responsive design
+  • Dark mode support
+  • Animations with Framer Motion
+end note
+
+note right of DB
+  • PostgreSQL 13+
+  • Relational data model
+  • Indexed queries
+  • Transaction support
+end note
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 2: AUTHENTICATION FLOW
+   ============================================ '/
+
+@startuml authentication-flow
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam sequenceMessageAlign center
+skinparam defaultFontName Arial
+
+title Authentication Flow - JWT Token Management
+
+actor Student as student
+participant "React\nFrontend" as frontend
+participant "Django\nBackend" as backend
+database "PostgreSQL" as db
+
+== User Registration ==
+student -> frontend : Fill registration form\n(email, password, role)
+frontend -> backend : POST /api/accounts/register/\n{email, password, first_name, last_name, role}
+backend -> db : Create User record\n(hashed password)
+db --> backend : User created
+backend --> frontend : {access: "token...", refresh: "token..."}
+frontend -> frontend : Store tokens in localStorage
+frontend --> student : Registration successful
+
+== User Login ==
+student -> frontend : Enter credentials
+frontend -> backend : POST /api/accounts/login/\n{email, password}
+backend -> db : Verify user credentials
+db --> backend : User found
+backend -> backend : Generate JWT tokens
+backend --> frontend : {access: "token...", refresh: "token..."}
+frontend -> frontend : Store tokens in localStorage
+frontend --> student : Login successful
+
+== Authenticated Request ==
+student -> frontend : Access protected resource
+frontend -> backend : GET /api/scheduling/bookings/\nAuthorization: Bearer <access_token>
+backend -> backend : Verify JWT signature\nCheck expiration
+backend -> db : Query user data
+db --> backend : Data retrieved
+backend --> frontend : {bookings: [...]}
+frontend --> student : Display bookings
+
+== Token Refresh ==
+frontend -> frontend : Access token expired
+frontend -> backend : POST /api/accounts/token/refresh/\n{refresh: "token..."}
+backend -> backend : Verify refresh token
+backend --> frontend : {access: "new_token..."}
+frontend -> frontend : Update access token\nin localStorage
+frontend -> backend : Retry original request\nwith new token
+backend --> frontend : Success
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 3: BOOKING FLOW
+   ============================================ '/
+
+@startuml booking-flow
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontName Arial
+
+title Session Booking Flow
+
+actor Student as student
+participant "React UI" as ui
+participant "Django API" as api
+database "PostgreSQL" as db
+
+== Browse Tutors ==
+student -> ui : Navigate to Tutors page
+ui -> api : GET /api/catalog/tutors/
+api -> db : SELECT * FROM accounts_user\nWHERE role='TUTOR'
+db --> api : Tutor list
+api --> ui : JSON: [{id, name, bio, rating}...]
+ui --> student : Display tutor cards
+
+== View Available Slots ==
+student -> ui : Click "Book" on tutor
+ui -> api : GET /api/scheduling/availability/\n?tutor=123&date=2025-11-19
+api -> db : SELECT * FROM scheduling_availabilityslot\nWHERE tutor_id=123\nAND status='OPEN'\nAND DATE(start_at)='2025-11-19'
+db --> api : Available slots
+api --> ui : JSON: [{id, start_at, end_at, courses}...]
+ui --> student : Display calendar with slots
+
+== Create Booking ==
+student -> ui : Select slot & course\nChoose duration (15/30/45/60 min)
+ui -> ui : Calculate end_at time\nValidate form
+ui -> api : POST /api/scheduling/bookings/\n{tutor, slot, course, start_at, end_at}
+api -> api : Validation:\n• Slot exists & OPEN?\n• No time overlap?\n• Valid course?\n• End time within slot?
+
+alt Validation Success
+    api -> db : BEGIN TRANSACTION
+    db --> api : OK
+    
+    api -> db : INSERT INTO scheduling_booking\n(student, tutor, slot, course, start_at, end_at, status='CONFIRMED')
+    db --> api : Booking created (id=456)
+    
+    api -> db : UPDATE scheduling_availabilityslot\nSET status='BOOKED'\nWHERE id=slot_id
+    db --> api : Slot updated
+    
+    api -> db : COMMIT TRANSACTION
+    db --> api : Success
+    
+    api --> ui : 201 Created\n{id: 456, status: 'CONFIRMED'}
+    ui --> student : ✓ Booking confirmed!\nRedirect to dashboard
+    
+else Validation Failed
+    api --> ui : 400 Bad Request\n{error: "Slot already booked"}
+    ui --> student : ✗ Error: Slot unavailable
+end
+
+== View Bookings ==
+student -> ui : Go to My Bookings
+ui -> api : GET /api/scheduling/bookings/?as=student
+api -> db : SELECT * FROM scheduling_booking\nWHERE student_id=current_user\nORDER BY start_at DESC
+db --> api : Booking list
+api --> ui : JSON: [{id, tutor_name, subject, start_at, end_at, status}...]
+ui --> student : Display weekly calendar\nwith color-coded bookings
+
+== Cancel Booking ==
+student -> ui : Click on booking\nEnter cancellation reason (optional)
+ui -> api : PATCH /api/scheduling/bookings/456/\n{status: 'CANCELLED', cancellation_reason: "..."}
+api -> db : UPDATE scheduling_booking\nSET status='CANCELLED'\nWHERE id=456
+db --> api : Updated
+api -> db : UPDATE scheduling_availabilityslot\nSET status='OPEN'\nWHERE id=slot_id
+db --> api : Slot reopened
+api --> ui : 200 OK
+ui --> student : ✓ Booking cancelled
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 4: DATABASE SCHEMA (ERD)
+   ============================================ '/
+
+@startuml database-schema
+!define TABLE(x) class x << (T,#FFAAAA) >>
+!define PRIMARY_KEY(x) <u>x</u>
+!define FOREIGN_KEY(x) #x
+
+skinparam backgroundColor #FEFEFE
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+
+title AURAK Tutoring Center - Database Schema (ERD)
+
+' User and Profiles
+class User {
+    PRIMARY_KEY(id): integer
+    username: varchar(150)
+    email: varchar(254)
+    password: varchar(128)
+    first_name: varchar(150)
+    last_name: varchar(150)
+    role: varchar(10)
+    gender: varchar(10)
+    phone: varchar(30)
+    is_active: boolean
+    date_joined: datetime
+}
+
+class StudentProfile {
+    PRIMARY_KEY(user_id): integer FK
+    major: varchar(120)
+}
+
+class TutorProfile {
+    PRIMARY_KEY(user_id): integer FK
+    bio: text
+    experience_years: smallint
+    photo: varchar(200)
+    rating_avg: decimal(3,2)
+    rating_count: integer
+}
+
+' Catalog
+class Language {
+    PRIMARY_KEY(id): integer
+    name: varchar(64)
+}
+
+class Course {
+    PRIMARY_KEY(id): integer
+    code: varchar(16)
+    name: varchar(120)
+    department: varchar(120)
+}
+
+class TutorLanguage {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(tutor_id): integer
+    FOREIGN_KEY(language_id): integer
+}
+
+class StudentLanguagePreference {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(student_id): integer
+    FOREIGN_KEY(language_id): integer
+}
+
+class Teaches {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(tutor_id): integer
+    FOREIGN_KEY(course_id): integer
+}
+
+' Scheduling
+class WeeklyAvailability {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(tutor_id): integer
+    day_of_week: varchar(3)
+    start_time: time
+    end_time: time
+}
+
+class AvailabilitySlot {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(tutor_id): integer
+    start_at: datetime
+    end_at: datetime
+    status: varchar(20)
+    granularity_minutes: integer
+}
+
+class Booking {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(student_id): integer
+    FOREIGN_KEY(tutor_id): integer
+    FOREIGN_KEY(slot_id): integer
+    FOREIGN_KEY(course_id): integer
+    start_at: datetime
+    end_at: datetime
+    status: varchar(20)
+    notes: text
+    cancellation_reason: text
+    created_at: datetime
+}
+
+' Reviews
+class Review {
+    PRIMARY_KEY(id): integer
+    FOREIGN_KEY(booking_id): integer UNIQUE
+    FOREIGN_KEY(tutor_id): integer
+    rating: smallint
+    comment: text
+    created_at: datetime
+}
+
+' Relationships
+User "1" -- "0..1" StudentProfile : has
+User "1" -- "0..1" TutorProfile : has
+
+User "1" -- "0..*" TutorLanguage : speaks
+Language "1" -- "0..*" TutorLanguage : spoken by
+
+User "1" -- "0..*" StudentLanguagePreference : prefers
+Language "1" -- "0..*" StudentLanguagePreference : preferred by
+
+User "1" -- "0..*" Teaches : teaches
+Course "1" -- "0..*" Teaches : taught by
+
+User "1" -- "0..*" WeeklyAvailability : has schedule
+User "1" -- "0..*" AvailabilitySlot : creates slots
+
+User "1" -- "0..*" Booking : books (as student)
+User "1" -- "0..*" Booking : receives (as tutor)
+AvailabilitySlot "1" -- "0..*" Booking : contains
+Course "1" -- "0..*" Booking : for subject
+
+Booking "1" -- "0..1" Review : reviewed by
+User "1" -- "0..*" Review : receives (as tutor)
+
+note right of User
+  Role can be:
+  • STUDENT
+  • TUTOR
+  • ADMIN
+end note
+
+note right of Booking
+  Status can be:
+  • PENDING
+  • CONFIRMED
+  • CANCELLED
+end note
+
+note right of AvailabilitySlot
+  Status can be:
+  • OPEN
+  • BOOKED
+  • CANCELED
+end note
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 5: COMPONENT ARCHITECTURE
+   ============================================ '/
+
+@startuml component-architecture
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam componentStyle rectangle
+skinparam defaultFontName Arial
+
+title React Component Architecture
+
+package "App.jsx (Root)" {
+    component "Shell" as shell {
+        [Navigation Bar]
+        [Theme Toggle]
+        [User Menu]
+    }
+    
+    package "React Router" {
+        component "/" as home {
+            [Hero3D]
+            [StatsCounters]
+            [ReviewsList]
+            [Feature Cards]
+        }
+        
+        component "/login" as login {
+            [AuthCard (Login)]
+        }
+        
+        component "/register" as register {
+            [AuthCard (Register)]
+        }
+        
+        component "/tutors" as tutors {
+            [TutorCard List]
+            [Recommended Section]
+        }
+        
+        component "/tutors/:id" as tutorDetail {
+            [Tutor Profile]
+            [BookingWidget]
+            [ReviewsList (with names)]
+        }
+        
+        component "/catalog" as catalog {
+            [Subject Cards]
+            [Search Bar]
+        }
+        
+        component "/schedule" as schedule {
+            [BookingWidget]
+            [Slot Calendar]
+        }
+        
+        component "/reviews" as reviewsPage {
+            [ReviewsList (anonymous)]
+        }
+        
+        component "/dashboard/student" as studentDash {
+            [Weekly Calendar]
+            [Booking Cards]
+            [Stats Dashboard]
+            [Cancel Modal]
+        }
+        
+        component "/dashboard/tutor" as tutorDash {
+            [Weekly Calendar]
+            [Availability Slots]
+            [Booking Management]
+            [Cancel Modal (reason required)]
+        }
+        
+        component "/account" as account {
+            [Profile Editor]
+            [Avatar Upload]
+            [Bio Editor (tutor)]
+            [BookingsTable]
+        }
+    }
+    
+    package "Shared Components" {
+        [Card]
+        [RoleBadge]
+        [AlertModal]
+        [BookingWidget]
+        [ReviewsList]
+        [TutorCard]
+        [Input]
+    }
+    
+    package "State Management" {
+        [useState Hooks]
+        [useEffect Hooks]
+        [localStorage]
+        [JWT Tokens]
+    }
+    
+    package "API Layer" {
+        [realApi.login()]
+        [realApi.register()]
+        [realApi.me()]
+        [realApi.tutors()]
+        [realApi.availability()]
+        [realApi.bookings()]
+        [realApi.reviews()]
+    }
+}
+
+shell --> home
+shell --> login
+shell --> register
+shell --> tutors
+shell --> tutorDetail
+shell --> catalog
+shell --> schedule
+shell --> reviewsPage
+shell --> studentDash
+shell --> tutorDash
+shell --> account
+
+home ..> [Card] : uses
+home ..> [ReviewsList] : uses
+
+tutors ..> [TutorCard] : uses
+tutorDetail ..> [TutorCard] : uses
+tutorDetail ..> [BookingWidget] : uses
+tutorDetail ..> [ReviewsList] : uses
+
+schedule ..> [BookingWidget] : uses
+
+studentDash ..> [Card] : uses
+studentDash ..> [AlertModal] : uses
+tutorDash ..> [Card] : uses
+tutorDash ..> [AlertModal] : uses
+
+account ..> [Input] : uses
+account ..> [RoleBadge] : uses
+
+[API Layer] ..> [State Management] : updates
+[API Layer] --> "Backend\n/api/*" : HTTP requests
+
+note right of [API Layer]
+  All API calls use:
+  • fetch() with Authorization header
+  • JWT bearer token
+  • JSON content type
+  • Error handling
+end note
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 6: DEPLOYMENT ARCHITECTURE
+   ============================================ '/
+
+@startuml deployment-architecture
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam nodeStyle rectangle
+skinparam defaultFontName Arial
+
+title Deployment Architecture
+
+actor "Student/Tutor" as user
+
+cloud "Internet" {
+}
+
+node "Client Device" {
+    component "Web Browser" as browser {
+        [React SPA]
+        [Local Storage\n(JWT tokens)]
+    }
+}
+
+package "Production Environment" {
+    node "Web Server (Nginx)" as nginx {
+        component "Static Files" as static {
+            [HTML/CSS/JS]
+            [Images/Fonts]
+        }
+        
+        component "Reverse Proxy" as proxy {
+            [/api/* → Backend]
+            [/* → Frontend]
+        }
+    }
+    
+    node "Application Server" as appserver {
+        component "Gunicorn" as gunicorn {
+            [Worker 1]
+            [Worker 2]
+            [Worker 3]
+            [Worker N]
+        }
+        
+        component "Django App" as django {
+            [accounts]
+            [catalog]
+            [scheduling]
+            [reviews]
+        }
+    }
+    
+    node "Database Server" as dbserver {
+        database "PostgreSQL" as postgres {
+            [Connection Pool]
+            [Data Tables]
+            [Indexes]
+        }
+    }
+}
+
+package "Development Environment" {
+    node "Local Machine" {
+        component "Vite Dev Server\n(Port 5173)" as vite {
+            [Hot Module Reload]
+            [React Dev Tools]
+        }
+        
+        component "Django Runserver\n(Port 8000)" as runserver {
+            [Auto-reload]
+            [Debug Mode]
+        }
+        
+        database "Local PostgreSQL\n(Port 5432)" as localdb
+    }
+}
+
+' Connections
+user --> browser : HTTPS
+browser --> nginx : HTTP requests
+nginx --> static : Serve static files
+nginx --> proxy : API requests
+proxy --> gunicorn : Forward /api/*
+gunicorn --> django : WSGI
+django --> postgres : SQL queries
+
+browser -.-> vite : Dev mode\n(localhost:5173)
+vite -.-> runserver : API calls\n(localhost:8000)
+runserver -.-> localdb : Development
+
+note right of nginx
+  Production:
+  • SSL/TLS termination
+  • Load balancing
+  • Gzip compression
+  • Static file caching
+end note
+
+note right of gunicorn
+  WSGI Server:
+  • Multiple workers
+  • Process management
+  • Graceful restart
+  • Unix socket or TCP
+end note
+
+note right of postgres
+  Database:
+  • Connection pooling
+  • Backups
+  • Replication
+  • Performance tuning
+end note
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 7: USE CASE DIAGRAM
+   ============================================ '/
+
+@startuml use-case
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontName Arial
+
+title AURAK Tutoring Center - Use Cases
+
+left to right direction
+
+actor Student as student
+actor Tutor as tutor
+actor Admin as admin
+
+rectangle "AURAK Tutoring Center System" {
+    ' Student use cases
+    usecase "Register Account" as UC1
+    usecase "Login" as UC2
+    usecase "Browse Tutors" as UC3
+    usecase "Search Subjects" as UC4
+    usecase "View Tutor Profile" as UC5
+    usecase "Book Session" as UC6
+    usecase "View My Bookings" as UC7
+    usecase "Cancel Booking" as UC8
+    usecase "Write Review" as UC9
+    usecase "Update Profile" as UC10
+    
+    ' Tutor use cases
+    usecase "Set Availability" as UC11
+    usecase "View Schedule" as UC12
+    usecase "Manage Bookings" as UC13
+    usecase "View Reviews" as UC14
+    usecase "Update Bio" as UC15
+    
+    ' Admin use cases
+    usecase "Manage Users" as UC16
+    usecase "Manage Courses" as UC17
+    usecase "Generate Slots" as UC18
+    usecase "View Statistics" as UC19
+    
+    ' Shared use cases
+    usecase "View Dashboard" as UC20
+    usecase "Logout" as UC21
+}
+
+' Student connections
+student --> UC1
+student --> UC2
+student --> UC3
+student --> UC4
+student --> UC5
+student --> UC6
+student --> UC7
+student --> UC8
+student --> UC9
+student --> UC10
+student --> UC20
+student --> UC21
+
+' Tutor connections
+tutor --> UC1
+tutor --> UC2
+tutor --> UC11
+tutor --> UC12
+tutor --> UC13
+tutor --> UC14
+tutor --> UC15
+tutor --> UC10
+tutor --> UC20
+tutor --> UC21
+
+' Admin connections
+admin --> UC2
+admin --> UC16
+admin --> UC17
+admin --> UC18
+admin --> UC19
+admin --> UC21
+
+' Include relationships
+UC6 ..> UC3 : <<include>>
+UC6 ..> UC5 : <<include>>
+UC9 ..> UC7 : <<include>>
+
+note right of UC6
+  Student must:
+  1. Browse tutors
+  2. Select tutor
+  3. Choose slot
+  4. Confirm booking
+end note
+
+note right of UC13
+  Tutor can:
+  • Confirm pending bookings
+  • Cancel bookings (with reason)
+  • View booking details
+end note
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 8: SEQUENCE - REVIEW SUBMISSION
+   ============================================ '/
+
+@startuml review-sequence
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontName Arial
+
+title Review Submission & Rating Aggregation
+
+actor Student as student
+participant "React UI" as ui
+participant "Django API" as api
+database "PostgreSQL" as db
+
+== After Session Completion ==
+student -> ui : Navigate to completed\nbooking in dashboard
+ui -> ui : Check if booking.end_at < now\nAND status = 'CONFIRMED'
+
+alt Review Already Exists
+    ui --> student : Show existing review
+else No Review Yet
+    student -> ui : Click "Write Review"
+    ui --> student : Display review form\n(rating 1-5 stars, comment)
+end
+
+== Submit Review ==
+student -> ui : Select rating (e.g., 5 stars)\nWrite comment
+ui -> ui : Validate:\n• Rating 1-5\n• Comment optional
+ui -> api : POST /api/reviews/\n{booking: 456, rating: 5, comment: "Great!"}
+
+api -> api : Validate:\n• Booking exists\n• Belongs to current student\n• Session completed\n• No existing review
+
+api -> db : BEGIN TRANSACTION
+db --> api : OK
+
+api -> db : INSERT INTO reviews_review\n(booking_id=456, tutor_id=123,\nrating=5, comment="Great!")
+db --> api : Review created (id=789)
+
+== Rating Aggregation (Automatic) ==
+api -> db : SELECT AVG(rating), COUNT(*)\nFROM reviews_review\nWHERE tutor_id=123
+db --> api : {avg: 4.75, count: 8}
+
+api -> db : UPDATE accounts_tutorprofile\nSET rating_avg=4.75,\nrating_count=8\nWHERE user_id=123
+db --> api : Tutor profile updated
+
+api -> db : COMMIT TRANSACTION
+db --> api : Success
+
+api --> ui : 201 Created\n{id: 789, rating: 5}
+ui --> student : ✓ Review submitted!\nThank you for your feedback
+
+== Display Reviews ==
+student -> ui : View tutor profile page
+ui -> api : GET /api/reviews/?tutor=123
+api -> db : SELECT * FROM reviews_review\nWHERE tutor_id=123\nORDER BY created_at DESC
+db --> api : Review list
+
+alt On Tutor Profile Page
+    api --> ui : JSON with reviewer names
+    ui --> student : Show reviews with\nstudent names
+else On Home/Reviews Page
+    api --> ui : JSON without names
+    ui --> student : Show anonymous reviews
+end
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 9: ACTIVITY - BOOKING PROCESS
+   ============================================ '/
+
+@startuml booking-activity
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontName Arial
+
+title Activity Diagram - Session Booking Process
+
+start
+
+:Student logs in;
+
+:Browse tutors page;
+
+if (Found suitable tutor?) then (yes)
+    :Click "Book" button;
+    :View tutor's available slots;
+    
+    if (Slots available?) then (yes)
+        :Select date and time slot;
+        :Choose subject/course;
+        :Select duration (15/30/45/60 min);
+        
+        partition "Optional" {
+            :Add notes;
+            :Add additional students;
+        }
+        
+        :Submit booking request;
+        
+        partition "Backend Validation" {
+            if (Slot still available?) then (yes)
+                if (No time overlap?) then (yes)
+                    if (Valid time range?) then (yes)
+                        :Create booking record;
+                        :Update slot status;
+                        :Send confirmation email;
+                        
+                        :Display success message;
+                        :Redirect to dashboard;
+                        stop
+                    else (no)
+                        :Show error:\n"Invalid time range";
+                    endif
+                else (no)
+                    :Show error:\n"Time overlap detected";
+                endif
+            else (no)
+                :Show error:\n"Slot already booked";
+            endif
+        }
+        
+        :Return to slot selection;
+    else (no)
+        :Show "No slots available"\nmessage;
+        
+        if (Try different date?) then (yes)
+            :Select new date;
+        else (no)
+            :Return to tutor list;
+        endif
+    endif
+else (no)
+    if (Search by subject?) then (yes)
+        :Filter tutors by subject;
+    else (no)
+        :View all tutors;
+    endif
+endif
+
+stop
+
+@enduml
+
+
+/' ============================================
+   DIAGRAM 10: CLASS DIAGRAM - DJANGO MODELS
+   ============================================ '/
+
+@startuml class-diagram
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+
+title Django Models - Class Diagram
+
+class User {
+    +username: CharField
+    +email: EmailField
+    +password: CharField
+    +first_name: CharField
+    +last_name: CharField
+    +role: CharField
+    +gender: CharField
+    +phone: CharField
+    +is_active: BooleanField
+    +date_joined: DateTimeField
+    --
+    +get_full_name(): str
+    +is_student(): bool
+    +is_tutor(): bool
+}
+
+class StudentProfile {
+    +user: OneToOneField
+    +major: CharField
+    --
+    +__str__(): str
+}
+
+class TutorProfile {
+    +user: OneToOneField
+    +bio: TextField
+    +experience_years: PositiveSmallIntegerField
+    +photo: URLField
+    +rating_avg: DecimalField
+    +rating_count: PositiveIntegerField
+    --
+    +update_rating(): void
+    +__str__(): str
+}
+
+class Course {
+    +code: CharField
+    +name: CharField
+    +department: CharField
+    --
+    +__str__(): str
+}
+
+class Language {
+    +name: CharField
+    --
+    +__str__(): str
+}
+
+class Teaches {
+    +tutor: ForeignKey
+    +course: ForeignKey
+}
+
+class TutorLanguage {
+    +tutor: ForeignKey
+    +language: ForeignKey
+}
+
+class WeeklyAvailability {
+    +tutor: ForeignKey
+    +day_of_week: CharField
+    +start_time: TimeField
+    +end_time: TimeField
+    --
+    +__str__(): str
+}
+
+class AvailabilitySlot {
+    +tutor: ForeignKey
+    +start_at: DateTimeField
+    +end_at: DateTimeField
+    +status: CharField
+    +granularity_minutes: IntegerField
+    --
+    +is_available(): bool
+    +__str__(): str
+}
+
+class Booking {
+    +student: ForeignKey
+    +tutor: ForeignKey
+    +slot: ForeignKey
+    +course: ForeignKey
+    +start_at: DateTimeField
+    +end_at: DateTimeField
+    +status: CharField
+    +notes: TextField
+    +cancellation_reason: TextField
+    +created_at: DateTimeField
+    --
+    +clean(): void
+    +is_completed(): bool
+    +can_cancel(): bool
+    +__str__(): str
+}
+
+class Review {
+    +booking: OneToOneField
+    +tutor: ForeignKey
+    +rating: PositiveSmallIntegerField
+    +comment: TextField
+    +created_at: DateTimeField
+    --
+    +save(*args, **kwargs): void
+    +delete(*args, **kwargs): void
+    +update_tutor_rating(): void
+    +__str__(): str
+}
+
+' Relationships
+User "1" -- "0..1" StudentProfile
+User "1" -- "0..1" TutorProfile
+
+User "1" *-- "many" Teaches : tutor
+Course "1" *-- "many" Teaches
+User "1" *-- "many" TutorLanguage : tutor
+Language "1" *-- "many" TutorLanguage
+
+User "1" *-- "many" WeeklyAvailability : tutor
+User "1" *-- "many" AvailabilitySlot : tutor
+
+User "1" *-- "many" Booking : student
+User "1" *-- "many" Booking : tutor
+AvailabilitySlot "1" *-- "many" Booking
+Course "1" *-- "many" Booking
+
+Booking "1" -- "0..1" Review
+User "1" *-- "many" Review : tutor
+
+note right of User
+  Django's AbstractUser
+  Extended with custom fields
+end note
+
+note right of Booking
+  Validation in clean():
+  • No overlapping bookings
+  • Start < end time
+  • Within slot boundaries
+end note
+
+note right of Review
+  Automatic rating aggregation
+  on save() and delete()
+end note
+
+@enduml
