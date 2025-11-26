@@ -149,10 +149,10 @@ def import_data(request):
                 'success': False
             }, status=status.HTTP_404_NOT_FOUND)
         
-        # Flush database and load data
-        call_command('flush_and_load')
+        # Use smart import that handles dependencies correctly
+        call_command('smart_import')
         return Response({
-            'message': 'Database flushed and data imported successfully!',
+            'message': 'Database cleared and data imported successfully!',
             'success': True
         }, status=status.HTTP_200_OK)
     except Exception as e:
