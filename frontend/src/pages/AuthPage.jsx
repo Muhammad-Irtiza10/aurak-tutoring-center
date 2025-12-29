@@ -258,6 +258,18 @@ function LoginForm({ role, onSwitchToRegister, navigate }) {
           />
         </div>
 
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password"
+            className={cls(
+              "text-sm hover:underline",
+              role === 'student' ? "text-blue-600 hover:text-blue-700" : "text-amber-600 hover:text-amber-700"
+            )}
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <button
           type="submit"
           disabled={loading}

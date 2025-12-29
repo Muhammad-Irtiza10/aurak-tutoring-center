@@ -4,6 +4,8 @@ import { AnimatePresence } from "framer-motion";
 import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle } from "lucide-react";
 import Hero3D from "./components/Hero3D.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 
 import { motion, useScroll, useTransform } from "framer-motion";
 
@@ -2750,6 +2752,8 @@ function AppRouter() {
         <AnimatePresence mode="wait">
           <Routes>
             <Route path="/" element={<AuthPage/>} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage/>} />
+            <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage/>} />
             <Route path="/home" element={<Home/>} />
             <Route path="/catalog" element={<Catalog/>} />
             <Route path="/tutors" element={<Tutors/>} />

@@ -1,0 +1,8388 @@
+[
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "admin",
+    "model": "logentry"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "permission"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "auth",
+    "model": "group"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "contenttypes",
+    "model": "contenttype"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "sessions",
+    "model": "session"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "accounts",
+    "model": "user"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "accounts",
+    "model": "studentprofile"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "accounts",
+    "model": "tutorprofile"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "catalog",
+    "model": "course"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "catalog",
+    "model": "language"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "catalog",
+    "model": "studentlanguagepreference"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "catalog",
+    "model": "teaches"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "catalog",
+    "model": "tutorlanguage"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "scheduling",
+    "model": "availabilityslot"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "scheduling",
+    "model": "booking"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "reviews",
+    "model": "review"
+  }
+},
+{
+  "model": "contenttypes.contenttype",
+  "fields": {
+    "app_label": "scheduling",
+    "model": "weeklyavailability"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "bkrnv1xgf47k6dngb81hlehlzo7hpvv0",
+  "fields": {
+    "session_data": ".eJxVjDsOwyAQRO9CHSE-K8Ap0-cMaBfWwUkEkrErK3ePLblIpKnmvZlNRFyXEtfOc5yyuAotLr8dYXpxPUB-Yn00mVpd5onkociTdnlvmd-30_07KNjLviYOTOgGAzwSMGpyHEJQ4E0CR95asMonu4cBYECdNSpGHtEb9CA-X_XfOCk:1vOYpU:hkgXMMHeh384ByIDXprOdRMH7W8_lO8b10x7yxkQOT8",
+    "expire_date": "2025-12-11T10:02:24.842Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "c5d1w0lr9zbgxjstsxo07ev4z2grexke",
+  "fields": {
+    "session_data": ".eJxVjDsOwyAQRO9CHSE-K8Ap0-cMaBfWwUkEkrErK3ePLblIpKnmvZlNRFyXEtfOc5yyuAotLr8dYXpxPUB-Yn00mVpd5onkociTdnlvmd-30_07KNjLviYOTOgGAzwSMGpyHEJQ4E0CR95asMonu4cBYECdNSpGHtEb9CA-X_XfOCk:1vHmXk:PJkNoO7Gw07l4-vx-BX3aP6-vw2xpbhox3un9IKOfKQ",
+    "expire_date": "2025-11-22T17:16:04.891Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "wx1xvv3i58den90x52ol9silmgpbebii",
+  "fields": {
+    "session_data": ".eJxVjDsOwyAQRO9CHSE-K8Ap0-cMaBfWwUkEkrErK3ePLblIpKnmvZlNRFyXEtfOc5yyuAotLr8dYXpxPUB-Yn00mVpd5onkociTdnlvmd-30_07KNjLviYOTOgGAzwSMGpyHEJQ4E0CR95asMonu4cBYECdNSpGHtEb9CA-X_XfOCk:1v9MP3:QfbPgMYGU-jP92-gKxEqR6cuxCkJSG9OehyBl3FZLYM",
+    "expire_date": "2025-10-30T11:44:17.913Z"
+  }
+},
+{
+  "model": "catalog.language",
+  "pk": 1,
+  "fields": {
+    "name": "English"
+  }
+},
+{
+  "model": "catalog.language",
+  "pk": 2,
+  "fields": {
+    "name": "Arabic"
+  }
+},
+{
+  "model": "catalog.language",
+  "pk": 3,
+  "fields": {
+    "name": "Chinese"
+  }
+},
+{
+  "model": "catalog.language",
+  "pk": 4,
+  "fields": {
+    "name": "Urdu"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 2,
+  "fields": {
+    "code": "MATH 093",
+    "name": "Intermediate Algebra",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 3,
+  "fields": {
+    "code": "MATH 095",
+    "name": "Pre-calculus",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 4,
+  "fields": {
+    "code": "MATH 111",
+    "name": "Calculus with Life Sciences Applications",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 5,
+  "fields": {
+    "code": "MATH 113",
+    "name": "Calculus I",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 6,
+  "fields": {
+    "code": "MATH 114",
+    "name": "Calculus II",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 7,
+  "fields": {
+    "code": "MATH 203",
+    "name": "Linear Algebra",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 8,
+  "fields": {
+    "code": "MATH 213",
+    "name": "Calculus III",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 9,
+  "fields": {
+    "code": "MATH 214",
+    "name": "Elementary Differential Equations",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 10,
+  "fields": {
+    "code": "MATH 225",
+    "name": "Discrete Mathematics",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 11,
+  "fields": {
+    "code": "CSCI 104",
+    "name": "Introduction to Computing",
+    "department": "Computer Science and Engineering Department"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 12,
+  "fields": {
+    "code": "CSCI 112",
+    "name": "Introduction to Computer Programming",
+    "department": "Computer Science and Engineering Department"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 13,
+  "fields": {
+    "code": "CSCI 113",
+    "name": "Introduction to Computer Programming Lab",
+    "department": "Computer Science and Engineering Department"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 14,
+  "fields": {
+    "code": "CSCI 211",
+    "name": "Object-Oriented Programming",
+    "department": "Computer Science and Engineering Department"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 15,
+  "fields": {
+    "code": "CSCI 215",
+    "name": "Data Structures and Algorithms",
+    "department": "Computer Science and Engineering Department"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 16,
+  "fields": {
+    "code": "ENGR 200",
+    "name": "Engineering Statistics",
+    "department": "Department of Mechanical and Industrial Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 17,
+  "fields": {
+    "code": "PHY 110",
+    "name": "University Physics I",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 18,
+  "fields": {
+    "code": "PHY 111",
+    "name": "University Physics I Lab",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 19,
+  "fields": {
+    "code": "PHY 220",
+    "name": "University Physics II",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 20,
+  "fields": {
+    "code": "PHY 221",
+    "name": "University Physics II Lab",
+    "department": "Department of Mathematics and Physics"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 21,
+  "fields": {
+    "code": "CIEN 211",
+    "name": "Statics",
+    "department": "Department of Architecture and Civil Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 22,
+  "fields": {
+    "code": "CIEN 212",
+    "name": "Mechanics of Materials",
+    "department": "Department of Architecture and Civil Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 23,
+  "fields": {
+    "code": "CIEN 251",
+    "name": "Fluid Mechanics",
+    "department": "Department of Architecture and Civil Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 24,
+  "fields": {
+    "code": "MENG 201",
+    "name": "Mechanical Engineering Drawing",
+    "department": "Department of Mechanical and Industrial Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 25,
+  "fields": {
+    "code": "MENG 211",
+    "name": "Thermodynamics I",
+    "department": "Department of Mechanical and Industrial Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 26,
+  "fields": {
+    "code": "MENG 212",
+    "name": "Thermodynamics II",
+    "department": "Department of Mechanical and Industrial Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 27,
+  "fields": {
+    "code": "MENG 221",
+    "name": "Dynamics",
+    "department": "Department of Mechanical and Industrial Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 28,
+  "fields": {
+    "code": "EEEN 220",
+    "name": "Signals and Systems",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 29,
+  "fields": {
+    "code": "EEEN 221",
+    "name": "Signals and Systems Lab",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 30,
+  "fields": {
+    "code": "EEEN 280",
+    "name": "Electric Circuit Analysis I",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 31,
+  "fields": {
+    "code": "EEEN 281",
+    "name": "Electric Circuit Analysis I Lab",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 32,
+  "fields": {
+    "code": "EEEN 282",
+    "name": "Electric Circuit Analysis II",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 33,
+  "fields": {
+    "code": "EEEN 283",
+    "name": "Electric Circuit Analysis II Lab",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 34,
+  "fields": {
+    "code": "EEEN 331",
+    "name": "Digital System Design",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "catalog.course",
+  "pk": 35,
+  "fields": {
+    "code": "EEEN 332",
+    "name": "Digital System Design Lab",
+    "department": "Department of Electrical & Electronics Engineering"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "add_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "change_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "delete_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view log entry",
+    "content_type": [
+      "admin",
+      "logentry"
+    ],
+    "codename": "view_logentry"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "add_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "change_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "delete_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view permission",
+    "content_type": [
+      "auth",
+      "permission"
+    ],
+    "codename": "view_permission"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "add_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "change_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "delete_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view group",
+    "content_type": [
+      "auth",
+      "group"
+    ],
+    "codename": "view_group"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "add_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "change_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "delete_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view content type",
+    "content_type": [
+      "contenttypes",
+      "contenttype"
+    ],
+    "codename": "view_contenttype"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "add_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "change_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "delete_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view session",
+    "content_type": [
+      "sessions",
+      "session"
+    ],
+    "codename": "view_session"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add user",
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "codename": "add_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change user",
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "codename": "change_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete user",
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "codename": "delete_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view user",
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "codename": "view_user"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add student profile",
+    "content_type": [
+      "accounts",
+      "studentprofile"
+    ],
+    "codename": "add_studentprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change student profile",
+    "content_type": [
+      "accounts",
+      "studentprofile"
+    ],
+    "codename": "change_studentprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete student profile",
+    "content_type": [
+      "accounts",
+      "studentprofile"
+    ],
+    "codename": "delete_studentprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view student profile",
+    "content_type": [
+      "accounts",
+      "studentprofile"
+    ],
+    "codename": "view_studentprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add tutor profile",
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "codename": "add_tutorprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change tutor profile",
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "codename": "change_tutorprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete tutor profile",
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "codename": "delete_tutorprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view tutor profile",
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "codename": "view_tutorprofile"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add course",
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "codename": "add_course"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change course",
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "codename": "change_course"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete course",
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "codename": "delete_course"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view course",
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "codename": "view_course"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add language",
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "codename": "add_language"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change language",
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "codename": "change_language"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete language",
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "codename": "delete_language"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view language",
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "codename": "view_language"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add student language preference",
+    "content_type": [
+      "catalog",
+      "studentlanguagepreference"
+    ],
+    "codename": "add_studentlanguagepreference"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change student language preference",
+    "content_type": [
+      "catalog",
+      "studentlanguagepreference"
+    ],
+    "codename": "change_studentlanguagepreference"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete student language preference",
+    "content_type": [
+      "catalog",
+      "studentlanguagepreference"
+    ],
+    "codename": "delete_studentlanguagepreference"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view student language preference",
+    "content_type": [
+      "catalog",
+      "studentlanguagepreference"
+    ],
+    "codename": "view_studentlanguagepreference"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add teaches",
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "codename": "add_teaches"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change teaches",
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "codename": "change_teaches"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete teaches",
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "codename": "delete_teaches"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view teaches",
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "codename": "view_teaches"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add tutor language",
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "codename": "add_tutorlanguage"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change tutor language",
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "codename": "change_tutorlanguage"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete tutor language",
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "codename": "delete_tutorlanguage"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view tutor language",
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "codename": "view_tutorlanguage"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add availability slot",
+    "content_type": [
+      "scheduling",
+      "availabilityslot"
+    ],
+    "codename": "add_availabilityslot"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change availability slot",
+    "content_type": [
+      "scheduling",
+      "availabilityslot"
+    ],
+    "codename": "change_availabilityslot"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete availability slot",
+    "content_type": [
+      "scheduling",
+      "availabilityslot"
+    ],
+    "codename": "delete_availabilityslot"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view availability slot",
+    "content_type": [
+      "scheduling",
+      "availabilityslot"
+    ],
+    "codename": "view_availabilityslot"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add booking",
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "codename": "add_booking"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change booking",
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "codename": "change_booking"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete booking",
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "codename": "delete_booking"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view booking",
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "codename": "view_booking"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add review",
+    "content_type": [
+      "reviews",
+      "review"
+    ],
+    "codename": "add_review"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change review",
+    "content_type": [
+      "reviews",
+      "review"
+    ],
+    "codename": "change_review"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete review",
+    "content_type": [
+      "reviews",
+      "review"
+    ],
+    "codename": "delete_review"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view review",
+    "content_type": [
+      "reviews",
+      "review"
+    ],
+    "codename": "view_review"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can add weekly availability",
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "codename": "add_weeklyavailability"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can change weekly availability",
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "codename": "change_weeklyavailability"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can delete weekly availability",
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "codename": "delete_weeklyavailability"
+  }
+},
+{
+  "model": "auth.permission",
+  "fields": {
+    "name": "Can view weekly availability",
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "codename": "view_weeklyavailability"
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$870000$UKwWuJdSI2d5sGwwXmZseP$x2Ih34hx2TCQsF5ufWUkLtYo+DgFS+Rf6WGZpOgs3hc=",
+    "last_login": "2025-11-27T10:02:24.823Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-16T11:38:08.054Z",
+    "role": "",
+    "gender": "",
+    "phone": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$870000$zHyW0a1Cha0mwdOpkfXO27$Wd/C05zifIptTl78Swn4ltG+KQYo+BuqQ5KdiDL4tqY=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "mariam.hemeida",
+    "first_name": "Mariam",
+    "last_name": "Hemeida",
+    "email": "2023006110@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T15:30:00Z",
+    "role": "TUTOR",
+    "gender": "FEMALE",
+    "phone": "056 592 4569",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$t4eYWxbxBJv7kdmTcq8VOB$gB72wVnlnc0fQb/fcvy4KCD2uKgyWrkyPCPgwLOhTp8=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "yazan.qazzaz",
+    "first_name": "Yazan",
+    "last_name": "Qazzaz",
+    "email": "2023005961@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T15:32:08Z",
+    "role": "TUTOR",
+    "gender": "MALE",
+    "phone": "050 502 6397",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$F9KcpapOQvKekbWv4FIg2M$DH3XyTxNrhTTNUsmML6eNQyBKecl2Xj1gTsP0oPZxz0=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "rob.diaz",
+    "first_name": "Rob",
+    "last_name": "Diaz",
+    "email": "2023006050@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T16:55:43Z",
+    "role": "TUTOR",
+    "gender": "MALE",
+    "phone": "050 433 6405",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ybWLPmXGBgpGwwYMn3YKEt$g5gebbOFKMo0GBXDlGnk9+nHqI1pl8hTmEwMy3Glt3M=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "venkata.sivamani",
+    "first_name": "Venkata",
+    "last_name": "Sivamani",
+    "email": "2023006122@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T16:56:34Z",
+    "role": "TUTOR",
+    "gender": "MALE",
+    "phone": "050 837 9865",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$qou3KqhPStZo0LL1OjfORC$cifWFKw68pJkMyje8inm7vEaox0GeCOCaRfAdfYHA3k=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "mohamed.abousada",
+    "first_name": "Mohamed",
+    "last_name": "Abousada",
+    "email": "2023006306@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T16:57:19Z",
+    "role": "TUTOR",
+    "gender": "MALE",
+    "phone": "050 323 1327",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$870000$iszUXainsil51EoV0puRgW$mkQJ738Ru0HVu5t4jUAV2rNK72wKURTwJ2/qzvcr9PE=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "fatima.farooq",
+    "first_name": "Fatima",
+    "last_name": "Farooq",
+    "email": "2023006109@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T16:58:05Z",
+    "role": "TUTOR",
+    "gender": "FEMALE",
+    "phone": "054 301 4559",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$bWIkSfQuNeAjMGznzMqART$epzjYUTJFE3aqcW0VuLe0m5CokDTN4qRHiaN0JJmLic=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "awab.elsheikh",
+    "first_name": "Awab",
+    "last_name": "Elsheikh",
+    "email": "2023006285@aurak.ac.ae",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-10-24T16:58:48Z",
+    "role": "TUTOR",
+    "gender": "MALE",
+    "phone": "056 918 2113",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$oe5b8hZwYCn4vliIu6vkff$+6BzVuzqZNH+oKmLj+0JcON+NGtz6CxqPchqQbNFenM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "muhammadirtiza@gmail.com",
+    "first_name": "Muhammad",
+    "last_name": "Irtiza",
+    "email": "muhammadirtiza@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2025-11-08T22:17:56.029Z",
+    "role": "TUTOR",
+    "gender": "",
+    "phone": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$870000$0BMJv01TLkcsAiZoAcdeKI$ECeH4DCOsmvb4mMlOX5prg2QlfFa/YkCngWWS0XZMGU=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "Muhammad.irtiza",
+    "first_name": "Muhammad",
+    "last_name": "Irtiza",
+    "email": "muhammadirtiza30@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2025-11-09T06:13:35.459Z",
+    "role": "STUDENT",
+    "gender": "MALE",
+    "phone": "+971547045071",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.studentprofile",
+  "pk": 13,
+  "fields": {
+    "major": "Computer Science"
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 4,
+  "fields": {
+    "bio": "Math tutor",
+    "experience_years": 2,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 5,
+  "fields": {
+    "bio": "Physics/Civil/Mechanical tutor",
+    "experience_years": 2,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 6,
+  "fields": {
+    "bio": "Electrical Eng. & Math tutor",
+    "experience_years": 2,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 7,
+  "fields": {
+    "bio": "Math & CS tutor",
+    "experience_years": 2,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 8,
+  "fields": {
+    "bio": "CS & Math tutor",
+    "experience_years": 1,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 9,
+  "fields": {
+    "bio": "Physics, CS & Math tutor",
+    "experience_years": 0,
+    "photo": "",
+    "rating_avg": "3.00",
+    "rating_count": 2
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 10,
+  "fields": {
+    "bio": "Physics & Electrical Eng. tutor",
+    "experience_years": 1,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "accounts.tutorprofile",
+  "pk": 12,
+  "fields": {
+    "bio": "",
+    "experience_years": 0,
+    "photo": "",
+    "rating_avg": "0.00",
+    "rating_count": 0
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 1,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 2,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "language": 2
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 3,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 4,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "language": 2
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 5,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 6,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "language": 3
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 7,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 8,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 9,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "language": 2
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 10,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 11,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "language": 4
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 12,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "language": 1
+  }
+},
+{
+  "model": "catalog.tutorlanguage",
+  "pk": 13,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "language": 2
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 2,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 2
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 3,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 3
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 4,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 5
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 5,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 6
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 6,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 10
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 7,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 12
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 8,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 13
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 9,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 9
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 10,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 17
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 11,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 18
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 12,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 19
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 13,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 20
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 14,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 21
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 15,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 22
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 16,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 23
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 17,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 24
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 18,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "course": 25
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 19,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "course": 26
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 20,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "course": 27
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 21,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "course": 28
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 22,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "course": 29
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 23,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "course": 7
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 24,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "course": 9
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 25,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 2
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 26,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 3
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 27,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 4
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 28,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 5
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 29,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 6
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 30,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 7
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 31,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 8
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 32,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 10
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 33,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 11
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 34,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 12
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 35,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 13
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 36,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "course": 16
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 37,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "course": 7
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 38,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "course": 10
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 39,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "course": 12
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 40,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "course": 13
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 41,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "course": 14
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 42,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "course": 15
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 43,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 44,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 12
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 45,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 13
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 46,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 16
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 47,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 17
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 48,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 18
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 49,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 19
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 50,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 20
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 51,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 17
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 52,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 18
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 53,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 19
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 54,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 20
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 55,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 28
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 56,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 29
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 57,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 34
+  }
+},
+{
+  "model": "catalog.teaches",
+  "pk": 58,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "course": 35
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 1,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "day_of_week": "MON",
+    "start_time": "08:00:00",
+    "end_time": "09:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 2,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "day_of_week": "MON",
+    "start_time": "13:00:00",
+    "end_time": "14:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 3,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "day_of_week": "MON",
+    "start_time": "15:00:00",
+    "end_time": "16:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 4,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "day_of_week": "MON",
+    "start_time": "11:00:00",
+    "end_time": "12:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 5,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "day_of_week": "MON",
+    "start_time": "14:00:00",
+    "end_time": "15:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 6,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "day_of_week": "MON",
+    "start_time": "17:00:00",
+    "end_time": "18:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 7,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "day_of_week": "WED",
+    "start_time": "17:00:00",
+    "end_time": "18:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 8,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "day_of_week": "TUE",
+    "start_time": "09:00:00",
+    "end_time": "10:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 9,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "day_of_week": "WED",
+    "start_time": "11:00:00",
+    "end_time": "12:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 10,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "day_of_week": "WED",
+    "start_time": "14:00:00",
+    "end_time": "15:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 11,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "day_of_week": "WED",
+    "start_time": "08:00:00",
+    "end_time": "09:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 12,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "day_of_week": "WED",
+    "start_time": "13:00:00",
+    "end_time": "14:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 13,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "day_of_week": "WED",
+    "start_time": "15:00:00",
+    "end_time": "16:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 14,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "day_of_week": "THU",
+    "start_time": "09:00:00",
+    "end_time": "10:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 15,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "day_of_week": "MON",
+    "start_time": "09:00:00",
+    "end_time": "10:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 16,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "day_of_week": "WED",
+    "start_time": "09:00:00",
+    "end_time": "10:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 17,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "day_of_week": "MON",
+    "start_time": "16:00:00",
+    "end_time": "17:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 18,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "day_of_week": "WED",
+    "start_time": "16:00:00",
+    "end_time": "17:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 19,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "day_of_week": "TUE",
+    "start_time": "10:00:00",
+    "end_time": "11:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 20,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "day_of_week": "THU",
+    "start_time": "10:00:00",
+    "end_time": "11:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 21,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "day_of_week": "MON",
+    "start_time": "10:00:00",
+    "end_time": "11:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 22,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "day_of_week": "WED",
+    "start_time": "10:00:00",
+    "end_time": "11:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 23,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "day_of_week": "TUE",
+    "start_time": "11:00:00",
+    "end_time": "12:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 24,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "day_of_week": "THU",
+    "start_time": "11:00:00",
+    "end_time": "12:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 25,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "day_of_week": "TUE",
+    "start_time": "08:00:00",
+    "end_time": "09:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 26,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "day_of_week": "THU",
+    "start_time": "08:00:00",
+    "end_time": "09:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 27,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "day_of_week": "TUE",
+    "start_time": "12:00:00",
+    "end_time": "13:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 28,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "day_of_week": "THU",
+    "start_time": "12:00:00",
+    "end_time": "13:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 29,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "day_of_week": "MON",
+    "start_time": "12:00:00",
+    "end_time": "13:00:00"
+  }
+},
+{
+  "model": "scheduling.weeklyavailability",
+  "pk": 30,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "day_of_week": "WED",
+    "start_time": "12:00:00",
+    "end_time": "13:00:00"
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 2,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-10-27T04:00:00Z",
+    "end_at": "2025-10-27T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 3,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-03T04:00:00Z",
+    "end_at": "2025-11-03T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 4,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-10T04:00:00Z",
+    "end_at": "2025-11-10T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 5,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-17T04:00:00Z",
+    "end_at": "2025-11-17T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 6,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-10-27T09:00:00Z",
+    "end_at": "2025-10-27T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 7,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-03T09:00:00Z",
+    "end_at": "2025-11-03T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 8,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-10T09:00:00Z",
+    "end_at": "2025-11-10T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 9,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-17T09:00:00Z",
+    "end_at": "2025-11-17T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 10,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-10-27T11:00:00Z",
+    "end_at": "2025-10-27T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 11,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-03T11:00:00Z",
+    "end_at": "2025-11-03T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 12,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-10T11:00:00Z",
+    "end_at": "2025-11-10T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 13,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-17T11:00:00Z",
+    "end_at": "2025-11-17T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 14,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-10-27T07:00:00Z",
+    "end_at": "2025-10-27T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 15,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-03T07:00:00Z",
+    "end_at": "2025-11-03T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 16,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-10T07:00:00Z",
+    "end_at": "2025-11-10T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 17,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-17T07:00:00Z",
+    "end_at": "2025-11-17T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 18,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-10-27T10:00:00Z",
+    "end_at": "2025-10-27T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 19,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-03T10:00:00Z",
+    "end_at": "2025-11-03T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 20,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-10T10:00:00Z",
+    "end_at": "2025-11-10T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 21,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-17T10:00:00Z",
+    "end_at": "2025-11-17T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 22,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-10-27T13:00:00Z",
+    "end_at": "2025-10-27T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 23,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-03T13:00:00Z",
+    "end_at": "2025-11-03T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 24,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-10T13:00:00Z",
+    "end_at": "2025-11-10T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 25,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-17T13:00:00Z",
+    "end_at": "2025-11-17T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 26,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-10-29T13:00:00Z",
+    "end_at": "2025-10-29T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 27,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-05T13:00:00Z",
+    "end_at": "2025-11-05T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 28,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-12T13:00:00Z",
+    "end_at": "2025-11-12T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 29,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-19T13:00:00Z",
+    "end_at": "2025-11-19T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 30,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-10-28T05:00:00Z",
+    "end_at": "2025-10-28T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 31,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-04T05:00:00Z",
+    "end_at": "2025-11-04T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 32,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-11T05:00:00Z",
+    "end_at": "2025-11-11T06:00:00Z",
+    "status": "CANCELED",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 33,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-18T05:00:00Z",
+    "end_at": "2025-11-18T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 34,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-10-29T07:00:00Z",
+    "end_at": "2025-10-29T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 35,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-05T07:00:00Z",
+    "end_at": "2025-11-05T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 36,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-12T07:00:00Z",
+    "end_at": "2025-11-12T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 37,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-19T07:00:00Z",
+    "end_at": "2025-11-19T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 38,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-10-29T10:00:00Z",
+    "end_at": "2025-10-29T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 39,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-05T10:00:00Z",
+    "end_at": "2025-11-05T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 40,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-12T10:00:00Z",
+    "end_at": "2025-11-12T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 41,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-19T10:00:00Z",
+    "end_at": "2025-11-19T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 42,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-10-29T04:00:00Z",
+    "end_at": "2025-10-29T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 43,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-05T04:00:00Z",
+    "end_at": "2025-11-05T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 44,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-12T04:00:00Z",
+    "end_at": "2025-11-12T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 45,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-19T04:00:00Z",
+    "end_at": "2025-11-19T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 46,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-10-29T09:00:00Z",
+    "end_at": "2025-10-29T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 47,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-05T09:00:00Z",
+    "end_at": "2025-11-05T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 48,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-12T09:00:00Z",
+    "end_at": "2025-11-12T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 49,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-19T09:00:00Z",
+    "end_at": "2025-11-19T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 50,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-10-29T11:00:00Z",
+    "end_at": "2025-10-29T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 51,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-05T11:00:00Z",
+    "end_at": "2025-11-05T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 52,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-12T11:00:00Z",
+    "end_at": "2025-11-12T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 53,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-19T11:00:00Z",
+    "end_at": "2025-11-19T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 54,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-10-30T05:00:00Z",
+    "end_at": "2025-10-30T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 55,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-06T05:00:00Z",
+    "end_at": "2025-11-06T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 56,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-13T05:00:00Z",
+    "end_at": "2025-11-13T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 57,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-20T05:00:00Z",
+    "end_at": "2025-11-20T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 58,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-10-27T05:00:00Z",
+    "end_at": "2025-10-27T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 59,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-03T05:00:00Z",
+    "end_at": "2025-11-03T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 60,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-10T05:00:00Z",
+    "end_at": "2025-11-10T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 61,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-17T05:00:00Z",
+    "end_at": "2025-11-17T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 62,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-10-29T05:00:00Z",
+    "end_at": "2025-10-29T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 63,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-05T05:00:00Z",
+    "end_at": "2025-11-05T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 64,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-12T05:00:00Z",
+    "end_at": "2025-11-12T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 65,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-19T05:00:00Z",
+    "end_at": "2025-11-19T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 66,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-10-27T12:00:00Z",
+    "end_at": "2025-10-27T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 67,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-03T12:00:00Z",
+    "end_at": "2025-11-03T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 68,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-10T12:00:00Z",
+    "end_at": "2025-11-10T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 69,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-17T12:00:00Z",
+    "end_at": "2025-11-17T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 70,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-10-29T12:00:00Z",
+    "end_at": "2025-10-29T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 71,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-05T12:00:00Z",
+    "end_at": "2025-11-05T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 72,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-12T12:00:00Z",
+    "end_at": "2025-11-12T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 73,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-19T12:00:00Z",
+    "end_at": "2025-11-19T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 74,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-10-28T06:00:00Z",
+    "end_at": "2025-10-28T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 75,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-04T06:00:00Z",
+    "end_at": "2025-11-04T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 76,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-11T06:00:00Z",
+    "end_at": "2025-11-11T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 77,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-18T06:00:00Z",
+    "end_at": "2025-11-18T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 78,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-10-30T06:00:00Z",
+    "end_at": "2025-10-30T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 79,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-06T06:00:00Z",
+    "end_at": "2025-11-06T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 80,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-13T06:00:00Z",
+    "end_at": "2025-11-13T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 81,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-20T06:00:00Z",
+    "end_at": "2025-11-20T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 82,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-10-27T06:00:00Z",
+    "end_at": "2025-10-27T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 83,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-03T06:00:00Z",
+    "end_at": "2025-11-03T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 84,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-10T06:00:00Z",
+    "end_at": "2025-11-10T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 85,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-17T06:00:00Z",
+    "end_at": "2025-11-17T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 86,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-10-29T06:00:00Z",
+    "end_at": "2025-10-29T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 87,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-05T06:00:00Z",
+    "end_at": "2025-11-05T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 88,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-12T06:00:00Z",
+    "end_at": "2025-11-12T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 89,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-19T06:00:00Z",
+    "end_at": "2025-11-19T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 90,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-10-28T07:00:00Z",
+    "end_at": "2025-10-28T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 91,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-04T07:00:00Z",
+    "end_at": "2025-11-04T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 92,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-11T07:00:00Z",
+    "end_at": "2025-11-11T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 93,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-18T07:00:00Z",
+    "end_at": "2025-11-18T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 94,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-10-30T07:00:00Z",
+    "end_at": "2025-10-30T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 95,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-06T07:00:00Z",
+    "end_at": "2025-11-06T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 96,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-13T07:00:00Z",
+    "end_at": "2025-11-13T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 97,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-20T07:00:00Z",
+    "end_at": "2025-11-20T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 98,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-10-28T04:00:00Z",
+    "end_at": "2025-10-28T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 99,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-04T04:00:00Z",
+    "end_at": "2025-11-04T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 100,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-11T04:00:00Z",
+    "end_at": "2025-11-11T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 101,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-18T04:00:00Z",
+    "end_at": "2025-11-18T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 102,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-10-30T04:00:00Z",
+    "end_at": "2025-10-30T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 103,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-06T04:00:00Z",
+    "end_at": "2025-11-06T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 104,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-13T04:00:00Z",
+    "end_at": "2025-11-13T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 105,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-20T04:00:00Z",
+    "end_at": "2025-11-20T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 106,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-10-28T08:00:00Z",
+    "end_at": "2025-10-28T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 107,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-04T08:00:00Z",
+    "end_at": "2025-11-04T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 108,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-11T08:00:00Z",
+    "end_at": "2025-11-11T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 109,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-18T08:00:00Z",
+    "end_at": "2025-11-18T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 110,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-10-30T08:00:00Z",
+    "end_at": "2025-10-30T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 111,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-06T08:00:00Z",
+    "end_at": "2025-11-06T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 112,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-13T08:00:00Z",
+    "end_at": "2025-11-13T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 113,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-20T08:00:00Z",
+    "end_at": "2025-11-20T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 114,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-10-27T08:00:00Z",
+    "end_at": "2025-10-27T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 115,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-03T08:00:00Z",
+    "end_at": "2025-11-03T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 116,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-10T08:00:00Z",
+    "end_at": "2025-11-10T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 117,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-17T08:00:00Z",
+    "end_at": "2025-11-17T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 118,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-10-29T08:00:00Z",
+    "end_at": "2025-10-29T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 119,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-05T08:00:00Z",
+    "end_at": "2025-11-05T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 120,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-12T08:00:00Z",
+    "end_at": "2025-11-12T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 121,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-19T08:00:00Z",
+    "end_at": "2025-11-19T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 122,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-24T04:00:00Z",
+    "end_at": "2025-11-24T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 123,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-12-01T04:00:00Z",
+    "end_at": "2025-12-01T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 124,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-24T09:00:00Z",
+    "end_at": "2025-11-24T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 125,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-12-01T09:00:00Z",
+    "end_at": "2025-12-01T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 126,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-24T11:00:00Z",
+    "end_at": "2025-11-24T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 127,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-12-01T11:00:00Z",
+    "end_at": "2025-12-01T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 128,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-24T07:00:00Z",
+    "end_at": "2025-11-24T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 129,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-12-01T07:00:00Z",
+    "end_at": "2025-12-01T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 130,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-24T10:00:00Z",
+    "end_at": "2025-11-24T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 131,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-12-01T10:00:00Z",
+    "end_at": "2025-12-01T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 132,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-24T13:00:00Z",
+    "end_at": "2025-11-24T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 133,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-12-01T13:00:00Z",
+    "end_at": "2025-12-01T14:00:00Z",
+    "status": "CANCELED",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 134,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-26T13:00:00Z",
+    "end_at": "2025-11-26T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 135,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-12-03T13:00:00Z",
+    "end_at": "2025-12-03T14:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 136,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-25T05:00:00Z",
+    "end_at": "2025-11-25T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 137,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-12-02T05:00:00Z",
+    "end_at": "2025-12-02T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 138,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-26T07:00:00Z",
+    "end_at": "2025-11-26T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 139,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-12-03T07:00:00Z",
+    "end_at": "2025-12-03T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 140,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-11-26T10:00:00Z",
+    "end_at": "2025-11-26T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 141,
+  "fields": {
+    "tutor": [
+      "rob.diaz"
+    ],
+    "start_at": "2025-12-03T10:00:00Z",
+    "end_at": "2025-12-03T11:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 142,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-26T04:00:00Z",
+    "end_at": "2025-11-26T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 143,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-12-03T04:00:00Z",
+    "end_at": "2025-12-03T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 144,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-26T09:00:00Z",
+    "end_at": "2025-11-26T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 145,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-12-03T09:00:00Z",
+    "end_at": "2025-12-03T10:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 146,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-11-26T11:00:00Z",
+    "end_at": "2025-11-26T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 147,
+  "fields": {
+    "tutor": [
+      "yazan.qazzaz"
+    ],
+    "start_at": "2025-12-03T11:00:00Z",
+    "end_at": "2025-12-03T12:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 148,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-11-27T05:00:00Z",
+    "end_at": "2025-11-27T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 149,
+  "fields": {
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "start_at": "2025-12-04T05:00:00Z",
+    "end_at": "2025-12-04T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 150,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-24T05:00:00Z",
+    "end_at": "2025-11-24T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 151,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-12-01T05:00:00Z",
+    "end_at": "2025-12-01T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 152,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-26T05:00:00Z",
+    "end_at": "2025-11-26T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 153,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-12-03T05:00:00Z",
+    "end_at": "2025-12-03T06:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 154,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-24T12:00:00Z",
+    "end_at": "2025-11-24T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 155,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-12-01T12:00:00Z",
+    "end_at": "2025-12-01T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 156,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-26T12:00:00Z",
+    "end_at": "2025-11-26T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 157,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-12-03T12:00:00Z",
+    "end_at": "2025-12-03T13:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 158,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-25T06:00:00Z",
+    "end_at": "2025-11-25T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 159,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-12-02T06:00:00Z",
+    "end_at": "2025-12-02T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 160,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-11-27T06:00:00Z",
+    "end_at": "2025-11-27T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 161,
+  "fields": {
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "start_at": "2025-12-04T06:00:00Z",
+    "end_at": "2025-12-04T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 162,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-24T06:00:00Z",
+    "end_at": "2025-11-24T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 163,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-12-01T06:00:00Z",
+    "end_at": "2025-12-01T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 164,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-26T06:00:00Z",
+    "end_at": "2025-11-26T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 165,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-12-03T06:00:00Z",
+    "end_at": "2025-12-03T07:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 166,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-25T07:00:00Z",
+    "end_at": "2025-11-25T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 167,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-12-02T07:00:00Z",
+    "end_at": "2025-12-02T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 168,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-11-27T07:00:00Z",
+    "end_at": "2025-11-27T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 169,
+  "fields": {
+    "tutor": [
+      "venkata.sivamani"
+    ],
+    "start_at": "2025-12-04T07:00:00Z",
+    "end_at": "2025-12-04T08:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 170,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-25T04:00:00Z",
+    "end_at": "2025-11-25T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 171,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-12-02T04:00:00Z",
+    "end_at": "2025-12-02T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 172,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-27T04:00:00Z",
+    "end_at": "2025-11-27T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 173,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-12-04T04:00:00Z",
+    "end_at": "2025-12-04T05:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 174,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-25T08:00:00Z",
+    "end_at": "2025-11-25T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 175,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-12-02T08:00:00Z",
+    "end_at": "2025-12-02T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 176,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-11-27T08:00:00Z",
+    "end_at": "2025-11-27T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 177,
+  "fields": {
+    "tutor": [
+      "awab.elsheikh"
+    ],
+    "start_at": "2025-12-04T08:00:00Z",
+    "end_at": "2025-12-04T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 178,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-24T08:00:00Z",
+    "end_at": "2025-11-24T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 179,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-12-01T08:00:00Z",
+    "end_at": "2025-12-01T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 180,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-11-26T08:00:00Z",
+    "end_at": "2025-11-26T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.availabilityslot",
+  "pk": 181,
+  "fields": {
+    "tutor": [
+      "mohamed.abousada"
+    ],
+    "start_at": "2025-12-03T08:00:00Z",
+    "end_at": "2025-12-03T09:00:00Z",
+    "status": "OPEN",
+    "granularity_minutes": 15
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 4,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 32,
+    "start_at": "2025-11-11T05:00:00Z",
+    "end_at": "2025-11-11T05:15:00Z",
+    "status": "CANCELED_BY_STUDENT",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-09T08:00:34.315Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 5,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 32,
+    "start_at": "2025-11-11T05:00:00Z",
+    "end_at": "2025-11-11T05:30:00Z",
+    "status": "CANCELED_BY_TUTOR",
+    "cancel_reason": "I have an Emergency ",
+    "additional_students": [],
+    "created_at": "2025-11-09T10:31:44.953Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 6,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 32,
+    "start_at": "2025-11-11T05:00:00Z",
+    "end_at": "2025-11-11T05:30:00Z",
+    "status": "CANCELED_BY_TUTOR",
+    "cancel_reason": "I have an Emergency ",
+    "additional_students": [],
+    "created_at": "2025-11-09T10:33:39.202Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 7,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 24,
+    "start_at": "2025-11-10T13:00:00Z",
+    "end_at": "2025-11-10T13:30:00Z",
+    "status": "CANCELED_BY_STUDENT",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-09T10:57:50.064Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 8,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 9,
+    "slot": 28,
+    "start_at": "2025-11-12T13:00:00Z",
+    "end_at": "2025-11-12T14:00:00Z",
+    "status": "CANCELED_BY_STUDENT",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-09T11:06:10.430Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 9,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 24,
+    "start_at": "2025-11-10T13:00:00Z",
+    "end_at": "2025-11-10T13:45:00Z",
+    "status": "CANCELED_BY_STUDENT",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-09T12:12:00.187Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 10,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 28,
+    "start_at": "2025-11-12T13:00:00Z",
+    "end_at": "2025-11-12T13:30:00Z",
+    "status": "COMPLETED",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-10T07:44:27.488Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 11,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 12,
+    "slot": 136,
+    "start_at": "2025-11-25T05:00:00Z",
+    "end_at": "2025-11-25T06:00:00Z",
+    "status": "CONFIRMED",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-11T03:39:19.302Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 12,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "mariam.hemeida"
+    ],
+    "course": 6,
+    "slot": 61,
+    "start_at": "2025-11-17T05:00:00Z",
+    "end_at": "2025-11-17T05:45:00Z",
+    "status": "CONFIRMED",
+    "cancel_reason": "",
+    "additional_students": [],
+    "created_at": "2025-11-11T16:52:57.311Z"
+  }
+},
+{
+  "model": "scheduling.booking",
+  "pk": 13,
+  "fields": {
+    "student": [
+      "Muhammad.irtiza"
+    ],
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "course": 8,
+    "slot": 133,
+    "start_at": "2025-12-01T13:00:00Z",
+    "end_at": "2025-12-01T14:00:00Z",
+    "status": "CANCELED_BY_TUTOR",
+    "cancel_reason": "I am busy ",
+    "additional_students": [],
+    "created_at": "2025-11-27T10:04:46.990Z"
+  }
+},
+{
+  "model": "reviews.review",
+  "pk": 1,
+  "fields": {
+    "booking": 9,
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "rating": 4,
+    "comment": "The Session was informative",
+    "created_at": "2025-11-09T14:17:49.560Z"
+  }
+},
+{
+  "model": "reviews.review",
+  "pk": 2,
+  "fields": {
+    "booking": 10,
+    "tutor": [
+      "fatima.farooq"
+    ],
+    "rating": 2,
+    "comment": "Session was not upto the mark",
+    "created_at": "2025-11-19T18:44:33.163Z"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 1,
+  "fields": {
+    "action_time": "2025-10-23T07:50:14.655Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "3",
+    "object_repr": "student1",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Password\", \"First name\", \"Last name\", \"Email address\", \"Staff status\", \"Gender\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 2,
+  "fields": {
+    "action_time": "2025-10-23T07:53:39.449Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "2",
+    "object_repr": "tutor1",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Password\", \"First name\", \"Last name\", \"Email address\", \"Staff status\", \"Gender\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 3,
+  "fields": {
+    "action_time": "2025-10-23T07:54:07.186Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "studentprofile"
+    ],
+    "object_id": "3",
+    "object_repr": "StudentProfile object (3)",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Major\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 4,
+  "fields": {
+    "action_time": "2025-10-23T07:54:33.677Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "2",
+    "object_repr": "TutorProfile object (2)",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Bio\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 5,
+  "fields": {
+    "action_time": "2025-10-23T07:55:06.272Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "1",
+    "object_repr": "CSC101 - Intro to CS",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Department\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 6,
+  "fields": {
+    "action_time": "2025-10-23T07:55:26.356Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "object_id": "2",
+    "object_repr": "Arabic",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 7,
+  "fields": {
+    "action_time": "2025-10-23T07:55:56.357Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "1",
+    "object_repr": "TutorLanguage object (1)",
+    "action_flag": 2,
+    "change_message": "[]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 8,
+  "fields": {
+    "action_time": "2025-10-23T07:56:10.583Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "studentlanguagepreference"
+    ],
+    "object_id": "1",
+    "object_repr": "StudentLanguagePreference object (1)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 9,
+  "fields": {
+    "action_time": "2025-10-23T08:17:34.666Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "availabilityslot"
+    ],
+    "object_id": "1",
+    "object_repr": "AvailabilitySlot object (1)",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Start at\", \"End at\", \"Status\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 10,
+  "fields": {
+    "action_time": "2025-10-23T08:29:45.357Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "object_id": "1",
+    "object_repr": "Booking object (1)",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 11,
+  "fields": {
+    "action_time": "2025-10-23T08:29:51.138Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "object_id": "2",
+    "object_repr": "Booking object (2)",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 12,
+  "fields": {
+    "action_time": "2025-10-23T08:33:04.168Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "object_id": "3",
+    "object_repr": "Booking object (3)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 13,
+  "fields": {
+    "action_time": "2025-10-23T08:34:42.841Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "object_id": "3",
+    "object_repr": "Booking object (3)",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Start at\", \"End at\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 14,
+  "fields": {
+    "action_time": "2025-10-24T15:32:04.468Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "4",
+    "object_repr": "mariam.hemeida",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 15,
+  "fields": {
+    "action_time": "2025-10-24T16:55:40.201Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "5",
+    "object_repr": "yazan.qazzaz",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 16,
+  "fields": {
+    "action_time": "2025-10-24T16:56:32.451Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "6",
+    "object_repr": "rob.diaz",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 17,
+  "fields": {
+    "action_time": "2025-10-24T16:57:17.872Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "7",
+    "object_repr": "venkata.sivamani",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 18,
+  "fields": {
+    "action_time": "2025-10-24T16:58:03.753Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "8",
+    "object_repr": "mohamed.abousada",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 19,
+  "fields": {
+    "action_time": "2025-10-24T16:58:46.388Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "9",
+    "object_repr": "fatima.farooq",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 20,
+  "fields": {
+    "action_time": "2025-10-24T16:59:22.991Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "10",
+    "object_repr": "awab.elsheikh",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 21,
+  "fields": {
+    "action_time": "2025-10-24T17:01:32.642Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "2",
+    "object_repr": "MATH 093 - Intermediate Algebra",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 22,
+  "fields": {
+    "action_time": "2025-10-24T17:01:57.327Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "3",
+    "object_repr": "MATH 095 - Pre-calculus",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 23,
+  "fields": {
+    "action_time": "2025-10-24T17:02:17.524Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "4",
+    "object_repr": "MATH 111 - Calculus with Life Sciences Applications",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 24,
+  "fields": {
+    "action_time": "2025-10-24T17:02:35.802Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "5",
+    "object_repr": "MATH 113 - Calculus I",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 25,
+  "fields": {
+    "action_time": "2025-10-24T17:02:56.462Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "6",
+    "object_repr": "MATH 114 - Calculus II",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 26,
+  "fields": {
+    "action_time": "2025-10-24T17:03:33.032Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "7",
+    "object_repr": "MATH 203 - Linear Algebra",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 27,
+  "fields": {
+    "action_time": "2025-10-24T17:03:52.769Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "8",
+    "object_repr": "MATH 213 - Calculus III",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 28,
+  "fields": {
+    "action_time": "2025-10-24T17:04:12.332Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "9",
+    "object_repr": "MATH 214 - Elementary Differential Equations",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 29,
+  "fields": {
+    "action_time": "2025-10-24T17:04:26.725Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "10",
+    "object_repr": "MATH 225 - Discrete Mathematics",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 30,
+  "fields": {
+    "action_time": "2025-10-24T17:04:57.477Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "11",
+    "object_repr": "CSCI 104 - Introduction to Computing",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 31,
+  "fields": {
+    "action_time": "2025-10-24T17:05:20.019Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "12",
+    "object_repr": "CSCI 112 - Introduction to Computer Programming",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 32,
+  "fields": {
+    "action_time": "2025-10-24T17:07:51.222Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "13",
+    "object_repr": "CSCI 113 - Introduction to Computer Programming Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 33,
+  "fields": {
+    "action_time": "2025-10-24T17:08:09.565Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "14",
+    "object_repr": "CSCI 211 - Object-Oriented Programming",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 34,
+  "fields": {
+    "action_time": "2025-10-24T17:08:31.506Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "15",
+    "object_repr": "CSCI 215 - Data Structures and Algorithms",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 35,
+  "fields": {
+    "action_time": "2025-10-24T17:08:59.951Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "16",
+    "object_repr": "ENGR 200 - Engineering Statistics",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 36,
+  "fields": {
+    "action_time": "2025-10-24T17:09:36.541Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "17",
+    "object_repr": "PHY 110 - University Physics I",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 37,
+  "fields": {
+    "action_time": "2025-10-24T17:09:50.895Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "18",
+    "object_repr": "PHY 111 - University Physics I Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 38,
+  "fields": {
+    "action_time": "2025-10-24T17:10:06.406Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "19",
+    "object_repr": "PHY 220 - University Physics II",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 39,
+  "fields": {
+    "action_time": "2025-10-24T17:10:16.945Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "20",
+    "object_repr": "PHY 221 - University Physics II Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 40,
+  "fields": {
+    "action_time": "2025-10-24T17:11:14.622Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "21",
+    "object_repr": "CIEN 211 - Statics",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 41,
+  "fields": {
+    "action_time": "2025-10-24T17:11:33.266Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "22",
+    "object_repr": "CIEN 212 - Mechanics of Materials",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 42,
+  "fields": {
+    "action_time": "2025-10-24T17:11:54.667Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "23",
+    "object_repr": "CIEN 251 - Fluid Mechanics",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 43,
+  "fields": {
+    "action_time": "2025-10-24T17:12:16.600Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "24",
+    "object_repr": "MENG 201 - Mechanical Engineering Drawing",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 44,
+  "fields": {
+    "action_time": "2025-10-24T17:12:39.337Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "25",
+    "object_repr": "MENG 211 - Thermodynamics I",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 45,
+  "fields": {
+    "action_time": "2025-10-24T17:12:52.552Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "26",
+    "object_repr": "MENG 212 - Thermodynamics II",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 46,
+  "fields": {
+    "action_time": "2025-10-24T17:13:08.835Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "27",
+    "object_repr": "MENG 221 - Dynamics",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 47,
+  "fields": {
+    "action_time": "2025-10-24T17:13:35.265Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "28",
+    "object_repr": "EEEN 220 - Signals and Systems",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 48,
+  "fields": {
+    "action_time": "2025-10-24T17:13:54.515Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "29",
+    "object_repr": "EEEN 221 - Signals and Systems Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 49,
+  "fields": {
+    "action_time": "2025-10-24T17:14:13.278Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "30",
+    "object_repr": "EEEN 280 - Electric Circuit Analysis I",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 50,
+  "fields": {
+    "action_time": "2025-10-24T17:14:27.949Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "31",
+    "object_repr": "EEEN 281 - Electric Circuit Analysis I Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 51,
+  "fields": {
+    "action_time": "2025-10-24T17:14:48.309Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "32",
+    "object_repr": "EEEN 282 - Electric Circuit Analysis II",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 52,
+  "fields": {
+    "action_time": "2025-10-24T17:15:06.909Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "33",
+    "object_repr": "EEEN 283 - Electric Circuit Analysis II Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 53,
+  "fields": {
+    "action_time": "2025-10-24T17:15:15.896Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "34",
+    "object_repr": "EEEN 331 - Digital System Design",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 54,
+  "fields": {
+    "action_time": "2025-10-24T17:15:27.082Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "35",
+    "object_repr": "EEEN 332 - Digital System Design Lab",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 55,
+  "fields": {
+    "action_time": "2025-10-24T17:16:32.699Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "2",
+    "object_repr": "Teaches object (2)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 56,
+  "fields": {
+    "action_time": "2025-10-24T17:16:46.882Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "3",
+    "object_repr": "Teaches object (3)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 57,
+  "fields": {
+    "action_time": "2025-10-24T17:16:57.071Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "4",
+    "object_repr": "Teaches object (4)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 58,
+  "fields": {
+    "action_time": "2025-10-24T17:17:05.284Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "5",
+    "object_repr": "Teaches object (5)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 59,
+  "fields": {
+    "action_time": "2025-10-24T17:17:16.891Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "6",
+    "object_repr": "Teaches object (6)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 60,
+  "fields": {
+    "action_time": "2025-10-24T17:17:30.989Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "7",
+    "object_repr": "Teaches object (7)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 61,
+  "fields": {
+    "action_time": "2025-10-24T17:17:38.165Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "8",
+    "object_repr": "Teaches object (8)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 62,
+  "fields": {
+    "action_time": "2025-10-24T17:17:47.867Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "9",
+    "object_repr": "Teaches object (9)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 63,
+  "fields": {
+    "action_time": "2025-10-24T17:18:49.789Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "10",
+    "object_repr": "Teaches object (10)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 64,
+  "fields": {
+    "action_time": "2025-10-24T17:19:00.819Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "11",
+    "object_repr": "Teaches object (11)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 65,
+  "fields": {
+    "action_time": "2025-10-24T17:19:10.412Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "12",
+    "object_repr": "Teaches object (12)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 66,
+  "fields": {
+    "action_time": "2025-10-24T17:19:18.670Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "13",
+    "object_repr": "Teaches object (13)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 67,
+  "fields": {
+    "action_time": "2025-10-24T17:20:10.439Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "14",
+    "object_repr": "Teaches object (14)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 68,
+  "fields": {
+    "action_time": "2025-10-24T17:20:19.394Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "15",
+    "object_repr": "Teaches object (15)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 69,
+  "fields": {
+    "action_time": "2025-10-24T17:20:28.196Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "16",
+    "object_repr": "Teaches object (16)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 70,
+  "fields": {
+    "action_time": "2025-10-24T17:20:36.347Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "17",
+    "object_repr": "Teaches object (17)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 71,
+  "fields": {
+    "action_time": "2025-10-24T17:20:46.590Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "18",
+    "object_repr": "Teaches object (18)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 72,
+  "fields": {
+    "action_time": "2025-10-24T17:21:38.248Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "19",
+    "object_repr": "Teaches object (19)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 73,
+  "fields": {
+    "action_time": "2025-10-24T17:21:45.178Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "20",
+    "object_repr": "Teaches object (20)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 74,
+  "fields": {
+    "action_time": "2025-10-24T17:21:52.297Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "21",
+    "object_repr": "Teaches object (21)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 75,
+  "fields": {
+    "action_time": "2025-10-24T17:21:58.653Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "22",
+    "object_repr": "Teaches object (22)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 76,
+  "fields": {
+    "action_time": "2025-10-24T17:22:07.168Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "23",
+    "object_repr": "Teaches object (23)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 77,
+  "fields": {
+    "action_time": "2025-10-24T17:22:19.020Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "24",
+    "object_repr": "Teaches object (24)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 78,
+  "fields": {
+    "action_time": "2025-10-24T17:22:57.858Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "25",
+    "object_repr": "Teaches object (25)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 79,
+  "fields": {
+    "action_time": "2025-10-24T17:23:03.023Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "26",
+    "object_repr": "Teaches object (26)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 80,
+  "fields": {
+    "action_time": "2025-10-24T17:23:11.026Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "27",
+    "object_repr": "Teaches object (27)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 81,
+  "fields": {
+    "action_time": "2025-10-24T17:23:16.636Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "28",
+    "object_repr": "Teaches object (28)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 82,
+  "fields": {
+    "action_time": "2025-10-24T17:23:24.886Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "29",
+    "object_repr": "Teaches object (29)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 83,
+  "fields": {
+    "action_time": "2025-10-24T17:23:36.872Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "30",
+    "object_repr": "Teaches object (30)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 84,
+  "fields": {
+    "action_time": "2025-10-24T17:23:44.605Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "31",
+    "object_repr": "Teaches object (31)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 85,
+  "fields": {
+    "action_time": "2025-10-24T17:23:51.328Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "32",
+    "object_repr": "Teaches object (32)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 86,
+  "fields": {
+    "action_time": "2025-10-24T17:24:03.262Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "33",
+    "object_repr": "Teaches object (33)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 87,
+  "fields": {
+    "action_time": "2025-10-24T17:24:11.779Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "34",
+    "object_repr": "Teaches object (34)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 88,
+  "fields": {
+    "action_time": "2025-10-24T17:24:18.858Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "35",
+    "object_repr": "Teaches object (35)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 89,
+  "fields": {
+    "action_time": "2025-10-24T17:24:31.482Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "36",
+    "object_repr": "Teaches object (36)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 90,
+  "fields": {
+    "action_time": "2025-10-24T17:39:04.692Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "37",
+    "object_repr": "Teaches object (37)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 91,
+  "fields": {
+    "action_time": "2025-10-24T17:39:14.828Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "38",
+    "object_repr": "Teaches object (38)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 92,
+  "fields": {
+    "action_time": "2025-10-24T17:39:39.071Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "39",
+    "object_repr": "Teaches object (39)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 93,
+  "fields": {
+    "action_time": "2025-10-24T17:39:45.851Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "40",
+    "object_repr": "Teaches object (40)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 94,
+  "fields": {
+    "action_time": "2025-10-24T17:39:55.187Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "41",
+    "object_repr": "Teaches object (41)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 95,
+  "fields": {
+    "action_time": "2025-10-24T17:40:04.169Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "42",
+    "object_repr": "Teaches object (42)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 96,
+  "fields": {
+    "action_time": "2025-10-24T17:40:46.707Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "43",
+    "object_repr": "Teaches object (43)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 97,
+  "fields": {
+    "action_time": "2025-10-24T17:41:08.944Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "44",
+    "object_repr": "Teaches object (44)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 98,
+  "fields": {
+    "action_time": "2025-10-24T17:41:14.733Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "45",
+    "object_repr": "Teaches object (45)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 99,
+  "fields": {
+    "action_time": "2025-10-24T17:41:28.398Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "46",
+    "object_repr": "Teaches object (46)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 100,
+  "fields": {
+    "action_time": "2025-10-24T17:41:35.150Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "47",
+    "object_repr": "Teaches object (47)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 101,
+  "fields": {
+    "action_time": "2025-10-24T17:41:43.424Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "48",
+    "object_repr": "Teaches object (48)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 102,
+  "fields": {
+    "action_time": "2025-10-24T17:41:53.316Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "49",
+    "object_repr": "Teaches object (49)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 103,
+  "fields": {
+    "action_time": "2025-10-24T17:41:59.961Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "50",
+    "object_repr": "Teaches object (50)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 104,
+  "fields": {
+    "action_time": "2025-10-24T17:43:05.289Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "51",
+    "object_repr": "Teaches object (51)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 105,
+  "fields": {
+    "action_time": "2025-10-24T17:43:13.717Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "52",
+    "object_repr": "Teaches object (52)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 106,
+  "fields": {
+    "action_time": "2025-10-24T17:43:21.776Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "53",
+    "object_repr": "Teaches object (53)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 107,
+  "fields": {
+    "action_time": "2025-10-24T17:43:31.621Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "54",
+    "object_repr": "Teaches object (54)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 108,
+  "fields": {
+    "action_time": "2025-10-24T17:44:01.868Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "55",
+    "object_repr": "Teaches object (55)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 109,
+  "fields": {
+    "action_time": "2025-10-24T17:44:07.866Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "56",
+    "object_repr": "Teaches object (56)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 110,
+  "fields": {
+    "action_time": "2025-10-24T17:44:14.597Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "57",
+    "object_repr": "Teaches object (57)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 111,
+  "fields": {
+    "action_time": "2025-10-24T17:44:21.127Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "58",
+    "object_repr": "Teaches object (58)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 112,
+  "fields": {
+    "action_time": "2025-10-24T20:25:14.433Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "1",
+    "object_repr": "yazan.qazzaz - Monday 08:00:00-09:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 113,
+  "fields": {
+    "action_time": "2025-10-24T20:25:39.832Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "2",
+    "object_repr": "yazan.qazzaz - Monday 13:00:00-14:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 114,
+  "fields": {
+    "action_time": "2025-10-24T20:25:57.933Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "3",
+    "object_repr": "yazan.qazzaz - Monday 15:00:00-16:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 115,
+  "fields": {
+    "action_time": "2025-10-24T20:26:40.548Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "4",
+    "object_repr": "rob.diaz - Monday 11:00:00-12:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 116,
+  "fields": {
+    "action_time": "2025-10-24T20:27:03.644Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "5",
+    "object_repr": "rob.diaz - Monday 14:00:00-15:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 117,
+  "fields": {
+    "action_time": "2025-10-24T20:28:27.440Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "6",
+    "object_repr": "fatima.farooq - Monday 17:00:00-18:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 118,
+  "fields": {
+    "action_time": "2025-10-24T20:28:43.390Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "7",
+    "object_repr": "fatima.farooq - Wednesday 17:00:00-18:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 119,
+  "fields": {
+    "action_time": "2025-10-24T20:29:05.876Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "8",
+    "object_repr": "fatima.farooq - Tuesday 09:00:00-10:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 120,
+  "fields": {
+    "action_time": "2025-10-24T20:29:24.839Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "9",
+    "object_repr": "rob.diaz - Wednesday 11:00:00-12:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 121,
+  "fields": {
+    "action_time": "2025-10-24T20:29:36.150Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "10",
+    "object_repr": "rob.diaz - Wednesday 14:00:00-15:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 122,
+  "fields": {
+    "action_time": "2025-10-24T20:29:51.413Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "11",
+    "object_repr": "yazan.qazzaz - Wednesday 08:00:00-09:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 123,
+  "fields": {
+    "action_time": "2025-10-24T20:30:03.404Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "12",
+    "object_repr": "yazan.qazzaz - Wednesday 13:00:00-14:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 124,
+  "fields": {
+    "action_time": "2025-10-24T20:30:32.145Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "13",
+    "object_repr": "yazan.qazzaz - Wednesday 15:00:00-16:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 125,
+  "fields": {
+    "action_time": "2025-10-24T20:31:16.847Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "14",
+    "object_repr": "fatima.farooq - Thursday 09:00:00-10:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 126,
+  "fields": {
+    "action_time": "2025-10-24T20:31:58.267Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "15",
+    "object_repr": "mariam.hemeida - Monday 09:00:00-10:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 127,
+  "fields": {
+    "action_time": "2025-10-24T20:32:06.859Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "16",
+    "object_repr": "mariam.hemeida - Wednesday 09:00:00-10:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 128,
+  "fields": {
+    "action_time": "2025-10-24T20:32:24.492Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "17",
+    "object_repr": "mariam.hemeida - Monday 16:00:00-17:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 129,
+  "fields": {
+    "action_time": "2025-10-24T20:32:41.610Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "18",
+    "object_repr": "mariam.hemeida - Wednesday 16:00:00-17:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 130,
+  "fields": {
+    "action_time": "2025-10-24T20:33:04.734Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "19",
+    "object_repr": "mariam.hemeida - Tuesday 10:00:00-11:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 131,
+  "fields": {
+    "action_time": "2025-10-24T20:33:21.697Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "20",
+    "object_repr": "mariam.hemeida - Thursday 10:00:00-11:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 132,
+  "fields": {
+    "action_time": "2025-10-24T20:34:02.910Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "21",
+    "object_repr": "venkata.sivamani - Monday 10:00:00-11:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 133,
+  "fields": {
+    "action_time": "2025-10-24T20:34:12.151Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "22",
+    "object_repr": "venkata.sivamani - Wednesday 10:00:00-11:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 134,
+  "fields": {
+    "action_time": "2025-10-24T20:34:28.718Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "23",
+    "object_repr": "venkata.sivamani - Tuesday 11:00:00-12:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 135,
+  "fields": {
+    "action_time": "2025-10-24T20:34:41.911Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "24",
+    "object_repr": "venkata.sivamani - Thursday 11:00:00-12:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 136,
+  "fields": {
+    "action_time": "2025-10-24T20:35:10.324Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "25",
+    "object_repr": "awab.elsheikh - Tuesday 08:00:00-09:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 137,
+  "fields": {
+    "action_time": "2025-10-24T20:35:24.736Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "26",
+    "object_repr": "awab.elsheikh - Thursday 08:00:00-09:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 138,
+  "fields": {
+    "action_time": "2025-10-24T20:35:49.023Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "27",
+    "object_repr": "awab.elsheikh - Tuesday 12:00:00-13:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 139,
+  "fields": {
+    "action_time": "2025-10-24T20:36:10.833Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "28",
+    "object_repr": "awab.elsheikh - Thursday 12:00:00-13:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 140,
+  "fields": {
+    "action_time": "2025-10-24T20:36:53.736Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "29",
+    "object_repr": "mohamed.abousada - Monday 12:00:00-13:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 141,
+  "fields": {
+    "action_time": "2025-10-24T20:37:04.555Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "weeklyavailability"
+    ],
+    "object_id": "30",
+    "object_repr": "mohamed.abousada - Wednesday 12:00:00-13:00:00",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 142,
+  "fields": {
+    "action_time": "2025-10-24T20:39:33.516Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "1",
+    "object_repr": "TutorLanguage object (1)",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Tutor\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 143,
+  "fields": {
+    "action_time": "2025-10-24T20:39:38.048Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "1",
+    "object_repr": "TutorLanguage object (1)",
+    "action_flag": 2,
+    "change_message": "[]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 144,
+  "fields": {
+    "action_time": "2025-10-24T20:39:43.065Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "2",
+    "object_repr": "TutorLanguage object (2)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 145,
+  "fields": {
+    "action_time": "2025-10-24T20:39:48.570Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "3",
+    "object_repr": "TutorLanguage object (3)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 146,
+  "fields": {
+    "action_time": "2025-10-24T20:39:53.632Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "4",
+    "object_repr": "TutorLanguage object (4)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 147,
+  "fields": {
+    "action_time": "2025-10-24T20:40:00.447Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "5",
+    "object_repr": "TutorLanguage object (5)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 148,
+  "fields": {
+    "action_time": "2025-10-24T20:40:09.434Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "object_id": "3",
+    "object_repr": "Chinese",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 149,
+  "fields": {
+    "action_time": "2025-10-24T20:40:16.667Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "language"
+    ],
+    "object_id": "4",
+    "object_repr": "Urdu",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 150,
+  "fields": {
+    "action_time": "2025-10-24T20:40:59.151Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "6",
+    "object_repr": "TutorLanguage object (6)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 151,
+  "fields": {
+    "action_time": "2025-10-24T20:41:06.426Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "7",
+    "object_repr": "TutorLanguage object (7)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 152,
+  "fields": {
+    "action_time": "2025-10-24T20:41:12.594Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "8",
+    "object_repr": "TutorLanguage object (8)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 153,
+  "fields": {
+    "action_time": "2025-10-24T20:41:18.958Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "9",
+    "object_repr": "TutorLanguage object (9)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 154,
+  "fields": {
+    "action_time": "2025-10-24T20:41:24.325Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "10",
+    "object_repr": "TutorLanguage object (10)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 155,
+  "fields": {
+    "action_time": "2025-10-24T20:41:28.999Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "11",
+    "object_repr": "TutorLanguage object (11)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 156,
+  "fields": {
+    "action_time": "2025-10-24T20:41:34.918Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "12",
+    "object_repr": "TutorLanguage object (12)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 157,
+  "fields": {
+    "action_time": "2025-10-24T20:41:39.776Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "tutorlanguage"
+    ],
+    "object_id": "13",
+    "object_repr": "TutorLanguage object (13)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 158,
+  "fields": {
+    "action_time": "2025-11-08T22:01:57.310Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "4",
+    "object_repr": "TutorProfile object (4)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 159,
+  "fields": {
+    "action_time": "2025-11-08T22:02:14.362Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "2",
+    "object_repr": "TutorProfile object (2)",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 160,
+  "fields": {
+    "action_time": "2025-11-08T22:02:45.361Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "5",
+    "object_repr": "TutorProfile object (5)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 161,
+  "fields": {
+    "action_time": "2025-11-08T22:03:02.308Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "6",
+    "object_repr": "TutorProfile object (6)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 162,
+  "fields": {
+    "action_time": "2025-11-08T22:03:21.255Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "7",
+    "object_repr": "TutorProfile object (7)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 163,
+  "fields": {
+    "action_time": "2025-11-08T22:04:11.090Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "8",
+    "object_repr": "TutorProfile object (8)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 164,
+  "fields": {
+    "action_time": "2025-11-08T22:04:24.731Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "9",
+    "object_repr": "TutorProfile object (9)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 165,
+  "fields": {
+    "action_time": "2025-11-08T22:04:42.557Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "tutorprofile"
+    ],
+    "object_id": "10",
+    "object_repr": "TutorProfile object (10)",
+    "action_flag": 1,
+    "change_message": "[{\"added\": {}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 166,
+  "fields": {
+    "action_time": "2025-11-09T06:13:32.211Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "11",
+    "object_repr": "muhammadirtiza30@gmail.com",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 167,
+  "fields": {
+    "action_time": "2025-11-09T06:17:19.481Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "studentprofile"
+    ],
+    "object_id": "3",
+    "object_repr": "StudentProfile object (3)",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 168,
+  "fields": {
+    "action_time": "2025-11-09T06:23:32.096Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "9",
+    "object_repr": "fatima.farooq",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Password\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 169,
+  "fields": {
+    "action_time": "2025-11-10T07:56:28.347Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "scheduling",
+      "booking"
+    ],
+    "object_id": "3",
+    "object_repr": "Booking object (3)",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 170,
+  "fields": {
+    "action_time": "2025-11-10T10:25:23.723Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "teaches"
+    ],
+    "object_id": "1",
+    "object_repr": "Teaches object (1)",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 171,
+  "fields": {
+    "action_time": "2025-11-10T10:25:33.088Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "catalog",
+      "course"
+    ],
+    "object_id": "1",
+    "object_repr": "CSC101 - Intro to CS",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 172,
+  "fields": {
+    "action_time": "2025-11-12T11:30:21.746Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "4",
+    "object_repr": "mariam.hemeida",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 173,
+  "fields": {
+    "action_time": "2025-11-12T11:30:42.113Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "10",
+    "object_repr": "awab.elsheikh",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 174,
+  "fields": {
+    "action_time": "2025-11-12T11:30:58.284Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "9",
+    "object_repr": "fatima.farooq",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 175,
+  "fields": {
+    "action_time": "2025-11-12T11:31:57.487Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "8",
+    "object_repr": "mohamed.abousada",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 176,
+  "fields": {
+    "action_time": "2025-11-12T11:32:10.323Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "7",
+    "object_repr": "venkata.sivamani",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 177,
+  "fields": {
+    "action_time": "2025-11-12T11:32:22.451Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "6",
+    "object_repr": "rob.diaz",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 178,
+  "fields": {
+    "action_time": "2025-11-12T11:32:33.834Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "5",
+    "object_repr": "yazan.qazzaz",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 179,
+  "fields": {
+    "action_time": "2025-11-12T11:32:58.276Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "3",
+    "object_repr": "student1",
+    "action_flag": 3,
+    "change_message": ""
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 180,
+  "fields": {
+    "action_time": "2025-11-12T11:32:58.276Z",
+    "user": [
+      "admin"
+    ],
+    "content_type": [
+      "accounts",
+      "user"
+    ],
+    "object_id": "2",
+    "object_repr": "tutor1",
+    "action_flag": 3,
+    "change_message": ""
+  }
+}
+]

@@ -205,5 +205,8 @@ EMAIL_HOST_USER = 'tutorbot10@gmail.com'  # ← YOUR Gmail address
 EMAIL_HOST_PASSWORD = 'cbvz puic ybtj jssi'  # ← Paste the 16-char password from Step 2 (remove spaces)
 DEFAULT_FROM_EMAIL = 'AURAK Tutoring Center <noreply@aurak.tutoring>'
 
+# Frontend URL for password reset links
+FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
+
 # For development/testing (prints to console instead):
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
