@@ -281,3 +281,144 @@ def reset_password(request):
     return Response({
         'message': 'Password reset successfully. You can now login with your new password.'
     }, status=status.HTTP_200_OK)
+
+
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
+def update_profile(request):
+    """Allow users to update their own profile information"""
+    user = request.user
+    data = request.data
+    
+    # Update basic user fields
+    if 'first_name' in data:
+        user.first_name = data['first_name']
+    if 'last_name' in data:
+        user.last_name = data['last_name']
+    if 'email' in data:
+        # Check if email is already taken by another user
+        if User.objects.filter(email=data['email']).exclude(pk=user.pk).exists():
+            return Response({'error': 'Email already in use'}, status=status.HTTP_400_BAD_REQUEST)
+        user.email = data['email']
+    if 'phone' in data:
+        user.phone = data['phone']
+    if 'gender' in data:
+        user.gender = data['gender']
+    
+    user.save()
+    
+    # Update role-specific profile
+    if user.role == 'TUTOR' and hasattr(user, 'tutor_profile'):
+        tutor_profile = user.tutor_profile
+        if 'bio' in data:
+            tutor_profile.bio = data['bio']
+        if 'experience_years' in data:
+            try:
+                tutor_profile.experience_years = int(data['experience_years'])
+            except (ValueError, TypeError):
+                return Response({'error': 'Invalid experience years'}, status=status.HTTP_400_BAD_REQUEST)
+        tutor_profile.save()
+    
+    return Response({
+        'message': 'Profile updated successfully',
+        'user': UserSerializer(user).data
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
+def update_tutor_courses(request):
+    """Allow tutors to update the courses they teach"""
+    user = request.user
+    
+    if user.role != 'TUTOR':
+        return Response({'error': 'Only tutors can update courses'}, status=status.HTTP_403_FORBIDDEN)
+    
+    course_ids = request.data.get('course_ids', [])
+    
+    if not isinstance(course_ids, list):
+        return Response({'error': 'course_ids must be a list'}, status=status.HTTP_400_BAD_REQUEST)
+    
+    # Delete existing courses
+    from catalog.models import Teaches
+    Teaches.objects.filter(tutor=user).delete()
+    
+    # Add new courses
+    from catalog.models import Course
+    for course_id in course_ids:
+        try:
+            course = Course.objects.get(id=course_id)
+            Teaches.objects.create(tutor=user, course=course)
+        except Course.DoesNotExist:
+            return Response({'error': f'Course with id {course_id} not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+    return Response({
+        'message': 'Courses updated successfully',
+        'course_count': len(course_ids)
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET', 'PUT'])
+@permission_classes([IsAuthenticated])
+def manage_weekly_availability(request):
+    """Allow tutors to view and update their weekly teaching schedule"""
+    user = request.user
+    
+    if user.role != 'TUTOR':
+        return Response({'error': 'Only tutors can manage availability'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from scheduling.models import WeeklyAvailability
+    
+    if request.method == 'GET':
+        # Return current weekly availability
+        availabilities = WeeklyAvailability.objects.filter(tutor=user)
+        data = [{
+            'id': avail.id,
+            'day_of_week': avail.day_of_week,
+            'start_time': avail.start_time.strftime('%H:%M'),
+            'end_time': avail.end_time.strftime('%H:%M')
+        } for avail in availabilities]
+        return Response(data, status=status.HTTP_200_OK)
+    
+    elif request.method == 'PUT':
+        # Update weekly availability
+        schedules = request.data.get('schedules', [])
+        
+        if not isinstance(schedules, list):
+            return Response({'error': 'schedules must be a list'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Delete existing schedules
+        WeeklyAvailability.objects.filter(tutor=user).delete()
+        
+        # Create new schedules
+        from datetime import time
+        valid_days = ['MON', 'TUE', 'WED', 'THU']
+        
+        for schedule in schedules:
+            day = schedule.get('day_of_week')
+            start = schedule.get('start_time')  # Expected format: "HH:MM"
+            end = schedule.get('end_time')      # Expected format: "HH:MM"
+            
+            if day not in valid_days:
+                return Response({'error': f'Invalid day: {day}. Must be one of {valid_days}'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            try:
+                start_time = time.fromisoformat(start)
+                end_time = time.fromisoformat(end)
+            except (ValueError, TypeError):
+                return Response({'error': 'Invalid time format. Use HH:MM (e.g., "14:00")'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            if start_time >= end_time:
+                return Response({'error': 'Start time must be before end time'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            WeeklyAvailability.objects.create(
+                tutor=user,
+                day_of_week=day,
+                start_time=start_time,
+                end_time=end_time
+            )
+        
+        return Response({
+            'message': 'Weekly availability updated successfully',
+            'schedule_count': len(schedules)
+        }, status=status.HTTP_200_OK)

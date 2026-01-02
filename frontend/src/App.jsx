@@ -2159,9 +2159,41 @@ function Account() {
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
   
+  // Edit mode states
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [editingTutorInfo, setEditingTutorInfo] = useState(false);
+  const [editingCourses, setEditingCourses] = useState(false);
+  const [editingAvailability, setEditingAvailability] = useState(false);
+  
+  // Form data states
+  const [profileForm, setProfileForm] = useState({});
+  const [tutorInfoForm, setTutorInfoForm] = useState({});
+  const [selectedCourseIds, setSelectedCourseIds] = useState([]);
+  const [availabilityForm, setAvailabilityForm] = useState([]);
+  
+  // All courses list (for course selection)
+  const [allCourses, setAllCourses] = useState([]);
+  const [weeklyAvailability, setWeeklyAvailability] = useState([]);
+  
   useEffect(() => { 
     api.me().then(user => {
       setMe(user);
+      
+      // Initialize form data with current user data
+      setProfileForm({
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        gender: user.gender || ''
+      });
+      
+      if (user.tutor_profile) {
+        setTutorInfoForm({
+          bio: user.tutor_profile.bio || '',
+          experience_years: user.tutor_profile.experience_years || 0
+        });
+      }
       
       // Fetch booking history based on role
       if (user.role === ROLES.STUDENT) {
@@ -2189,20 +2221,46 @@ function Account() {
           setLoadingHistory(false);
         });
         
-        // Get courses the tutor teaches
-        api.subjects().then(allCourses => {
-          // Filter to get only courses taught by this tutor
-          // We'll need to fetch availability to see which courses
+        // Fetch ALL courses for course selection
+        api.subjects().then(courses => {
+          setAllCourses(courses);
+          
+          // Get courses the tutor teaches
           api.availability(user.id, {}).then(slots => {
             const coursesSet = new Set();
+            const courseNameMap = {};
             slots.forEach(slot => {
               if (slot.courses && Array.isArray(slot.courses)) {
-                slot.courses.forEach(course => coursesSet.add(course));
+                slot.courses.forEach(course => {
+                  coursesSet.add(course);
+                  courseNameMap[course] = course;
+                });
               }
             });
             setTaughtCourses(Array.from(coursesSet));
-          }).catch(() => setTaughtCourses([]));
-        }).catch(() => setTaughtCourses([]));
+            
+            // Find course IDs for selected courses
+            const selectedIds = courses.filter(c => coursesSet.has(c.name)).map(c => c.id);
+            setSelectedCourseIds(selectedIds);
+          }).catch(() => {
+            setTaughtCourses([]);
+            setSelectedCourseIds([]);
+          });
+        }).catch(() => {
+          setAllCourses([]);
+          setTaughtCourses([]);
+        });
+        
+        // Fetch weekly availability
+        fetch(`${API_BASE_URL}/api/accounts/weekly-availability/`, {
+          headers: { 'Authorization': `Bearer ${storage.token}` }
+        })
+          .then(res => res.json())
+          .then(data => {
+            setWeeklyAvailability(data);
+            setAvailabilityForm(data);
+          })
+          .catch(() => setWeeklyAvailability([]));
         
         // Fetch reviews for this tutor
         api.reviews({ tutor: user.id }).then(setReviews).catch(() => setReviews([]));
@@ -2291,6 +2349,131 @@ function Account() {
     }
   };
   
+  // Handler functions for editing profile
+  const handleSaveProfile = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/update-profile/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${storage.token}`
+        },
+        body: JSON.stringify(profileForm)
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update profile');
+      }
+      
+      const data = await response.json();
+      setMe(data.user);
+      setEditingProfile(false);
+      alert('Profile updated successfully!');
+    } catch (error) {
+      alert('Failed to update profile: ' + error.message);
+    }
+  };
+  
+  const handleSaveTutorInfo = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/update-profile/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${storage.token}`
+        },
+        body: JSON.stringify(tutorInfoForm)
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update tutor info');
+      }
+      
+      const data = await response.json();
+      setMe(data.user);
+      setEditingTutorInfo(false);
+      alert('Tutor information updated successfully!');
+    } catch (error) {
+      alert('Failed to update tutor info: ' + error.message);
+    }
+  };
+  
+  const handleSaveCourses = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/update-courses/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${storage.token}`
+        },
+        body: JSON.stringify({ course_ids: selectedCourseIds })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update courses');
+      }
+      
+      // Refresh taught courses
+      const selectedCourseNames = allCourses
+        .filter(c => selectedCourseIds.includes(c.id))
+        .map(c => c.name);
+      setTaughtCourses(selectedCourseNames);
+      setEditingCourses(false);
+      alert('Courses updated successfully!');
+    } catch (error) {
+      alert('Failed to update courses: ' + error.message);
+    }
+  };
+  
+  const handleSaveAvailability = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/weekly-availability/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${storage.token}`
+        },
+        body: JSON.stringify({ schedules: availabilityForm })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update availability');
+      }
+      
+      setWeeklyAvailability(availabilityForm);
+      setEditingAvailability(false);
+      alert('Weekly availability updated successfully! Admin needs to run "generate_weekly_slots" command to create your booking slots.');
+    } catch (error) {
+      alert('Failed to update availability: ' + error.message);
+    }
+  };
+  
+  const addAvailabilitySlot = () => {
+    setAvailabilityForm([...availabilityForm, { day_of_week: 'MON', start_time: '12:00', end_time: '13:00' }]);
+  };
+  
+  const removeAvailabilitySlot = (index) => {
+    setAvailabilityForm(availabilityForm.filter((_, i) => i !== index));
+  };
+  
+  const updateAvailabilitySlot = (index, field, value) => {
+    const updated = [...availabilityForm];
+    updated[index] = { ...updated[index], [field]: value };
+    setAvailabilityForm(updated);
+  };
+  
+  const toggleCourseSelection = (courseId) => {
+    if (selectedCourseIds.includes(courseId)) {
+      setSelectedCourseIds(selectedCourseIds.filter(id => id !== courseId));
+    } else {
+      setSelectedCourseIds([...selectedCourseIds, courseId]);
+    }
+  };
+  
   // Helper function to mark a booking as completed (tutor only)
   const markAsCompleted = async (bookingId) => {
     if (!confirm('Mark this session as completed?')) return;
@@ -2354,34 +2537,117 @@ function Account() {
       
       {/* Main Profile Card */}
       <Card>
+        <div className="flex justify-between items-start mb-4">
+          <h3 className="text-xl font-semibold">Profile Information</h3>
+          {!editingProfile && (
+            <button
+              onClick={() => setEditingProfile(true)}
+              className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+            >
+              Edit
+            </button>
+          )}
+        </div>
+        
         <div className="flex items-start gap-4">
           <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold">
             {me.first_name?.[0] || me.username?.[0] || 'U'}
           </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-2xl font-semibold">
-                {me.first_name && me.last_name ? `${me.first_name} ${me.last_name}` : me.username}
-              </h2>
-              <RoleBadge role={me.role}/>
+          
+          {!editingProfile ? (
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <h2 className="text-2xl font-semibold">
+                  {me.first_name && me.last_name ? `${me.first_name} ${me.last_name}` : me.username}
+                </h2>
+                <RoleBadge role={me.role}/>
+              </div>
+              <p className="text-slate-600 dark:text-slate-400 mb-1">
+                <strong>Email:</strong> {me.email}
+              </p>
+              <p className="text-slate-600 dark:text-slate-400 mb-1">
+                <strong>Username:</strong> {me.username}
+              </p>
+              {me.phone && (
+                <p className="text-slate-600 dark:text-slate-400 mb-1">
+                  <strong>Phone:</strong> {me.phone}
+                </p>
+              )}
+              {me.gender && (
+                <p className="text-slate-600 dark:text-slate-400 mb-1">
+                  <strong>Gender:</strong> {me.gender}
+                </p>
+              )}
             </div>
-            <p className="text-slate-600 dark:text-slate-400 mb-1">
-              <strong>Email:</strong> {me.email}
-            </p>
-            <p className="text-slate-600 dark:text-slate-400 mb-1">
-              <strong>Username:</strong> {me.username}
-            </p>
-            {me.phone && (
-              <p className="text-slate-600 dark:text-slate-400 mb-1">
-                <strong>Phone:</strong> {me.phone}
-              </p>
-            )}
-            {me.gender && (
-              <p className="text-slate-600 dark:text-slate-400 mb-1">
-                <strong>Gender:</strong> {me.gender}
-              </p>
-            )}
-          </div>
+          ) : (
+            <div className="flex-1 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1">First Name</label>
+                  <input
+                    type="text"
+                    value={profileForm.first_name}
+                    onChange={(e) => setProfileForm({...profileForm, first_name: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Last Name</label>
+                  <input
+                    type="text"
+                    value={profileForm.last_name}
+                    onChange={(e) => setProfileForm({...profileForm, last_name: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Email</label>
+                <input
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm({...profileForm, email: e.target.value})}
+                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Phone</label>
+                <input
+                  type="tel"
+                  value={profileForm.phone}
+                  onChange={(e) => setProfileForm({...profileForm, phone: e.target.value})}
+                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Gender</label>
+                <select
+                  value={profileForm.gender}
+                  onChange={(e) => setProfileForm({...profileForm, gender: e.target.value})}
+                  className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                >
+                  <option value="">Select...</option>
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <button
+                  onClick={handleSaveProfile}
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+                >
+                  Save
+                </button>
+                <button
+                  onClick={() => setEditingProfile(false)}
+                  className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </Card>
 
@@ -2401,43 +2667,247 @@ function Account() {
       {me.role === ROLES.TUTOR && me.tutor_profile && (
         <>
           <Card>
-            <h3 className="text-xl font-semibold mb-3 flex items-center gap-2">
-              <Star className="w-5 h-5"/>
-              Tutor Information
-            </h3>
-            {me.tutor_profile.bio && (
-              <p className="text-slate-700 dark:text-slate-300 mb-3">
-                <strong>Bio:</strong> {me.tutor_profile.bio}
-              </p>
+            <div className="flex justify-between items-start mb-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2">
+                <Star className="w-5 h-5"/>
+                Tutor Information
+              </h3>
+              {!editingTutorInfo && (
+                <button
+                  onClick={() => setEditingTutorInfo(true)}
+                  className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                >
+                  Edit
+                </button>
+              )}
+            </div>
+            
+            {!editingTutorInfo ? (
+              <>
+                {me.tutor_profile.bio && (
+                  <p className="text-slate-700 dark:text-slate-300 mb-3">
+                    <strong>Bio:</strong> {me.tutor_profile.bio}
+                  </p>
+                )}
+                <p className="text-slate-700 dark:text-slate-300 mb-2">
+                  <strong>Experience:</strong> {me.tutor_profile.experience_years} years
+                </p>
+                <p className="text-slate-700 dark:text-slate-300">
+                  <strong>Rating:</strong> {me.tutor_profile.rating_avg || 'No ratings yet'} 
+                  {me.tutor_profile.rating_count > 0 && ` (${me.tutor_profile.rating_count} reviews)`}
+                </p>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Bio</label>
+                  <textarea
+                    value={tutorInfoForm.bio}
+                    onChange={(e) => setTutorInfoForm({...tutorInfoForm, bio: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                    rows={3}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Experience (years)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={tutorInfoForm.experience_years}
+                    onChange={(e) => setTutorInfoForm({...tutorInfoForm, experience_years: e.target.value})}
+                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleSaveTutorInfo}
+                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => setEditingTutorInfo(false)}
+                    className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
             )}
-            <p className="text-slate-700 dark:text-slate-300 mb-2">
-              <strong>Experience:</strong> {me.tutor_profile.experience_years} years
-            </p>
-            <p className="text-slate-700 dark:text-slate-300">
-              <strong>Rating:</strong> {me.tutor_profile.rating_avg || 'No ratings yet'} 
-              {me.tutor_profile.rating_count > 0 && ` (${me.tutor_profile.rating_count} reviews)`}
-            </p>
           </Card>
 
           {/* Courses Taught */}
           <Card>
-            <h3 className="text-xl font-semibold mb-3 flex items-center gap-2">
-              <BookOpen className="w-5 h-5"/>
-              Courses I Teach
-            </h3>
-            {taughtCourses.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {taughtCourses.map((course, idx) => (
-                  <span 
-                    key={idx}
-                    className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm"
-                  >
-                    {course}
-                  </span>
-                ))}
-              </div>
+            <div className="flex justify-between items-start mb-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2">
+                <BookOpen className="w-5 h-5"/>
+                Courses I Teach
+              </h3>
+              {!editingCourses && (
+                <button
+                  onClick={() => setEditingCourses(true)}
+                  className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                >
+                  Edit
+                </button>
+              )}
+            </div>
+            
+            {!editingCourses ? (
+              taughtCourses.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {taughtCourses.map((course, idx) => (
+                    <span 
+                      key={idx}
+                      className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm"
+                    >
+                      {course}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-500 dark:text-slate-400">No courses assigned yet. Click Edit to add courses.</p>
+              )
             ) : (
-              <p className="text-slate-500 dark:text-slate-400">No courses assigned yet. Contact admin to set up your courses.</p>
+              <div className="space-y-3">
+                <p className="text-sm text-slate-600 dark:text-slate-400">Select the courses you teach:</p>
+                <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                  {allCourses.map(course => (
+                    <label
+                      key={course.id}
+                      className="flex items-center gap-2 p-2 border rounded hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedCourseIds.includes(course.id)}
+                        onChange={() => toggleCourseSelection(course.id)}
+                        className="w-4 h-4"
+                      />
+                      <span className="text-sm">{course.name}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleSaveCourses}
+                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => setEditingCourses(false)}
+                    className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </Card>
+          
+          {/* Weekly Availability */}
+          <Card>
+            <div className="flex justify-between items-start mb-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2">
+                <CalendarDays className="w-5 h-5"/>
+                Weekly Teaching Schedule
+              </h3>
+              {!editingAvailability && (
+                <button
+                  onClick={() => setEditingAvailability(true)}
+                  className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                >
+                  Edit
+                </button>
+              )}
+            </div>
+            
+            {!editingAvailability ? (
+              weeklyAvailability.length > 0 ? (
+                <div className="space-y-2">
+                  {weeklyAvailability.map((slot, idx) => (
+                    <div key={idx} className="flex items-center gap-3 p-2 bg-slate-50 dark:bg-slate-800 rounded">
+                      <span className="font-medium min-w-24">
+                        {slot.day_of_week === 'MON' && 'Monday'}
+                        {slot.day_of_week === 'TUE' && 'Tuesday'}
+                        {slot.day_of_week === 'WED' && 'Wednesday'}
+                        {slot.day_of_week === 'THU' && 'Thursday'}
+                      </span>
+                      <span className="text-slate-600 dark:text-slate-400">
+                        {slot.start_time} - {slot.end_time}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-500 dark:text-slate-400">No teaching schedule set yet. Click Edit to add your available days and times.</p>
+              )
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-slate-600 dark:text-slate-400">Set your teaching days and times (12:00-16:00 only):</p>
+                <div className="space-y-2">
+                  {availabilityForm.map((slot, idx) => (
+                    <div key={idx} className="flex items-center gap-2 p-2 bg-slate-50 dark:bg-slate-800 rounded">
+                      <select
+                        value={slot.day_of_week}
+                        onChange={(e) => updateAvailabilitySlot(idx, 'day_of_week', e.target.value)}
+                        className="px-2 py-1 border rounded dark:bg-slate-700 dark:border-slate-600"
+                      >
+                        <option value="MON">Monday</option>
+                        <option value="TUE">Tuesday</option>
+                        <option value="WED">Wednesday</option>
+                        <option value="THU">Thursday</option>
+                      </select>
+                      <input
+                        type="time"
+                        min="12:00"
+                        max="16:00"
+                        value={slot.start_time}
+                        onChange={(e) => updateAvailabilitySlot(idx, 'start_time', e.target.value)}
+                        className="px-2 py-1 border rounded dark:bg-slate-700 dark:border-slate-600"
+                      />
+                      <span>to</span>
+                      <input
+                        type="time"
+                        min="12:00"
+                        max="16:00"
+                        value={slot.end_time}
+                        onChange={(e) => updateAvailabilitySlot(idx, 'end_time', e.target.value)}
+                        className="px-2 py-1 border rounded dark:bg-slate-700 dark:border-slate-600"
+                      />
+                      <button
+                        onClick={() => removeAvailabilitySlot(idx)}
+                        className="p-1 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded"
+                      >
+                        <X className="w-4 h-4"/>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  onClick={addAvailabilitySlot}
+                  className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-800 text-sm"
+                >
+                  + Add Time Slot
+                </button>
+                <div className="flex gap-2 mt-4">
+                  <button
+                    onClick={handleSaveAvailability}
+                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => setEditingAvailability(false)}
+                    className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                </div>
+                <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
+                  ⚠️ After saving, ask the admin to run "generate_weekly_slots" command to create your booking slots.
+                </p>
+              </div>
             )}
           </Card>
         </>

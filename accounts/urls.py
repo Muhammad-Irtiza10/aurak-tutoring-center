@@ -4,7 +4,8 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     UserViewSet, StudentProfileViewSet, TutorProfileViewSet, 
     register, register_student, register_tutor, login, me, import_data,
-    forgot_password, reset_password
+    forgot_password, reset_password, update_profile, update_tutor_courses, 
+    manage_weekly_availability
 )
 
 router = DefaultRouter()
@@ -23,5 +24,8 @@ urlpatterns = [
     path('import-data/', import_data, name='import-data'),  # Temporary data import
     path('forgot-password/', forgot_password, name='forgot-password'),
     path('reset-password/', reset_password, name='reset-password'),
+    path('update-profile/', update_profile, name='update-profile'),
+    path('update-courses/', update_tutor_courses, name='update-tutor-courses'),
+    path('weekly-availability/', manage_weekly_availability, name='manage-weekly-availability'),
 ]
 
