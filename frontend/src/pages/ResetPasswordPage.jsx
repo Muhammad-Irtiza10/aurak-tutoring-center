@@ -224,7 +224,7 @@ export default function ResetPasswordPage() {
 
             {/* Back to Login Link */}
             <Link 
-              to="/auth"
+              to="/"
               className="flex items-center justify-center gap-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
