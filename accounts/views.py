@@ -9,7 +9,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
-import cloudinary.uploader
+import requests
+import base64
 from .models import User, StudentProfile, TutorProfile
 from .serializers import (
     UserSerializer, StudentProfileSerializer, TutorProfileSerializer, 
@@ -735,33 +736,49 @@ def reject_change_request(request, request_id):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def upload_profile_picture(request):
-    """Upload profile picture to Cloudinary"""
+    """Upload profile picture to ImgBB"""
     if 'photo' not in request.FILES:
         return Response({'error': 'No photo file provided'}, status=status.HTTP_400_BAD_REQUEST)
     
     photo = request.FILES['photo']
     
-    # Validate file size (max 5MB)
-    if photo.size > 5 * 1024 * 1024:
-        return Response({'error': 'File size must be less than 5MB'}, status=status.HTTP_400_BAD_REQUEST)
+    # Validate file size (max 32MB - ImgBB limit)
+    if photo.size > 32 * 1024 * 1024:
+        return Response({'error': 'File size must be less than 32MB'}, status=status.HTTP_400_BAD_REQUEST)
     
     # Validate file type
-    allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']
+    allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/gif']
     if photo.content_type not in allowed_types:
-        return Response({'error': 'Only JPEG, PNG, and WebP images are allowed'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'error': 'Only JPEG, PNG, WebP, and GIF images are allowed'}, status=status.HTTP_400_BAD_REQUEST)
+    
+    # Check if API key is configured
+    api_key = settings.IMGBB_API_KEY
+    if not api_key:
+        return Response({'error': 'Image upload service not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     
     try:
-        # Upload to Cloudinary
-        upload_result = cloudinary.uploader.upload(
-            photo,
-            folder='tutor_profiles',
-            transformation=[
-                {'width': 500, 'height': 500, 'crop': 'fill', 'gravity': 'face'},
-                {'quality': 'auto:good'}
-            ]
-        )
+        # Convert image to base64
+        image_data = base64.b64encode(photo.read()).decode('utf-8')
         
-        photo_url = upload_result['secure_url']
+        # Upload to ImgBB
+        url = 'https://api.imgbb.com/1/upload'
+        payload = {
+            'key': api_key,
+            'image': image_data,
+            'name': f'tutor_{request.user.id}_{photo.name}'
+        }
+        
+        response = requests.post(url, data=payload)
+        
+        if response.status_code != 200:
+            raise Exception(f'ImgBB API error: {response.text}')
+        
+        result = response.json()
+        
+        if not result.get('success'):
+            raise Exception('Image upload failed')
+        
+        photo_url = result['data']['url']
         
         return Response({
             'photo_url': photo_url

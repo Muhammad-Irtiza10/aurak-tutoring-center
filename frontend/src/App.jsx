@@ -2423,9 +2423,9 @@ function Account() {
       return;
     }
     
-    // Validate file size (5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be smaller than 5MB');
+    // Validate file size (32MB)
+    if (file.size > 32 * 1024 * 1024) {
+      alert('Image must be smaller than 32MB');
       return;
     }
     
@@ -2818,7 +2818,7 @@ function Account() {
                       {uploadingPhoto && (
                         <p className="text-xs text-blue-600 mt-1">Uploading...</p>
                       )}
-                      <p className="text-xs text-gray-500 mt-1">Max 5MB. JPEG, PNG, or WebP</p>
+                      <p className="text-xs text-gray-500 mt-1">Max 32MB. JPEG, PNG, WebP, or GIF</p>
                     </div>
                   </div>
                 </div>
