@@ -2,7 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 class User(AbstractUser):
-    ROLE_CHOICES = [('STUDENT','Student'),('TUTOR','Tutor'),('ADMIN','Admin')]
+    ROLE_CHOICES = [('STUDENT','Student'),('TUTOR','Tutor'),('ADMIN','Admin'),('MANAGER','Manager')]
     GENDER_CHOICES = [('MALE','Male'),('FEMALE','Female'),('OTHER','Other')]
     role = models.CharField(max_length=10, choices=ROLE_CHOICES)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
@@ -19,3 +19,35 @@ class TutorProfile(models.Model):
     photo = models.URLField(blank=True)
     rating_avg = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField(default=0)
+
+
+class ChangeRequest(models.Model):
+    """Model to store pending profile/course/availability change requests from tutors"""
+    STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
+        ('APPROVED', 'Approved'),
+        ('REJECTED', 'Rejected')
+    ]
+    CHANGE_TYPE_CHOICES = [
+        ('PROFILE', 'Profile Information'),
+        ('TUTOR_INFO', 'Tutor Information'),
+        ('COURSES', 'Courses'),
+        ('AVAILABILITY', 'Weekly Availability')
+    ]
+    
+    tutor = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'TUTOR'})
+    change_type = models.CharField(max_length=20, choices=CHANGE_TYPE_CHOICES)
+    old_data = models.JSONField(help_text="Current data before change")
+    new_data = models.JSONField(help_text="Requested new data")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, 
+                                    related_name='reviewed_requests', limit_choices_to={'role': 'MANAGER'})
+    rejection_reason = models.TextField(blank=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.tutor.get_full_name()} - {self.get_change_type_display()} ({self.status})"

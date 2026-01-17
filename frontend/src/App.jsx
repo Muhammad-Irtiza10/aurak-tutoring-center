@@ -6,6 +6,8 @@ import Hero3D from "./components/Hero3D.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
+import ManagerLoginPage from "./pages/ManagerLoginPage.jsx";
+import ManagerDashboard from "./pages/ManagerDashboard.jsx";
 
 import { motion, useScroll, useTransform } from "framer-motion";
 
@@ -2367,7 +2369,19 @@ function Account() {
       }
       
       const data = await response.json();
-      setMe(data.user);
+      
+      // Check if it's a pending request (for tutors)
+      if (data.pending) {
+        alert('Change request submitted! Waiting for manager approval.');
+      } else {
+        setMe(data.user);
+        alert('Profile updated successfully!');
+      }
+      setEditingProfile(false);
+    } catch (error) {
+      alert('Failed to update profile: ' + error.message);
+    }
+  };
       setEditingProfile(false);
       alert('Profile updated successfully!');
     } catch (error) {
@@ -2377,7 +2391,7 @@ function Account() {
   
   const handleSaveTutorInfo = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/accounts/update-profile/`, {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/update-tutor-info/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -2392,7 +2406,19 @@ function Account() {
       }
       
       const data = await response.json();
-      setMe(data.user);
+      
+      // Check if it's a pending request
+      if (data.pending) {
+        alert('Change request submitted! Waiting for manager approval.');
+      } else {
+        setMe(data.user);
+        alert('Tutor information updated successfully!');
+      }
+      setEditingTutorInfo(false);
+    } catch (error) {
+      alert('Failed to update tutor info: ' + error.message);
+    }
+  };
       setEditingTutorInfo(false);
       alert('Tutor information updated successfully!');
     } catch (error) {
@@ -2416,13 +2442,20 @@ function Account() {
         throw new Error(error.error || 'Failed to update courses');
       }
       
-      // Refresh taught courses
-      const selectedCourseNames = allCourses
-        .filter(c => selectedCourseIds.includes(c.id))
-        .map(c => c.name);
-      setTaughtCourses(selectedCourseNames);
+      const data = await response.json();
+      
+      // Check if it's a pending request
+      if (data.pending) {
+        alert('Change request submitted! Waiting for manager approval.');
+      } else {
+        // Refresh taught courses
+        const selectedCourseNames = allCourses
+          .filter(c => selectedCourseIds.includes(c.id))
+          .map(c => c.name);
+        setTaughtCourses(selectedCourseNames);
+        alert('Courses updated successfully!');
+      }
       setEditingCourses(false);
-      alert('Courses updated successfully!');
     } catch (error) {
       alert('Failed to update courses: ' + error.message);
     }
@@ -2444,9 +2477,16 @@ function Account() {
         throw new Error(error.error || 'Failed to update availability');
       }
       
-      setWeeklyAvailability(availabilityForm);
+      const data = await response.json();
+      
+      // Check if it's a pending request
+      if (data.pending) {
+        alert('Change request submitted! Waiting for manager approval.');
+      } else {
+        setWeeklyAvailability(availabilityForm);
+        alert('Weekly availability updated successfully! Admin needs to run "generate_weekly_slots" command to create your booking slots.');
+      }
       setEditingAvailability(false);
-      alert('Weekly availability updated successfully! Admin needs to run "generate_weekly_slots" command to create your booking slots.');
     } catch (error) {
       alert('Failed to update availability: ' + error.message);
     }
@@ -3224,6 +3264,8 @@ function AppRouter() {
             <Route path="/" element={<AuthPage/>} />
             <Route path="/forgot-password" element={<ForgotPasswordPage/>} />
             <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage/>} />
+            <Route path="/manager/login" element={<ManagerLoginPage/>} />
+            <Route path="/manager/dashboard" element={<ManagerDashboard/>} />
             <Route path="/home" element={<Home/>} />
             <Route path="/catalog" element={<Catalog/>} />
             <Route path="/tutors" element={<Tutors/>} />

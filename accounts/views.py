@@ -286,17 +286,47 @@ def reset_password(request):
 @api_view(['PUT'])
 @permission_classes([IsAuthenticated])
 def update_profile(request):
-    """Allow users to update their own profile information"""
+    """Allow users to update their own profile information - Creates change request for tutors"""
     user = request.user
     data = request.data
     
-    # Update basic user fields
+    # For tutors, create a change request instead of direct update
+    if user.role == 'TUTOR':
+        from .models import ChangeRequest
+        
+        # Collect old data
+        old_data = {
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'email': user.email,
+            'phone': user.phone,
+            'gender': user.gender
+        }
+        
+        # Validate email if changed
+        if 'email' in data and data['email'] != user.email:
+            if User.objects.filter(email=data['email']).exclude(pk=user.pk).exists():
+                return Response({'error': 'Email already in use'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Create change request
+        ChangeRequest.objects.create(
+            tutor=user,
+            change_type='PROFILE',
+            old_data=old_data,
+            new_data=data
+        )
+        
+        return Response({
+            'message': 'Change request submitted successfully. Waiting for manager approval.',
+            'pending': True
+        }, status=status.HTTP_200_OK)
+    
+    # For non-tutors (students, managers, admin), update directly
     if 'first_name' in data:
         user.first_name = data['first_name']
     if 'last_name' in data:
         user.last_name = data['last_name']
     if 'email' in data:
-        # Check if email is already taken by another user
         if User.objects.filter(email=data['email']).exclude(pk=user.pk).exists():
             return Response({'error': 'Email already in use'}, status=status.HTTP_400_BAD_REQUEST)
         user.email = data['email']
@@ -307,18 +337,6 @@ def update_profile(request):
     
     user.save()
     
-    # Update role-specific profile
-    if user.role == 'TUTOR' and hasattr(user, 'tutor_profile'):
-        tutor_profile = user.tutor_profile
-        if 'bio' in data:
-            tutor_profile.bio = data['bio']
-        if 'experience_years' in data:
-            try:
-                tutor_profile.experience_years = int(data['experience_years'])
-            except (ValueError, TypeError):
-                return Response({'error': 'Invalid experience years'}, status=status.HTTP_400_BAD_REQUEST)
-        tutor_profile.save()
-    
     return Response({
         'message': 'Profile updated successfully',
         'user': UserSerializer(user).data
@@ -327,8 +345,42 @@ def update_profile(request):
 
 @api_view(['PUT'])
 @permission_classes([IsAuthenticated])
+def update_tutor_info(request):
+    """Allow tutors to update tutor-specific info - Creates change request"""
+    user = request.user
+    
+    if user.role != 'TUTOR':
+        return Response({'error': 'Only tutors can update tutor info'}, status=status.HTTP_403_FORBIDDEN)
+    
+    if not hasattr(user, 'tutor_profile'):
+        return Response({'error': 'Tutor profile not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+    from .models import ChangeRequest
+    
+    # Collect old data
+    old_data = {
+        'bio': user.tutor_profile.bio,
+        'experience_years': user.tutor_profile.experience_years
+    }
+    
+    # Create change request
+    ChangeRequest.objects.create(
+        tutor=user,
+        change_type='TUTOR_INFO',
+        old_data=old_data,
+        new_data=request.data
+    )
+    
+    return Response({
+        'message': 'Change request submitted successfully. Waiting for manager approval.',
+        'pending': True
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
 def update_tutor_courses(request):
-    """Allow tutors to update the courses they teach"""
+    """Allow tutors to update the courses they teach - Creates change request"""
     user = request.user
     
     if user.role != 'TUTOR':
@@ -339,21 +391,28 @@ def update_tutor_courses(request):
     if not isinstance(course_ids, list):
         return Response({'error': 'course_ids must be a list'}, status=status.HTTP_400_BAD_REQUEST)
     
-    # Delete existing courses
-    from catalog.models import Teaches
-    Teaches.objects.filter(tutor=user).delete()
+    from .models import ChangeRequest
+    from catalog.models import Teaches, Course
     
-    # Add new courses
-    from catalog.models import Course
+    # Validate that all courses exist
     for course_id in course_ids:
-        try:
-            course = Course.objects.get(id=course_id)
-            Teaches.objects.create(tutor=user, course=course)
-        except Course.DoesNotExist:
+        if not Course.objects.filter(id=course_id).exists():
             return Response({'error': f'Course with id {course_id} not found'}, status=status.HTTP_404_NOT_FOUND)
     
+    # Get current course IDs
+    current_courses = list(Teaches.objects.filter(tutor=user).values_list('course_id', flat=True))
+    
+    # Create change request
+    ChangeRequest.objects.create(
+        tutor=user,
+        change_type='COURSES',
+        old_data={'course_ids': current_courses},
+        new_data={'course_ids': course_ids}
+    )
+    
     return Response({
-        'message': 'Courses updated successfully',
+        'message': 'Change request submitted successfully. Waiting for manager approval.',
+        'pending': True,
         'course_count': len(course_ids)
     }, status=status.HTTP_200_OK)
 
@@ -361,7 +420,7 @@ def update_tutor_courses(request):
 @api_view(['GET', 'PUT'])
 @permission_classes([IsAuthenticated])
 def manage_weekly_availability(request):
-    """Allow tutors to view and update their weekly teaching schedule"""
+    """Allow tutors to view and update their weekly teaching schedule - Creates change request for PUT"""
     user = request.user
     
     if user.role != 'TUTOR':
@@ -381,23 +440,20 @@ def manage_weekly_availability(request):
         return Response(data, status=status.HTTP_200_OK)
     
     elif request.method == 'PUT':
-        # Update weekly availability
         schedules = request.data.get('schedules', [])
         
         if not isinstance(schedules, list):
             return Response({'error': 'schedules must be a list'}, status=status.HTTP_400_BAD_REQUEST)
         
-        # Delete existing schedules
-        WeeklyAvailability.objects.filter(tutor=user).delete()
-        
-        # Create new schedules
         from datetime import time
+        from .models import ChangeRequest
         valid_days = ['MON', 'TUE', 'WED', 'THU']
         
+        # Validate schedules first
         for schedule in schedules:
             day = schedule.get('day_of_week')
-            start = schedule.get('start_time')  # Expected format: "HH:MM"
-            end = schedule.get('end_time')      # Expected format: "HH:MM"
+            start = schedule.get('start_time')
+            end = schedule.get('end_time')
             
             if day not in valid_days:
                 return Response({'error': f'Invalid day: {day}. Must be one of {valid_days}'}, status=status.HTTP_400_BAD_REQUEST)
@@ -410,15 +466,186 @@ def manage_weekly_availability(request):
             
             if start_time >= end_time:
                 return Response({'error': 'Start time must be before end time'}, status=status.HTTP_400_BAD_REQUEST)
-            
-            WeeklyAvailability.objects.create(
-                tutor=user,
-                day_of_week=day,
-                start_time=start_time,
-                end_time=end_time
-            )
+        
+        # Get current availability
+        current_availability = [{
+            'day_of_week': avail.day_of_week,
+            'start_time': avail.start_time.strftime('%H:%M'),
+            'end_time': avail.end_time.strftime('%H:%M')
+        } for avail in WeeklyAvailability.objects.filter(tutor=user)]
+        
+        # Create change request
+        ChangeRequest.objects.create(
+            tutor=user,
+            change_type='AVAILABILITY',
+            old_data={'schedules': current_availability},
+            new_data={'schedules': schedules}
+        )
         
         return Response({
-            'message': 'Weekly availability updated successfully',
+            'message': 'Change request submitted successfully. Waiting for manager approval.',
+            'pending': True,
             'schedule_count': len(schedules)
         }, status=status.HTTP_200_OK)
+
+
+# ============ MANAGER DASHBOARD ENDPOINTS ============
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_pending_requests(request):
+    """Get all pending change requests - Manager only"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can view change requests'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from .models import ChangeRequest
+    from catalog.models import Course
+    
+    pending_requests = ChangeRequest.objects.filter(status='PENDING').select_related('tutor', 'tutor__tutor_profile')
+    
+    data = []
+    for req in pending_requests:
+        # Get tutor info
+        tutor_info = {
+            'id': req.tutor.id,
+            'name': f"{req.tutor.first_name} {req.tutor.last_name}",
+            'email': req.tutor.email
+        }
+        
+        # Format the change data for easy display
+        formatted_data = {
+            'id': req.id,
+            'tutor': tutor_info,
+            'change_type': req.get_change_type_display(),
+            'change_type_code': req.change_type,
+            'old_data': req.old_data,
+            'new_data': req.new_data,
+            'created_at': req.created_at.isoformat(),
+        }
+        
+        # Add course names for COURSES type
+        if req.change_type == 'COURSES':
+            old_course_ids = req.old_data.get('course_ids', [])
+            new_course_ids = req.new_data.get('course_ids', [])
+            
+            old_courses = Course.objects.filter(id__in=old_course_ids).values_list('name', flat=True)
+            new_courses = Course.objects.filter(id__in=new_course_ids).values_list('name', flat=True)
+            
+            formatted_data['old_course_names'] = list(old_courses)
+            formatted_data['new_course_names'] = list(new_courses)
+        
+        data.append(formatted_data)
+    
+    return Response(data, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def approve_change_request(request, request_id):
+    """Approve a change request and apply the changes - Manager only"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can approve change requests'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from .models import ChangeRequest
+    from django.utils import timezone
+    
+    try:
+        change_request = ChangeRequest.objects.get(id=request_id, status='PENDING')
+    except ChangeRequest.DoesNotExist:
+        return Response({'error': 'Change request not found or already processed'}, status=status.HTTP_404_NOT_FOUND)
+    
+    tutor = change_request.tutor
+    new_data = change_request.new_data
+    
+    # Apply the changes based on type
+    if change_request.change_type == 'PROFILE':
+        # Update basic profile
+        if 'first_name' in new_data:
+            tutor.first_name = new_data['first_name']
+        if 'last_name' in new_data:
+            tutor.last_name = new_data['last_name']
+        if 'email' in new_data:
+            tutor.email = new_data['email']
+        if 'phone' in new_data:
+            tutor.phone = new_data['phone']
+        if 'gender' in new_data:
+            tutor.gender = new_data['gender']
+        tutor.save()
+        
+    elif change_request.change_type == 'TUTOR_INFO':
+        # Update tutor profile
+        tutor_profile = tutor.tutor_profile
+        if 'bio' in new_data:
+            tutor_profile.bio = new_data['bio']
+        if 'experience_years' in new_data:
+            tutor_profile.experience_years = int(new_data['experience_years'])
+        tutor_profile.save()
+        
+    elif change_request.change_type == 'COURSES':
+        # Update courses
+        from catalog.models import Teaches, Course
+        Teaches.objects.filter(tutor=tutor).delete()
+        
+        for course_id in new_data.get('course_ids', []):
+            course = Course.objects.get(id=course_id)
+            Teaches.objects.create(tutor=tutor, course=course)
+            
+    elif change_request.change_type == 'AVAILABILITY':
+        # Update weekly availability
+        from scheduling.models import WeeklyAvailability
+        from datetime import time
+        
+        WeeklyAvailability.objects.filter(tutor=tutor).delete()
+        
+        for schedule in new_data.get('schedules', []):
+            WeeklyAvailability.objects.create(
+                tutor=tutor,
+                day_of_week=schedule['day_of_week'],
+                start_time=time.fromisoformat(schedule['start_time']),
+                end_time=time.fromisoformat(schedule['end_time'])
+            )
+    
+    # Mark as approved
+    change_request.status = 'APPROVED'
+    change_request.reviewed_at = timezone.now()
+    change_request.reviewed_by = user
+    change_request.save()
+    
+    return Response({
+        'message': 'Change request approved and changes applied successfully'
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def reject_change_request(request, request_id):
+    """Reject a change request - Manager only"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can reject change requests'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from .models import ChangeRequest
+    from django.utils import timezone
+    
+    try:
+        change_request = ChangeRequest.objects.get(id=request_id, status='PENDING')
+    except ChangeRequest.DoesNotExist:
+        return Response({'error': 'Change request not found or already processed'}, status=status.HTTP_404_NOT_FOUND)
+    
+    rejection_reason = request.data.get('reason', '')
+    
+    # Mark as rejected
+    change_request.status = 'REJECTED'
+    change_request.reviewed_at = timezone.now()
+    change_request.reviewed_by = user
+    change_request.rejection_reason = rejection_reason
+    change_request.save()
+    
+    return Response({
+        'message': 'Change request rejected successfully'
+    }, status=status.HTTP_200_OK)

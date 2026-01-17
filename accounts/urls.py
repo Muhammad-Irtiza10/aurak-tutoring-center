@@ -4,8 +4,9 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     UserViewSet, StudentProfileViewSet, TutorProfileViewSet, 
     register, register_student, register_tutor, login, me, import_data,
-    forgot_password, reset_password, update_profile, update_tutor_courses, 
-    manage_weekly_availability
+    forgot_password, reset_password, update_profile, update_tutor_info,
+    update_tutor_courses, manage_weekly_availability,
+    get_pending_requests, approve_change_request, reject_change_request
 )
 
 router = DefaultRouter()
@@ -25,7 +26,12 @@ urlpatterns = [
     path('forgot-password/', forgot_password, name='forgot-password'),
     path('reset-password/', reset_password, name='reset-password'),
     path('update-profile/', update_profile, name='update-profile'),
+    path('update-tutor-info/', update_tutor_info, name='update-tutor-info'),
     path('update-courses/', update_tutor_courses, name='update-tutor-courses'),
     path('weekly-availability/', manage_weekly_availability, name='manage-weekly-availability'),
+    # Manager endpoints
+    path('manager/pending-requests/', get_pending_requests, name='get-pending-requests'),
+    path('manager/approve/<int:request_id>/', approve_change_request, name='approve-change-request'),
+    path('manager/reject/<int:request_id>/', reject_change_request, name='reject-change-request'),
 ]
 
