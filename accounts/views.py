@@ -803,3 +803,162 @@ def upload_profile_picture(request):
             'error': f'Failed to upload image: {str(e)}'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def manager_analytics(request):
+    """Get analytics data for manager dashboard"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can access analytics'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from scheduling.models import Booking
+    from reviews.models import Review
+    from django.db.models import Count, Avg, Q
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    # Get current month start
+    now = timezone.now()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    
+    # Overall stats for current month
+    total_bookings = Booking.objects.filter(created_at__gte=month_start).count()
+    completed_bookings = Booking.objects.filter(
+        created_at__gte=month_start, 
+        status='COMPLETED'
+    ).count()
+    cancelled_bookings = Booking.objects.filter(
+        created_at__gte=month_start, 
+        status__startswith='CANCELED'
+    ).count()
+    confirmed_bookings = Booking.objects.filter(
+        created_at__gte=month_start, 
+        status='CONFIRMED'
+    ).count()
+    
+    # Get active tutors (tutors who have bookings this month)
+    active_tutors = Booking.objects.filter(
+        created_at__gte=month_start
+    ).values('tutor').distinct().count()
+    
+    # Top tutors by bookings
+    top_tutors = Booking.objects.filter(
+        created_at__gte=month_start
+    ).values('tutor__first_name', 'tutor__last_name', 'tutor_id').annotate(
+        booking_count=Count('id')
+    ).order_by('-booking_count')[:5]
+    
+    # Daily bookings for the month (for chart)
+    daily_bookings = []
+    for day in range(1, now.day + 1):
+        day_start = month_start.replace(day=day)
+        day_end = day_start + timedelta(days=1)
+        count = Booking.objects.filter(
+            created_at__gte=day_start,
+            created_at__lt=day_end
+        ).count()
+        daily_bookings.append({
+            'date': day_start.strftime('%Y-%m-%d'),
+            'count': count
+        })
+    
+    # All tutors list for dropdown
+    tutors = User.objects.filter(role='TUTOR').values(
+        'id', 'first_name', 'last_name', 'email'
+    ).order_by('first_name')
+    
+    return Response({
+        'overall_stats': {
+            'total_bookings': total_bookings,
+            'completed': completed_bookings,
+            'cancelled': cancelled_bookings,
+            'confirmed': confirmed_bookings,
+            'active_tutors': active_tutors,
+            'completion_rate': round((completed_bookings / total_bookings * 100) if total_bookings > 0 else 0, 1)
+        },
+        'top_tutors': list(top_tutors),
+        'daily_bookings': daily_bookings,
+        'tutors_list': list(tutors)
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def tutor_analytics(request, tutor_id):
+    """Get analytics for a specific tutor"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can access analytics'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from scheduling.models import Booking
+    from reviews.models import Review
+    from django.db.models import Count, Avg
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    try:
+        tutor = User.objects.get(id=tutor_id, role='TUTOR')
+    except User.DoesNotExist:
+        return Response({'error': 'Tutor not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+    # Get current month start
+    now = timezone.now()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    
+    # Tutor stats for current month
+    total_bookings = Booking.objects.filter(tutor=tutor, created_at__gte=month_start).count()
+    completed = Booking.objects.filter(tutor=tutor, created_at__gte=month_start, status='COMPLETED').count()
+    cancelled = Booking.objects.filter(tutor=tutor, created_at__gte=month_start, status__startswith='CANCELED').count()
+    confirmed = Booking.objects.filter(tutor=tutor, created_at__gte=month_start, status='CONFIRMED').count()
+    
+    # Unique students
+    unique_students = Booking.objects.filter(
+        tutor=tutor, 
+        created_at__gte=month_start
+    ).values('student').distinct().count()
+    
+    # Reviews
+    reviews = Review.objects.filter(tutor=tutor).values(
+        'rating', 'comment', 'created_at', 'student__first_name', 'student__last_name'
+    ).order_by('-created_at')[:10]
+    
+    avg_rating = tutor.tutor_profile.rating_avg if hasattr(tutor, 'tutor_profile') else 0
+    
+    # Daily bookings for tutor
+    daily_bookings = []
+    for day in range(1, now.day + 1):
+        day_start = month_start.replace(day=day)
+        day_end = day_start + timedelta(days=1)
+        count = Booking.objects.filter(
+            tutor=tutor,
+            created_at__gte=day_start,
+            created_at__lt=day_end
+        ).count()
+        daily_bookings.append({
+            'date': day_start.strftime('%Y-%m-%d'),
+            'count': count
+        })
+    
+    return Response({
+        'tutor_info': {
+            'id': tutor.id,
+            'name': f"{tutor.first_name} {tutor.last_name}",
+            'email': tutor.email
+        },
+        'stats': {
+            'total_bookings': total_bookings,
+            'completed': completed,
+            'cancelled': cancelled,
+            'confirmed': confirmed,
+            'unique_students': unique_students,
+            'avg_rating': float(avg_rating),
+            'completion_rate': round((completed / total_bookings * 100) if total_bookings > 0 else 0, 1)
+        },
+        'daily_bookings': daily_bookings,
+        'recent_reviews': list(reviews)
+    }, status=status.HTTP_200_OK)
+
+
