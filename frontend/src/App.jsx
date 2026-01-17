@@ -2382,12 +2382,6 @@ function Account() {
       alert('Failed to update profile: ' + error.message);
     }
   };
-      setEditingProfile(false);
-      alert('Profile updated successfully!');
-    } catch (error) {
-      alert('Failed to update profile: ' + error.message);
-    }
-  };
   
   const handleSaveTutorInfo = async () => {
     try {
@@ -2415,12 +2409,6 @@ function Account() {
         alert('Tutor information updated successfully!');
       }
       setEditingTutorInfo(false);
-    } catch (error) {
-      alert('Failed to update tutor info: ' + error.message);
-    }
-  };
-      setEditingTutorInfo(false);
-      alert('Tutor information updated successfully!');
     } catch (error) {
       alert('Failed to update tutor info: ' + error.message);
     }
