@@ -210,3 +210,15 @@ FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
 
 # For development/testing (prints to console instead):
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Cloudinary Configuration
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
+
+cloudinary.config(
+    cloud_name=env('CLOUDINARY_CLOUD_NAME', default=''),
+    api_key=env('CLOUDINARY_API_KEY', default=''),
+    api_secret=env('CLOUDINARY_API_SECRET', default=''),
+    secure=True
+)

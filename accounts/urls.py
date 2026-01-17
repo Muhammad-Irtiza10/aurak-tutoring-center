@@ -6,7 +6,8 @@ from .views import (
     register, register_student, register_tutor, login, me, import_data,
     forgot_password, reset_password, update_profile, update_tutor_info,
     update_tutor_courses, manage_weekly_availability, get_my_courses,
-    get_pending_requests, approve_change_request, reject_change_request
+    get_pending_requests, approve_change_request, reject_change_request,
+    upload_profile_picture
 )
 
 router = DefaultRouter()
@@ -30,6 +31,7 @@ urlpatterns = [
     path('update-courses/', update_tutor_courses, name='update-tutor-courses'),
     path('my-courses/', get_my_courses, name='get-my-courses'),
     path('weekly-availability/', manage_weekly_availability, name='manage-weekly-availability'),
+    path('upload-profile-picture/', upload_profile_picture, name='upload-profile-picture'),
     # Manager endpoints
     path('manager/pending-requests/', get_pending_requests, name='get-pending-requests'),
     path('manager/approve/<int:request_id>/', approve_change_request, name='approve-change-request'),

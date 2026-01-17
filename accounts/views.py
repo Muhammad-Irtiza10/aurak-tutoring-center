@@ -9,6 +9,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
+import cloudinary.uploader
 from .models import User, StudentProfile, TutorProfile
 from .serializers import (
     UserSerializer, StudentProfileSerializer, TutorProfileSerializer, 
@@ -729,3 +730,45 @@ def reject_change_request(request, request_id):
     return Response({
         'message': 'Change request rejected successfully'
     }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def upload_profile_picture(request):
+    """Upload profile picture to Cloudinary"""
+    if 'photo' not in request.FILES:
+        return Response({'error': 'No photo file provided'}, status=status.HTTP_400_BAD_REQUEST)
+    
+    photo = request.FILES['photo']
+    
+    # Validate file size (max 5MB)
+    if photo.size > 5 * 1024 * 1024:
+        return Response({'error': 'File size must be less than 5MB'}, status=status.HTTP_400_BAD_REQUEST)
+    
+    # Validate file type
+    allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']
+    if photo.content_type not in allowed_types:
+        return Response({'error': 'Only JPEG, PNG, and WebP images are allowed'}, status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        # Upload to Cloudinary
+        upload_result = cloudinary.uploader.upload(
+            photo,
+            folder='tutor_profiles',
+            transformation=[
+                {'width': 500, 'height': 500, 'crop': 'fill', 'gravity': 'face'},
+                {'quality': 'auto:good'}
+            ]
+        )
+        
+        photo_url = upload_result['secure_url']
+        
+        return Response({
+            'photo_url': photo_url
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response({
+            'error': f'Failed to upload image: {str(e)}'
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+

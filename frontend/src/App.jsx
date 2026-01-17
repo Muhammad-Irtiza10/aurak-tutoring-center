@@ -2167,6 +2167,10 @@ function Account() {
   const [editingCourses, setEditingCourses] = useState(false);
   const [editingAvailability, setEditingAvailability] = useState(false);
   
+  // Photo upload states
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState(null);
+  
   // Form data states
   const [profileForm, setProfileForm] = useState({});
   const [tutorInfoForm, setTutorInfoForm] = useState({});
@@ -2406,6 +2410,61 @@ function Account() {
       setEditingTutorInfo(false);
     } catch (error) {
       alert('Failed to update tutor info: ' + error.message);
+    }
+  };
+  
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file');
+      return;
+    }
+    
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image must be smaller than 5MB');
+      return;
+    }
+    
+    // Show preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPhotoPreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+    
+    // Upload to server
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append('photo', file);
+      
+      const response = await fetch(`${API_BASE_URL}/api/accounts/upload-profile-picture/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${storage.token}`
+        },
+        body: formData
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to upload photo');
+      }
+      
+      const data = await response.json();
+      
+      // Update the form with the new photo URL
+      setTutorInfoForm({...tutorInfoForm, photo: data.photo_url});
+      
+    } catch (error) {
+      alert('Failed to upload photo: ' + error.message);
+      setPhotoPreview(null);
+    } finally {
+      setUploadingPhoto(false);
     }
   };
   
@@ -2732,26 +2791,36 @@ function Account() {
             ) : (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Profile Picture URL</label>
-                  <input
-                    type="url"
-                    value={tutorInfoForm.photo || ''}
-                    onChange={(e) => setTutorInfoForm({...tutorInfoForm, photo: e.target.value})}
-                    placeholder="https://example.com/your-photo.jpg"
-                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
-                  />
-                  {tutorInfoForm.photo && (
-                    <div className="mt-2 flex justify-center">
-                      <img 
-                        src={tutorInfoForm.photo} 
-                        alt="Preview" 
-                        className="w-24 h-24 rounded-full object-cover border-2 border-gray-300"
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                        }}
-                      />
+                  <label className="block text-sm font-medium mb-1">Profile Picture</label>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-shrink-0">
+                      {(photoPreview || tutorInfoForm.photo) && (
+                        <img 
+                          src={photoPreview || tutorInfoForm.photo} 
+                          alt="Preview" 
+                          className="w-24 h-24 rounded-full object-cover border-2 border-gray-300"
+                        />
+                      )}
+                      {!photoPreview && !tutorInfoForm.photo && (
+                        <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center">
+                          <span className="text-gray-400 text-xs">No photo</span>
+                        </div>
+                      )}
                     </div>
-                  )}
+                    <div className="flex-1">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        disabled={uploadingPhoto}
+                        className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 text-sm"
+                      />
+                      {uploadingPhoto && (
+                        <p className="text-xs text-blue-600 mt-1">Uploading...</p>
+                      )}
+                      <p className="text-xs text-gray-500 mt-1">Max 5MB. JPEG, PNG, or WebP</p>
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Bio</label>
@@ -2780,7 +2849,10 @@ function Account() {
                     Save
                   </button>
                   <button
-                    onClick={() => setEditingTutorInfo(false)}
+                    onClick={() => {
+                      setEditingTutorInfo(false);
+                      setPhotoPreview(null);
+                    }}
                     className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
                   >
                     Cancel
