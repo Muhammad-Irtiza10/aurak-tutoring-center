@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle } from "lucide-react";
+import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle, XCircle } from "lucide-react";
 import Hero3D from "./components/Hero3D.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
@@ -613,8 +613,56 @@ const AlertModal = ({ isOpen, onClose, title, message, type = "error" }) => {
           onClick={onClose}
           className="w-full px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white hover:bg-slate-800 dark:hover:bg-slate-600 font-medium"
         >
-          OK
+          Close
         </button>
+      </div>
+    </div>
+  );
+};
+
+const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, type = "warning" }) => {
+  if (!isOpen) return null;
+  
+  const icons = {
+    warning: <AlertCircle className="w-6 h-6 text-yellow-600" />,
+    danger: <XCircle className="w-6 h-6 text-red-600" />
+  };
+  
+  const colors = {
+    warning: "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800",
+    danger: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+  };
+  
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div 
+        className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={cls("flex items-start gap-3 p-3 rounded-xl border mb-4", colors[type])}>
+          <div className="flex-shrink-0 mt-0.5">{icons[type] || <AlertCircle className="w-6 h-6 text-yellow-600" />}</div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{title}</h3>
+            <p className="text-sm text-slate-700 dark:text-slate-300">{message}</p>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={onClose}
+            className="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white rounded-xl hover:opacity-90 transition-opacity font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-opacity font-medium"
+          >
+            OK
+          </button>
+        </div>
       </div>
     </div>
   );

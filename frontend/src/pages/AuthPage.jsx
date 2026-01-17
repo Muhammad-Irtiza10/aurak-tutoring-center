@@ -328,6 +328,7 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [alert, setAlert] = useState({ isOpen: false, title: '', message: '', type: 'success' });
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -376,11 +377,22 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
 
       // Check if it's a pending approval (for tutors)
       if (role === 'tutor') {
-        alert('Tutor registration request submitted! Waiting for manager approval. You will be able to login once approved.');
+        setAlert({
+          isOpen: true,
+          title: 'Registration Submitted',
+          message: 'Tutor registration request submitted! Waiting for manager approval. You will be able to login once approved.',
+          type: 'success'
+        });
+        setTimeout(() => onSwitchToLogin(), 2000);
       } else {
-        alert('Registration successful! Please login with your credentials.');
+        setAlert({
+          isOpen: true,
+          title: 'Registration Successful',
+          message: 'Please login with your credentials.',
+          type: 'success'
+        });
+        setTimeout(() => onSwitchToLogin(), 2000);
       }
-      onSwitchToLogin();
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
@@ -394,6 +406,14 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
     >
+      <AlertModal
+        isOpen={alert.isOpen}
+        onClose={() => setAlert({ ...alert, isOpen: false })}
+        title={alert.title}
+        message={alert.message}
+        type={alert.type}
+      />
+      
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
         Register as {role === 'student' ? 'Student' : 'Tutor'}
       </h2>

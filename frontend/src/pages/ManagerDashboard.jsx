@@ -9,6 +9,105 @@ const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:800
 
 const COLORS = ['#10b981', '#3b82f6', '#ef4444', '#f59e0b'];
 
+// Confirmation Modal Component
+const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, type = "warning" }) => {
+  if (!isOpen) return null;
+  
+  const icons = {
+    warning: <AlertCircle className="w-6 h-6 text-yellow-600" />,
+    danger: <XCircle className="w-6 h-6 text-red-600" />
+  };
+  
+  const colors = {
+    warning: "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800",
+    danger: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+  };
+  
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div 
+        className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={`flex items-start gap-3 p-3 rounded-xl border mb-4 ${colors[type]}`}>
+          <div className="flex-shrink-0 mt-0.5">{icons[type]}</div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{title}</h3>
+            <p className="text-sm text-slate-700 dark:text-slate-300">{message}</p>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={onClose}
+            className="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white rounded-xl hover:opacity-90 transition-opacity font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-opacity font-medium"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Prompt Modal Component
+const PromptModal = ({ isOpen, onClose, onSubmit, title, message, placeholder = "" }) => {
+  const [inputValue, setInputValue] = useState('');
+  
+  if (!isOpen) return null;
+  
+  const handleSubmit = () => {
+    onSubmit(inputValue);
+    setInputValue('');
+    onClose();
+  };
+  
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div 
+        className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-4">
+          <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{title}</h3>
+          <p className="text-sm text-slate-700 dark:text-slate-300 mb-4">{message}</p>
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder={placeholder}
+            className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+            autoFocus
+            onKeyPress={(e) => e.key === 'Enter' && handleSubmit()}
+          />
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={onClose}
+            className="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white rounded-xl hover:opacity-90 transition-opacity font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-opacity font-medium"
+          >
+            Submit
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export default function ManagerDashboard() {
   const navigate = useNavigate();
   const [pendingRequests, setPendingRequests] = useState([]);
@@ -20,6 +119,8 @@ export default function ManagerDashboard() {
   const [selectedTutor, setSelectedTutor] = useState(null);
   const [tutorAnalytics, setTutorAnalytics] = useState(null);
   const [loadingTutorStats, setLoadingTutorStats] = useState(false);
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {} });
+  const [promptModal, setPromptModal] = useState({ isOpen: false, title: '', message: '', onSubmit: () => {} });
 
   useEffect(() => {
     fetchPendingRequests();
@@ -112,8 +213,16 @@ export default function ManagerDashboard() {
   };
 
   const handleApprove = async (requestId) => {
-    if (!confirm('Approve this change request?')) return;
+    setConfirmModal({
+      isOpen: true,
+      title: 'Approve Request',
+      message: 'Are you sure you want to approve this change request?',
+      type: 'warning',
+      onConfirm: () => approveRequest(requestId)
+    });
+  };
 
+  const approveRequest = async (requestId) => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`${API_BASE_URL}/api/accounts/manager/approve/${requestId}/`, {
@@ -135,8 +244,16 @@ export default function ManagerDashboard() {
   };
 
   const handleReject = async (requestId) => {
-    const reason = prompt('Enter rejection reason (optional):');
-    if (reason === null) return; // Cancelled
+    setPromptModal({
+      isOpen: true,
+      title: 'Reject Request',
+      message: 'Enter rejection reason (optional):',
+      placeholder: 'Reason for rejection...',
+      onSubmit: (reason) => rejectRequest(requestId, reason)
+    });
+  };
+
+  const rejectRequest = async (requestId, reason) => {
 
     try {
       const token = localStorage.getItem('token');
@@ -513,6 +630,25 @@ export default function ManagerDashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      {/* Modals */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        type={confirmModal.type}
+      />
+      
+      <PromptModal
+        isOpen={promptModal.isOpen}
+        onClose={() => setPromptModal({ ...promptModal, isOpen: false })}
+        onSubmit={promptModal.onSubmit}
+        title={promptModal.title}
+        message={promptModal.message}
+        placeholder={promptModal.placeholder}
+      />
+      
       {/* Notification */}
       {notification && (
         <motion.div
