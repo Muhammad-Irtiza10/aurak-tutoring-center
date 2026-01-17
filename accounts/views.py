@@ -824,6 +824,10 @@ def manager_analytics(request):
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     month_end = (month_start + timedelta(days=32)).replace(day=1) - timedelta(seconds=1)
     
+    # Total availability slots (total sessions available)
+    from scheduling.models import AvailabilitySlot
+    total_sessions = AvailabilitySlot.objects.count()
+    
     # Overall stats for ALL TIME (not just current month)
     total_bookings = Booking.objects.count()
     completed_bookings = Booking.objects.filter(status='COMPLETED').count()
@@ -861,6 +865,7 @@ def manager_analytics(request):
     
     return Response({
         'overall_stats': {
+            'total_sessions': total_sessions,
             'total_bookings': total_bookings,
             'completed': completed_bookings,
             'cancelled': cancelled_bookings,
@@ -914,7 +919,14 @@ def tutor_analytics(request, tutor_id):
         'booking__student__first_name', 'booking__student__last_name'
     ).order_by('-created_at')[:10]
     
-    avg_rating = tutor.tutor_profile.rating_avg if hasattr(tutor, 'tutor_profile') else 0
+    # Get average rating - try from profile first, then calculate from reviews
+    avg_rating = 0
+    if hasattr(tutor, 'tutor_profile') and tutor.tutor_profile.rating_avg:
+        avg_rating = float(tutor.tutor_profile.rating_avg)
+    else:
+        # Calculate from reviews if no profile rating
+        rating_data = Review.objects.filter(tutor=tutor).aggregate(avg=Avg('rating'))
+        avg_rating = float(rating_data['avg']) if rating_data['avg'] else 0
     
     # Daily bookings for tutor
     daily_bookings = []

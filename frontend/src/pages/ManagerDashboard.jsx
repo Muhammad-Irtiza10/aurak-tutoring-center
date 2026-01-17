@@ -307,11 +307,17 @@ export default function ManagerDashboard() {
     // Stats Section
     doc.setTextColor(0, 0, 0);
     doc.setFontSize(16);
-    doc.text('Monthly Statistics', 14, 55);
+    doc.text('Overall Statistics', 14, 55);
     
     doc.setFontSize(11);
     let yPos = 65;
     
+    doc.setFont(undefined, 'bold');
+    doc.text('Total Sessions:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(analytics.overall_stats.total_sessions.toString(), 70, yPos);
+    
+    yPos += 8;
     doc.setFont(undefined, 'bold');
     doc.text('Total Bookings:', 14, yPos);
     doc.setFont(undefined, 'normal');
@@ -697,7 +703,22 @@ export default function ManagerDashboard() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+              {/* Total Sessions Card */}
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Sessions</p>
+                    <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+                      {analytics.overall_stats.total_sessions}
+                    </p>
+                  </div>
+                  <div className="bg-purple-100 dark:bg-purple-900 p-3 rounded-full">
+                    <Calendar className="w-6 h-6 text-purple-600 dark:text-purple-300" />
+                  </div>
+                </div>
+              </div>
+
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <div>
@@ -953,8 +974,8 @@ export default function ManagerDashboard() {
                                 </p>
                               </div>
                               <div className="flex items-center gap-1">
-                                <span className="text-yellow-500">{'⭐'.repeat(review.rating)}</span>
-                                <span className="text-gray-400">{'⭐'.repeat(5 - review.rating)}</span>
+                                <span className="text-yellow-500">{'★'.repeat(review.rating)}</span>
+                                <span className="text-gray-300 dark:text-gray-600">{'☆'.repeat(5 - review.rating)}</span>
                               </div>
                             </div>
                             <p className="text-gray-700 dark:text-gray-300 text-sm">
