@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, X, AlertCircle, User, BookOpen, Calendar, FileText, TrendingUp, Users, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Check, X, AlertCircle, User, BookOpen, Calendar, FileText, TrendingUp, Users, CheckCircle, XCircle, Clock, Download } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import jsPDF from 'jspdf';
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -163,6 +164,205 @@ export default function ManagerDashboard() {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
     navigate('/manager/login');
+  };
+
+  const generateOverallReport = () => {
+    if (!analytics) return;
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    
+    // Header
+    doc.setFillColor(59, 130, 246);
+    doc.rect(0, 0, pageWidth, 40, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.text('AURAK Tutoring Center', pageWidth / 2, 20, { align: 'center' });
+    doc.setFontSize(14);
+    doc.text('Overall Analytics Report', pageWidth / 2, 30, { align: 'center' });
+    
+    // Date
+    doc.setTextColor(100, 100, 100);
+    doc.setFontSize(10);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth / 2, 36, { align: 'center' });
+    
+    // Stats Section
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(16);
+    doc.text('Monthly Statistics', 14, 55);
+    
+    doc.setFontSize(11);
+    let yPos = 65;
+    
+    doc.setFont(undefined, 'bold');
+    doc.text('Total Bookings:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(analytics.overall_stats.total_bookings.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Completed:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(analytics.overall_stats.completed.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Confirmed:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(analytics.overall_stats.confirmed.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Cancelled:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(analytics.overall_stats.cancelled.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Active Tutors:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(analytics.overall_stats.active_tutors.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Completion Rate:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`${analytics.overall_stats.completion_rate}%`, 70, yPos);
+    
+    // Top Tutors Section
+    yPos += 15;
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Top Performing Tutors', 14, yPos);
+    
+    yPos += 10;
+    doc.setFontSize(11);
+    analytics.top_tutors.slice(0, 5).forEach((tutor, index) => {
+      doc.setFont(undefined, 'normal');
+      doc.text(`${index + 1}. ${tutor.tutor__first_name} ${tutor.tutor__last_name}`, 14, yPos);
+      doc.text(`${tutor.booking_count} bookings`, 120, yPos);
+      yPos += 7;
+    });
+    
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text('AURAK Tutoring Center - Confidential', pageWidth / 2, pageHeight - 10, { align: 'center' });
+    
+    // Save
+    doc.save(`AURAK_Overall_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+  };
+
+  const generateTutorReport = () => {
+    if (!tutorAnalytics) return;
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    
+    // Header
+    doc.setFillColor(139, 92, 246);
+    doc.rect(0, 0, pageWidth, 40, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.text('AURAK Tutoring Center', pageWidth / 2, 20, { align: 'center' });
+    doc.setFontSize(14);
+    doc.text('Tutor Performance Report', pageWidth / 2, 30, { align: 'center' });
+    
+    doc.setFontSize(10);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth / 2, 36, { align: 'center' });
+    
+    // Tutor Info
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(16);
+    doc.text('Tutor Information', 14, 55);
+    
+    doc.setFontSize(11);
+    let yPos = 65;
+    
+    doc.setFont(undefined, 'bold');
+    doc.text('Name:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(tutorAnalytics.tutor_info.name, 50, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Email:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(tutorAnalytics.tutor_info.email, 50, yPos);
+    
+    // Stats Section
+    yPos += 15;
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Monthly Statistics', 14, yPos);
+    
+    yPos += 10;
+    doc.setFontSize(11);
+    
+    doc.setFont(undefined, 'bold');
+    doc.text('Total Sessions:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(tutorAnalytics.stats.total_bookings.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Completed:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(tutorAnalytics.stats.completed.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Unique Students:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(tutorAnalytics.stats.unique_students.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Average Rating:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`${tutorAnalytics.stats.avg_rating.toFixed(1)} / 5.0`, 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Completion Rate:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`${tutorAnalytics.stats.completion_rate}%`, 70, yPos);
+    
+    // Recent Reviews
+    if (tutorAnalytics.recent_reviews.length > 0) {
+      yPos += 15;
+      doc.setFontSize(16);
+      doc.setFont(undefined, 'bold');
+      doc.text('Recent Reviews', 14, yPos);
+      
+      yPos += 10;
+      doc.setFontSize(10);
+      
+      tutorAnalytics.recent_reviews.slice(0, 5).forEach((review, index) => {
+        if (yPos > pageHeight - 30) return; // Avoid overflow
+        
+        doc.setFont(undefined, 'bold');
+        doc.text(`${review.student__first_name} ${review.student__last_name}`, 14, yPos);
+        doc.setFont(undefined, 'normal');
+        doc.text(`${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`, 100, yPos);
+        
+        yPos += 6;
+        const comment = review.comment || 'No comment';
+        const splitComment = doc.splitTextToSize(comment, pageWidth - 28);
+        doc.text(splitComment.slice(0, 2), 14, yPos);
+        yPos += splitComment.slice(0, 2).length * 5 + 8;
+      });
+    }
+    
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text('AURAK Tutoring Center - Confidential', pageWidth / 2, pageHeight - 10, { align: 'center' });
+    
+    // Save
+    doc.save(`AURAK_${tutorAnalytics.tutor_info.name.replace(' ', '_')}_Report_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   const formatChangeType = (type) => {
@@ -350,6 +550,17 @@ export default function ManagerDashboard() {
         {/* Overall Stats Cards */}
         {analytics && (
           <>
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Overall Analytics</h2>
+              <button
+                onClick={generateOverallReport}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                Generate Report
+              </button>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
@@ -504,18 +715,28 @@ export default function ManagerDashboard() {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Individual Tutor Analytics
                 </h3>
-                <select
-                  value={selectedTutor || ''}
-                  onChange={(e) => setSelectedTutor(e.target.value || null)}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">Select a tutor...</option>
-                  {analytics.tutors_list.map(tutor => (
-                    <option key={tutor.id} value={tutor.id}>
-                      {tutor.first_name} {tutor.last_name}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-4">
+                  <select
+                    value={selectedTutor || ''}
+                    onChange={(e) => setSelectedTutor(e.target.value || null)}
+                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select a tutor...</option>
+                    {analytics.tutors_list.map(tutor => (
+                      <option key={tutor.id} value={tutor.id}>
+                        {tutor.first_name} {tutor.last_name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={generateTutorReport}
+                    disabled={!selectedTutor}
+                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Generate Report
+                  </button>
+                </div>
               </div>
 
               {loadingTutorStats && (
