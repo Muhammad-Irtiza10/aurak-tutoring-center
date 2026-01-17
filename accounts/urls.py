@@ -7,7 +7,8 @@ from .views import (
     forgot_password, reset_password, update_profile, update_tutor_info,
     update_tutor_courses, manage_weekly_availability, get_my_courses,
     get_pending_requests, approve_change_request, reject_change_request,
-    upload_profile_picture, manager_analytics, tutor_analytics, reset_analytics
+    upload_profile_picture, manager_analytics, tutor_analytics, reset_analytics,
+    generate_slots
 )
 
 router = DefaultRouter()
@@ -39,5 +40,6 @@ urlpatterns = [
     path('manager/analytics/', manager_analytics, name='manager-analytics'),
     path('manager/analytics/<int:tutor_id>/', tutor_analytics, name='tutor-analytics'),
     path('manager/reset-analytics/', reset_analytics, name='reset-analytics'),
+    path('manager/generate-slots/', generate_slots, name='generate-slots'),
 ]
 

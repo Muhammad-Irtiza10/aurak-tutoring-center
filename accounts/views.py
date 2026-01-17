@@ -704,6 +704,37 @@ def approve_change_request(request, request_id):
                 start_time=time.fromisoformat(schedule['start_time']),
                 end_time=time.fromisoformat(schedule['end_time'])
             )
+        
+        # Auto-generate availability slots for this tutor
+        from scheduling.models import AvailabilitySlot
+        from datetime import datetime, timedelta
+        from django.utils.timezone import make_aware
+        
+        today = datetime.today().date()
+        upcoming_monday = today + timedelta(days=(7 - today.weekday()))
+        
+        for avail in WeeklyAvailability.objects.filter(tutor=tutor):
+            for week in range(4):  # generate for 4 weeks ahead
+                target_date = upcoming_monday + timedelta(days=week * 7)
+                day_offset = ['MON','TUE','WED','THU'].index(avail.day_of_week)
+                slot_date = target_date + timedelta(days=day_offset)
+                
+                start_dt = make_aware(datetime.combine(slot_date, avail.start_time))
+                end_dt = make_aware(datetime.combine(slot_date, avail.end_time))
+                
+                # Check if this slot already exists
+                if not AvailabilitySlot.objects.filter(
+                    tutor=avail.tutor,
+                    start_at=start_dt,
+                    end_at=end_dt
+                ).exists():
+                    AvailabilitySlot.objects.create(
+                        tutor=avail.tutor,
+                        start_at=start_dt,
+                        end_at=end_dt,
+                        status='OPEN',
+                        granularity_minutes=15
+                    )
     
     # Mark as approved
     change_request.status = 'APPROVED'
@@ -712,7 +743,7 @@ def approve_change_request(request, request_id):
     change_request.save()
     
     return Response({
-        'message': 'Change request approved and changes applied successfully'
+        'message': 'Change request approved, changes applied, and availability slots auto-generated successfully'
     }, status=status.HTTP_200_OK)
 
 
@@ -1007,4 +1038,59 @@ def reset_analytics(request):
     except Exception as e:
         return Response({
             'error': f'Failed to reset analytics: {str(e)}'
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def generate_slots(request):
+    """Generate availability slots from weekly availability (Manager only)"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can generate slots'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from scheduling.models import WeeklyAvailability, AvailabilitySlot
+    from datetime import datetime, timedelta
+    from django.utils.timezone import make_aware
+    
+    try:
+        created_count = 0
+        today = datetime.today().date()
+        upcoming_monday = today + timedelta(days=(7 - today.weekday()))
+        
+        for avail in WeeklyAvailability.objects.all():
+            for week in range(4):  # generate for 4 weeks ahead
+                target_date = upcoming_monday + timedelta(days=week * 7)
+                day_offset = ['MON','TUE','WED','THU'].index(avail.day_of_week)
+                slot_date = target_date + timedelta(days=day_offset)
+                
+                start_dt = make_aware(datetime.combine(slot_date, avail.start_time))
+                end_dt = make_aware(datetime.combine(slot_date, avail.end_time))
+                
+                # Check if this slot already exists
+                exists = AvailabilitySlot.objects.filter(
+                    tutor=avail.tutor,
+                    start_at=start_dt,
+                    end_at=end_dt
+                ).exists()
+                
+                if not exists:
+                    AvailabilitySlot.objects.create(
+                        tutor=avail.tutor,
+                        start_at=start_dt,
+                        end_at=end_dt,
+                        status='OPEN',
+                        granularity_minutes=15
+                    )
+                    created_count += 1
+        
+        return Response({
+            'message': f'Successfully generated {created_count} new availability slots',
+            'created_count': created_count
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response({
+            'error': f'Failed to generate slots: {str(e)}'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

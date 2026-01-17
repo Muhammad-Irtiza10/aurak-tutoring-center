@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, X, AlertCircle, User, BookOpen, Calendar, FileText, TrendingUp, Users, CheckCircle, XCircle, Clock, Download } from 'lucide-react';
+import { Check, X, AlertCircle, User, BookOpen, Calendar, FileText, TrendingUp, Users, CheckCircle, XCircle, Clock, Download, RefreshCw } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import jsPDF from 'jspdf';
 
@@ -316,6 +316,40 @@ export default function ManagerDashboard() {
       setTutorAnalytics(null);
     } catch (err) {
       showNotification('Failed to reset analytics: ' + err.message, 'error');
+    }
+  };
+
+  const handleGenerateSlots = () => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Generate Availability Slots',
+      message: 'This will create availability slots for the next 4 weeks based on tutors\' weekly schedules. Existing slots will not be duplicated.',
+      type: 'warning',
+      onConfirm: () => generateSlots()
+    });
+  };
+
+  const generateSlots = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/generate-slots/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate slots');
+      }
+
+      const data = await response.json();
+      showNotification(data.message, 'success');
+      
+      // Refresh analytics to show new total sessions count
+      fetchAnalytics();
+    } catch (err) {
+      showNotification('Failed to generate slots: ' + err.message, 'error');
     }
   };
 
@@ -737,6 +771,13 @@ export default function ManagerDashboard() {
                 >
                   <Download className="w-4 h-4" />
                   Generate Report
+                </button>
+                <button
+                  onClick={handleGenerateSlots}
+                  className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Generate Slots
                 </button>
                 <button
                   onClick={handleResetAnalytics}
