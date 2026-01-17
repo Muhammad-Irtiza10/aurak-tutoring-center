@@ -384,7 +384,7 @@ def get_my_courses(request):
 @api_view(['PUT'])
 @permission_classes([IsAuthenticated])
 def update_tutor_info(request):
-    """Allow tutors to update tutor-specific info - Creates change request"""
+    """Allow tutors to update tutor-specific info"""
     user = request.user
     
     if user.role != 'TUTOR':
@@ -393,21 +393,37 @@ def update_tutor_info(request):
     if not hasattr(user, 'tutor_profile'):
         return Response({'error': 'Tutor profile not found'}, status=status.HTTP_404_NOT_FOUND)
     
+    # If only updating photo, save directly without approval
+    if 'photo' in request.data and len(request.data) == 1:
+        user.tutor_profile.photo = request.data['photo']
+        user.tutor_profile.save()
+        
+        # Return updated user data
+        from .serializers import UserSerializer
+        serializer = UserSerializer(user)
+        return Response({
+            'message': 'Profile picture updated successfully',
+            'user': serializer.data
+        }, status=status.HTTP_200_OK)
+    
+    # For bio/experience changes, require approval
     from .models import ChangeRequest
     
     # Collect old data
     old_data = {
         'bio': user.tutor_profile.bio,
         'experience_years': user.tutor_profile.experience_years,
-        'photo': user.tutor_profile.photo
     }
     
-    # Create change request
+    # Remove photo from change request if present
+    new_data = {k: v for k, v in request.data.items() if k != 'photo'}
+    
+    # Create change request for bio/experience
     ChangeRequest.objects.create(
         tutor=user,
         change_type='TUTOR_INFO',
         old_data=old_data,
-        new_data=request.data
+        new_data=new_data
     )
     
     return Response({
@@ -657,14 +673,12 @@ def approve_change_request(request, request_id):
         tutor.save()
         
     elif change_request.change_type == 'TUTOR_INFO':
-        # Update tutor profile
+        # Update tutor profile (bio and experience only, photo saved directly)
         tutor_profile = tutor.tutor_profile
         if 'bio' in new_data:
             tutor_profile.bio = new_data['bio']
         if 'experience_years' in new_data:
             tutor_profile.experience_years = int(new_data['experience_years'])
-        if 'photo' in new_data:
-            tutor_profile.photo = new_data['photo']
         tutor_profile.save()
         
     elif change_request.change_type == 'COURSES':

@@ -2353,6 +2353,26 @@ function Account() {
   // Handler functions for editing profile
   const handleSaveProfile = async () => {
     try {
+      // If tutor uploaded a photo, save it directly (no approval needed)
+      if (me.role === ROLES.TUTOR && tutorInfoForm.photo && tutorInfoForm.photo !== me.tutor_profile?.photo) {
+        const photoResponse = await fetch(`${API_BASE_URL}/api/accounts/update-tutor-info/`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${storage.token}`
+          },
+          body: JSON.stringify({ photo: tutorInfoForm.photo })
+        });
+        
+        if (!photoResponse.ok) {
+          throw new Error('Failed to save profile picture');
+        }
+        
+        const photoData = await photoResponse.json();
+        // Update local state with new photo
+        setMe(photoData.user);
+      }
+      
       const response = await fetch(`${API_BASE_URL}/api/accounts/update-profile/`, {
         method: 'PUT',
         headers: {
@@ -2632,8 +2652,12 @@ function Account() {
         </div>
         
         <div className="flex items-start gap-4">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold">
-            {me.first_name?.[0] || me.username?.[0] || 'U'}
+          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold overflow-hidden">
+            {me.role === ROLES.TUTOR && me.tutor_profile?.photo ? (
+              <img src={me.tutor_profile.photo} alt="Profile" className="w-full h-full object-cover" />
+            ) : (
+              <span>{me.first_name?.[0] || me.username?.[0] || 'U'}</span>
+            )}
           </div>
           
           {!editingProfile ? (
@@ -2663,6 +2687,40 @@ function Account() {
             </div>
           ) : (
             <div className="flex-1 space-y-3">
+              {me.role === ROLES.TUTOR && (
+                <div>
+                  <label className="block text-sm font-medium mb-1">Profile Picture</label>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-shrink-0">
+                      {(photoPreview || (me.tutor_profile && tutorInfoForm.photo)) && (
+                        <img 
+                          src={photoPreview || tutorInfoForm.photo} 
+                          alt="Preview" 
+                          className="w-24 h-24 rounded-full object-cover border-2 border-gray-300"
+                        />
+                      )}
+                      {!photoPreview && (!me.tutor_profile || !tutorInfoForm.photo) && (
+                        <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center">
+                          <span className="text-gray-400 text-xs">No photo</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        disabled={uploadingPhoto}
+                        className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 text-sm"
+                      />
+                      {uploadingPhoto && (
+                        <p className="text-xs text-blue-600 mt-1">Uploading...</p>
+                      )}
+                      <p className="text-xs text-gray-500 mt-1">Max 32MB. JPEG, PNG, WebP, or GIF</p>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium mb-1">First Name</label>
@@ -2766,15 +2824,6 @@ function Account() {
             
             {!editingTutorInfo ? (
               <>
-                {me.tutor_profile.photo && (
-                  <div className="mb-4 flex justify-center">
-                    <img 
-                      src={me.tutor_profile.photo} 
-                      alt="Profile" 
-                      className="w-32 h-32 rounded-full object-cover border-4 border-blue-500"
-                    />
-                  </div>
-                )}
                 {me.tutor_profile.bio && (
                   <p className="text-slate-700 dark:text-slate-300 mb-3">
                     <strong>Bio:</strong> {me.tutor_profile.bio}
@@ -2790,38 +2839,6 @@ function Account() {
               </>
             ) : (
               <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Profile Picture</label>
-                  <div className="flex items-center gap-4">
-                    <div className="flex-shrink-0">
-                      {(photoPreview || tutorInfoForm.photo) && (
-                        <img 
-                          src={photoPreview || tutorInfoForm.photo} 
-                          alt="Preview" 
-                          className="w-24 h-24 rounded-full object-cover border-2 border-gray-300"
-                        />
-                      )}
-                      {!photoPreview && !tutorInfoForm.photo && (
-                        <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center">
-                          <span className="text-gray-400 text-xs">No photo</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePhotoChange}
-                        disabled={uploadingPhoto}
-                        className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 text-sm"
-                      />
-                      {uploadingPhoto && (
-                        <p className="text-xs text-blue-600 mt-1">Uploading...</p>
-                      )}
-                      <p className="text-xs text-gray-500 mt-1">Max 32MB. JPEG, PNG, WebP, or GIF</p>
-                    </div>
-                  </div>
-                </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Bio</label>
                   <textarea
