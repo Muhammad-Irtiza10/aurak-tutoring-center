@@ -819,47 +819,28 @@ def manager_analytics(request):
     from django.utils import timezone
     from datetime import timedelta
     
-    # Get current month start
+    # Get current month start for daily chart
     now = timezone.now()
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     month_end = (month_start + timedelta(days=32)).replace(day=1) - timedelta(seconds=1)
     
-    # Overall stats for current month (based on booking session date)
-    total_bookings = Booking.objects.filter(
-        start_at__gte=month_start,
-        start_at__lte=month_end
-    ).count()
-    completed_bookings = Booking.objects.filter(
-        start_at__gte=month_start,
-        start_at__lte=month_end,
-        status='COMPLETED'
-    ).count()
-    cancelled_bookings = Booking.objects.filter(
-        start_at__gte=month_start,
-        start_at__lte=month_end,
-        status__startswith='CANCELED'
-    ).count()
-    confirmed_bookings = Booking.objects.filter(
-        start_at__gte=month_start,
-        start_at__lte=month_end,
-        status='CONFIRMED'
-    ).count()
+    # Overall stats for ALL TIME (not just current month)
+    total_bookings = Booking.objects.count()
+    completed_bookings = Booking.objects.filter(status='COMPLETED').count()
+    cancelled_bookings = Booking.objects.filter(status__startswith='CANCELED').count()
+    confirmed_bookings = Booking.objects.filter(status='CONFIRMED').count()
     
-    # Get active tutors (tutors who have bookings this month)
-    active_tutors = Booking.objects.filter(
-        start_at__gte=month_start,
-        start_at__lte=month_end
-    ).values('tutor').distinct().count()
+    # Get active tutors (tutors who have any bookings)
+    active_tutors = Booking.objects.values('tutor').distinct().count()
     
-    # Top tutors by bookings
-    top_tutors = Booking.objects.filter(
-        start_at__gte=month_start,
-        start_at__lte=month_end
-    ).values('tutor__first_name', 'tutor__last_name', 'tutor_id').annotate(
+    # Top tutors by bookings (all time)
+    top_tutors = Booking.objects.values(
+        'tutor__first_name', 'tutor__last_name', 'tutor_id'
+    ).annotate(
         booking_count=Count('id')
     ).order_by('-booking_count')[:5]
     
-    # Daily bookings for the month (for chart)
+    # Daily bookings for the current month (for chart)
     daily_bookings = []
     for day in range(1, now.day + 1):
         day_start = month_start.replace(day=day)
@@ -913,46 +894,24 @@ def tutor_analytics(request, tutor_id):
     except User.DoesNotExist:
         return Response({'error': 'Tutor not found'}, status=status.HTTP_404_NOT_FOUND)
     
-    # Get current month start
+    # Get current month start for daily chart
     now = timezone.now()
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     month_end = (month_start + timedelta(days=32)).replace(day=1) - timedelta(seconds=1)
     
-    # Tutor stats for current month (based on booking session date)
-    total_bookings = Booking.objects.filter(
-        tutor=tutor, 
-        start_at__gte=month_start,
-        start_at__lte=month_end
-    ).count()
-    completed = Booking.objects.filter(
-        tutor=tutor, 
-        start_at__gte=month_start,
-        start_at__lte=month_end,
-        status='COMPLETED'
-    ).count()
-    cancelled = Booking.objects.filter(
-        tutor=tutor, 
-        start_at__gte=month_start,
-        start_at__lte=month_end,
-        status__startswith='CANCELED'
-    ).count()
-    confirmed = Booking.objects.filter(
-        tutor=tutor, 
-        start_at__gte=month_start,
-        start_at__lte=month_end,
-        status='CONFIRMED'
-    ).count()
+    # Tutor stats for ALL TIME (not just current month)
+    total_bookings = Booking.objects.filter(tutor=tutor).count()
+    completed = Booking.objects.filter(tutor=tutor, status='COMPLETED').count()
+    cancelled = Booking.objects.filter(tutor=tutor, status__startswith='CANCELED').count()
+    confirmed = Booking.objects.filter(tutor=tutor, status='CONFIRMED').count()
     
-    # Unique students
-    unique_students = Booking.objects.filter(
-        tutor=tutor, 
-        start_at__gte=month_start,
-        start_at__lte=month_end
-    ).values('student').distinct().count()
+    # Unique students (all time)
+    unique_students = Booking.objects.filter(tutor=tutor).values('student').distinct().count()
     
-    # Reviews
-    reviews = Review.objects.filter(tutor=tutor).values(
-        'rating', 'comment', 'created_at', 'student__first_name', 'student__last_name'
+    # Reviews - Fix the field reference to use booking__student
+    reviews = Review.objects.filter(tutor=tutor).select_related('booking__student').values(
+        'rating', 'comment', 'created_at', 
+        'booking__student__first_name', 'booking__student__last_name'
     ).order_by('-created_at')[:10]
     
     avg_rating = tutor.tutor_profile.rating_avg if hasattr(tutor, 'tutor_profile') else 0

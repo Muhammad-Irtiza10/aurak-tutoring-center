@@ -461,7 +461,7 @@ export default function ManagerDashboard() {
         if (yPos > pageHeight - 30) return; // Avoid overflow
         
         doc.setFont(undefined, 'bold');
-        doc.text(`${review.student__first_name} ${review.student__last_name}`, 14, yPos);
+        doc.text(`${review.booking__student__first_name} ${review.booking__student__last_name}`, 14, yPos);
         doc.setFont(undefined, 'normal');
         doc.text(`${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`, 100, yPos);
         
@@ -946,7 +946,7 @@ export default function ManagerDashboard() {
                             <div className="flex justify-between items-start mb-2">
                               <div>
                                 <p className="font-medium text-gray-900 dark:text-white">
-                                  {review.student__first_name} {review.student__last_name}
+                                  {review.booking__student__first_name} {review.booking__student__last_name}
                                 </p>
                                 <p className="text-sm text-gray-600 dark:text-gray-400">
                                   {new Date(review.created_at).toLocaleDateString()}
