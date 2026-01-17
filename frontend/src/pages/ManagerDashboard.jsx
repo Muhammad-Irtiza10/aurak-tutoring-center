@@ -1,12 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, X, AlertCircle, User, BookOpen, Calendar, FileText } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, X, AlertCircle, User, BookOpen, Calendar, FileText, TrendingUp, Users, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
+const COLORS = ['#10b981', '#3b82f6', '#ef4444', '#f59e0b'];
 
 export default function ManagerDashboard() {
   const navigate = useNavigate();
   const [pendingRequests, setPendingRequests] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -14,7 +19,28 @@ export default function ManagerDashboard() {
 
   useEffect(() => {
     fetchPendingRequests();
+    fetchAnalytics();
   }, []);
+
+  const fetchAnalytics = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setAnalytics(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch analytics:', err);
+    }
+  };
 
   const fetchPendingRequests = async () => {
     try {
@@ -287,8 +313,162 @@ export default function ManagerDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        
+        {/* Overall Stats Cards */}
+        {analytics && (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Total Bookings</p>
+                    <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
+                      {analytics.overall_stats.total_bookings}
+                    </p>
+                  </div>
+                  <div className="bg-blue-100 dark:bg-blue-900 p-3 rounded-full">
+                    <Calendar className="w-6 h-6 text-blue-600 dark:text-blue-300" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Completed</p>
+                    <p className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">
+                      {analytics.overall_stats.completed}
+                    </p>
+                  </div>
+                  <div className="bg-green-100 dark:bg-green-900 p-3 rounded-full">
+                    <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-300" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Active Tutors</p>
+                    <p className="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+                      {analytics.overall_stats.active_tutors}
+                    </p>
+                  </div>
+                  <div className="bg-purple-100 dark:bg-purple-900 p-3 rounded-full">
+                    <Users className="w-6 h-6 text-purple-600 dark:text-purple-300" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Completion Rate</p>
+                    <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1">
+                      {analytics.overall_stats.completion_rate}%
+                    </p>
+                  </div>
+                  <div className="bg-blue-100 dark:bg-blue-900 p-3 rounded-full">
+                    <TrendingUp className="w-6 h-6 text-blue-600 dark:text-blue-300" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Charts Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Daily Bookings Chart */}
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                  Daily Bookings This Month
+                </h3>
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={analytics.daily_bookings}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis 
+                      dataKey="date" 
+                      tickFormatter={(date) => new Date(date).getDate()}
+                      stroke="#6b7280"
+                    />
+                    <YAxis stroke="#6b7280" />
+                    <Tooltip 
+                      labelFormatter={(date) => new Date(date).toLocaleDateString()}
+                      contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '0.5rem' }}
+                    />
+                    <Line type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Booking Status Pie Chart */}
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                  Booking Status Distribution
+                </h3>
+                <ResponsiveContainer width="100%" height={250}>
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Completed', value: analytics.overall_stats.completed },
+                        { name: 'Confirmed', value: analytics.overall_stats.confirmed },
+                        { name: 'Cancelled', value: analytics.overall_stats.cancelled }
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({name, percent}) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                      outerRadius={80}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {[0, 1, 2].map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '0.5rem' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Top Tutors Bar Chart */}
+            {analytics.top_tutors.length > 0 && (
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                  Top Tutors by Bookings
+                </h3>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={analytics.top_tutors}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis 
+                      dataKey="tutor__first_name" 
+                      stroke="#6b7280"
+                      tickFormatter={(name, index) => {
+                        const tutor = analytics.top_tutors[index];
+                        return `${tutor.tutor__first_name} ${tutor.tutor__last_name}`;
+                      }}
+                    />
+                    <YAxis stroke="#6b7280" />
+                    <Tooltip 
+                      labelFormatter={(label, data) => {
+                        if (data && data[0]) {
+                          const tutor = analytics.top_tutors[data[0].payload.tutor_id];
+                          return `${data[0].payload.tutor__first_name} ${data[0].payload.tutor__last_name}`;
+                        }
+                        return label;
+                      }}
+                      contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '0.5rem' }}
+                    />
+                    <Bar dataKey="booking_count" fill="#8b5cf6" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Pending Approvals Section */}
         <div className="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             Pending Approvals
