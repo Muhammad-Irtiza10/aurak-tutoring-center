@@ -919,14 +919,10 @@ def tutor_analytics(request, tutor_id):
         'booking__student__first_name', 'booking__student__last_name'
     ).order_by('-created_at')[:10]
     
-    # Get average rating - try from profile first, then calculate from reviews
-    avg_rating = 0
-    if hasattr(tutor, 'tutor_profile') and tutor.tutor_profile.rating_avg:
-        avg_rating = float(tutor.tutor_profile.rating_avg)
-    else:
-        # Calculate from reviews if no profile rating
-        rating_data = Review.objects.filter(tutor=tutor).aggregate(avg=Avg('rating'))
-        avg_rating = float(rating_data['avg']) if rating_data['avg'] else 0
+    # Get average rating - calculate directly from reviews for accuracy
+    rating_data = Review.objects.filter(tutor=tutor).aggregate(avg=Avg('rating'), count=Count('id'))
+    avg_rating = float(rating_data['avg']) if rating_data['avg'] else 0
+    review_count = rating_data['count']
     
     # Daily bookings for tutor
     daily_bookings = []
@@ -963,3 +959,52 @@ def tutor_analytics(request, tutor_id):
     }, status=status.HTTP_200_OK)
 
 
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def reset_analytics(request):
+    """Reset all analytics data (Manager only - for new semester)"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can reset analytics'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from scheduling.models import Booking, AvailabilitySlot, WeeklyAvailability
+    from reviews.models import Review
+    from accounts.models import TutorProfile
+    
+    try:
+        # Count before deletion for confirmation message
+        bookings_count = Booking.objects.count()
+        reviews_count = Review.objects.count()
+        slots_count = AvailabilitySlot.objects.count()
+        weekly_count = WeeklyAvailability.objects.count()
+        
+        # Delete all bookings
+        Booking.objects.all().delete()
+        
+        # Delete all reviews
+        Review.objects.all().delete()
+        
+        # Delete all availability slots
+        AvailabilitySlot.objects.all().delete()
+        
+        # Delete weekly availability
+        WeeklyAvailability.objects.all().delete()
+        
+        # Reset all tutor profile ratings
+        TutorProfile.objects.all().update(rating_avg=0, rating_count=0)
+        
+        return Response({
+            'message': 'Analytics reset successfully',
+            'deleted': {
+                'bookings': bookings_count,
+                'reviews': reviews_count,
+                'availability_slots': slots_count,
+                'weekly_availability': weekly_count
+            }
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response({
+            'error': f'Failed to reset analytics: {str(e)}'
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

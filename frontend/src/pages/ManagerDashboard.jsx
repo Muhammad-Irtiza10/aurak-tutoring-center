@@ -283,6 +283,42 @@ export default function ManagerDashboard() {
     navigate('/manager/login');
   };
 
+  const handleResetAnalytics = () => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Reset Analytics',
+      message: 'Are you sure you want to reset ALL analytics data? This will permanently delete all bookings, reviews, and availability slots. This action cannot be undone!',
+      type: 'danger',
+      onConfirm: () => resetAnalytics()
+    });
+  };
+
+  const resetAnalytics = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/reset-analytics/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to reset analytics');
+      }
+
+      const data = await response.json();
+      showNotification(`Analytics reset! Deleted ${data.deleted.bookings} bookings, ${data.deleted.reviews} reviews, ${data.deleted.availability_slots} slots.`, 'success');
+      
+      // Refresh analytics
+      fetchAnalytics();
+      setSelectedTutor(null);
+      setTutorAnalytics(null);
+    } catch (err) {
+      showNotification('Failed to reset analytics: ' + err.message, 'error');
+    }
+  };
+
   const generateOverallReport = () => {
     if (!analytics) return;
 
@@ -694,13 +730,22 @@ export default function ManagerDashboard() {
           <>
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Overall Analytics</h2>
-              <button
-                onClick={generateOverallReport}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                Generate Report
-              </button>
+              <div className="flex gap-3">
+                <button
+                  onClick={generateOverallReport}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  Generate Report
+                </button>
+                <button
+                  onClick={handleResetAnalytics}
+                  className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                >
+                  <XCircle className="w-4 h-4" />
+                  Reset Analytics
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
