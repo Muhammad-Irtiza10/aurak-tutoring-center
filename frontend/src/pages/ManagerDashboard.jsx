@@ -16,11 +16,20 @@ export default function ManagerDashboard() {
   const [error, setError] = useState(null);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [notification, setNotification] = useState(null);
+  const [selectedTutor, setSelectedTutor] = useState(null);
+  const [tutorAnalytics, setTutorAnalytics] = useState(null);
+  const [loadingTutorStats, setLoadingTutorStats] = useState(false);
 
   useEffect(() => {
     fetchPendingRequests();
     fetchAnalytics();
   }, []);
+
+  useEffect(() => {
+    if (selectedTutor) {
+      fetchTutorAnalytics(selectedTutor);
+    }
+  }, [selectedTutor]);
 
   const fetchAnalytics = async () => {
     try {
@@ -39,6 +48,29 @@ export default function ManagerDashboard() {
       }
     } catch (err) {
       console.error('Failed to fetch analytics:', err);
+    }
+  };
+
+  const fetchTutorAnalytics = async (tutorId) => {
+    setLoadingTutorStats(true);
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/${tutorId}/`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setTutorAnalytics(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch tutor analytics:', err);
+    } finally {
+      setLoadingTutorStats(false);
     }
   };
 
@@ -465,6 +497,129 @@ export default function ManagerDashboard() {
                 </ResponsiveContainer>
               </div>
             )}
+
+            {/* Individual Tutor Analytics Section */}
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Individual Tutor Analytics
+                </h3>
+                <select
+                  value={selectedTutor || ''}
+                  onChange={(e) => setSelectedTutor(e.target.value || null)}
+                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Select a tutor...</option>
+                  {analytics.tutors_list.map(tutor => (
+                    <option key={tutor.id} value={tutor.id}>
+                      {tutor.first_name} {tutor.last_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {loadingTutorStats && (
+                <div className="text-center py-8">
+                  <p className="text-gray-600 dark:text-gray-400">Loading tutor stats...</p>
+                </div>
+              )}
+
+              {tutorAnalytics && !loadingTutorStats && (
+                <div className="space-y-6">
+                  {/* Tutor Stats Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg p-4">
+                      <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">Total Sessions</p>
+                      <p className="text-2xl font-bold text-blue-900 dark:text-blue-100 mt-1">
+                        {tutorAnalytics.stats.total_bookings}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg p-4">
+                      <p className="text-sm text-green-700 dark:text-green-300 font-medium">Completed</p>
+                      <p className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">
+                        {tutorAnalytics.stats.completed}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg p-4">
+                      <p className="text-sm text-purple-700 dark:text-purple-300 font-medium">Unique Students</p>
+                      <p className="text-2xl font-bold text-purple-900 dark:text-purple-100 mt-1">
+                        {tutorAnalytics.stats.unique_students}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900 dark:to-yellow-800 rounded-lg p-4">
+                      <p className="text-sm text-yellow-700 dark:text-yellow-300 font-medium">Avg Rating</p>
+                      <p className="text-2xl font-bold text-yellow-900 dark:text-yellow-100 mt-1">
+                        {tutorAnalytics.stats.avg_rating.toFixed(1)} ⭐
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Tutor Daily Chart */}
+                  <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                    <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
+                      Daily Sessions - {tutorAnalytics.tutor_info.name}
+                    </h4>
+                    <ResponsiveContainer width="100%" height={200}>
+                      <LineChart data={tutorAnalytics.daily_bookings}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis 
+                          dataKey="date" 
+                          tickFormatter={(date) => new Date(date).getDate()}
+                          stroke="#6b7280"
+                        />
+                        <YAxis stroke="#6b7280" />
+                        <Tooltip 
+                          labelFormatter={(date) => new Date(date).toLocaleDateString()}
+                          contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '0.5rem' }}
+                        />
+                        <Line type="monotone" dataKey="count" stroke="#8b5cf6" strokeWidth={2} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  {/* Recent Reviews */}
+                  {tutorAnalytics.recent_reviews.length > 0 && (
+                    <div>
+                      <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
+                        Recent Reviews
+                      </h4>
+                      <div className="space-y-3 max-h-96 overflow-y-auto">
+                        {tutorAnalytics.recent_reviews.map((review, index) => (
+                          <div key={index} className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="font-medium text-gray-900 dark:text-white">
+                                  {review.student__first_name} {review.student__last_name}
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                                  {new Date(review.created_at).toLocaleDateString()}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span className="text-yellow-500">{'⭐'.repeat(review.rating)}</span>
+                                <span className="text-gray-400">{'⭐'.repeat(5 - review.rating)}</span>
+                              </div>
+                            </div>
+                            <p className="text-gray-700 dark:text-gray-300 text-sm">
+                              {review.comment || 'No comment provided'}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!selectedTutor && !loadingTutorStats && (
+                <div className="text-center py-12">
+                  <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Select a tutor to view their detailed analytics
+                  </p>
+                </div>
+              )}
+            </div>
           </>
         )}
 
