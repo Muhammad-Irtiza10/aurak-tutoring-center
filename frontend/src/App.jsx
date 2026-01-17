@@ -2193,7 +2193,8 @@ function Account() {
       if (user.tutor_profile) {
         setTutorInfoForm({
           bio: user.tutor_profile.bio || '',
-          experience_years: user.tutor_profile.experience_years || 0
+          experience_years: user.tutor_profile.experience_years || 0,
+          photo: user.tutor_profile.photo || ''
         });
       }
       
@@ -2227,27 +2228,21 @@ function Account() {
         api.subjects().then(courses => {
           setAllCourses(courses);
           
-          // Get courses the tutor teaches
-          api.availability(user.id, {}).then(slots => {
-            const coursesSet = new Set();
-            const courseNameMap = {};
-            slots.forEach(slot => {
-              if (slot.courses && Array.isArray(slot.courses)) {
-                slot.courses.forEach(course => {
-                  coursesSet.add(course);
-                  courseNameMap[course] = course;
-                });
-              }
+          // Get courses the tutor teaches from database
+          fetch(`${API_BASE_URL}/api/accounts/my-courses/`, {
+            headers: { 'Authorization': `Bearer ${storage.token}` }
+          })
+            .then(res => res.json())
+            .then(data => {
+              const courseNames = data.courses.map(c => c.name);
+              const courseIds = data.courses.map(c => c.id);
+              setTaughtCourses(courseNames);
+              setSelectedCourseIds(courseIds);
+            })
+            .catch(() => {
+              setTaughtCourses([]);
+              setSelectedCourseIds([]);
             });
-            setTaughtCourses(Array.from(coursesSet));
-            
-            // Find course IDs for selected courses
-            const selectedIds = courses.filter(c => coursesSet.has(c.name)).map(c => c.id);
-            setSelectedCourseIds(selectedIds);
-          }).catch(() => {
-            setTaughtCourses([]);
-            setSelectedCourseIds([]);
-          });
         }).catch(() => {
           setAllCourses([]);
           setTaughtCourses([]);
@@ -2712,6 +2707,15 @@ function Account() {
             
             {!editingTutorInfo ? (
               <>
+                {me.tutor_profile.photo && (
+                  <div className="mb-4 flex justify-center">
+                    <img 
+                      src={me.tutor_profile.photo} 
+                      alt="Profile" 
+                      className="w-32 h-32 rounded-full object-cover border-4 border-blue-500"
+                    />
+                  </div>
+                )}
                 {me.tutor_profile.bio && (
                   <p className="text-slate-700 dark:text-slate-300 mb-3">
                     <strong>Bio:</strong> {me.tutor_profile.bio}
@@ -2727,6 +2731,28 @@ function Account() {
               </>
             ) : (
               <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Profile Picture URL</label>
+                  <input
+                    type="url"
+                    value={tutorInfoForm.photo || ''}
+                    onChange={(e) => setTutorInfoForm({...tutorInfoForm, photo: e.target.value})}
+                    placeholder="https://example.com/your-photo.jpg"
+                    className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600"
+                  />
+                  {tutorInfoForm.photo && (
+                    <div className="mt-2 flex justify-center">
+                      <img 
+                        src={tutorInfoForm.photo} 
+                        alt="Preview" 
+                        className="w-24 h-24 rounded-full object-cover border-2 border-gray-300"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Bio</label>
                   <textarea

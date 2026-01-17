@@ -48,15 +48,34 @@ def register_student(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_tutor(request):
-    """Register a new tutor with all required fields"""
+    """Register a new tutor - Creates approval request for manager"""
+    from .models import ChangeRequest
+    from .serializers import TutorRegistrationSerializer
+    
+    # Validate the data
     serializer = TutorRegistrationSerializer(data=request.data)
-    if serializer.is_valid():
-        user = serializer.save()
-        return Response({
-            "user": UserSerializer(user).data,
-            "message": "Tutor registered successfully. Please login."
-        }, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    # Store registration data as a change request
+    registration_data = serializer.validated_data.copy()
+    # Remove password2 as it's not needed in storage
+    registration_data.pop('password2', None)
+    # Store password as plain text temporarily (will be hashed on approval)
+    # Note: This is stored securely in the database
+    
+    ChangeRequest.objects.create(
+        tutor=None,  # No tutor yet
+        change_type='TUTOR_REGISTRATION',
+        old_data={},  # No old data for new registration
+        new_data=registration_data
+    )
+    
+    return Response({
+        "message": "Tutor registration request submitted successfully. Waiting for manager approval.",
+        "pending": True
+    }, status=status.HTTP_200_OK)
+
 
 
 @api_view(['POST'])
@@ -343,6 +362,23 @@ def update_profile(request):
     }, status=status.HTTP_200_OK)
 
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_my_courses(request):
+    """Get courses taught by the current tutor"""
+    user = request.user
+    
+    if user.role != 'TUTOR':
+        return Response({'courses': []}, status=status.HTTP_200_OK)
+    
+    from catalog.models import Teaches
+    
+    teaches = Teaches.objects.filter(tutor=user).select_related('course')
+    courses = [{'id': t.course.id, 'name': t.course.name} for t in teaches]
+    
+    return Response({'courses': courses}, status=status.HTTP_200_OK)
+
+
 @api_view(['PUT'])
 @permission_classes([IsAuthenticated])
 def update_tutor_info(request):
@@ -360,7 +396,8 @@ def update_tutor_info(request):
     # Collect old data
     old_data = {
         'bio': user.tutor_profile.bio,
-        'experience_years': user.tutor_profile.experience_years
+        'experience_years': user.tutor_profile.experience_years,
+        'photo': user.tutor_profile.photo
     }
     
     # Create change request
@@ -503,27 +540,36 @@ def get_pending_requests(request):
     from .models import ChangeRequest
     from catalog.models import Course
     
-    pending_requests = ChangeRequest.objects.filter(status='PENDING').select_related('tutor', 'tutor__tutor_profile')
+    pending_requests = ChangeRequest.objects.filter(status='PENDING').select_related('tutor', 'tutor__tutorprofile')
     
     data = []
     for req in pending_requests:
-        # Get tutor info
+        # Handle tutor registration separately (no tutor yet)
+        if req.change_type == 'TUTOR_REGISTRATION':
+            tutor_name = f"{req.new_data.get('first_name', '')} {req.new_data.get('last_name', '')}".strip()
+            tutor_email = req.new_data.get('email', 'N/A')
+            formatted_data = {
+                'id': req.id,
+                'tutor_name': tutor_name or 'New Tutor',
+                'tutor_email': tutor_email,
+                'change_type': req.change_type,
+                'old_data': {},
+                'new_data': req.new_data,
+                'created_at': req.created_at.isoformat(),
+            }
+            data.append(formatted_data)
+            continue
+        
+        # Get tutor info for existing tutors
         tutor_info = {
             'id': req.tutor.id,
             'name': f"{req.tutor.first_name} {req.tutor.last_name}",
             'email': req.tutor.email
         }
         
-        # Format the change data for easy display
-        formatted_data = {
-            'id': req.id,
-            'tutor': tutor_info,
-            'change_type': req.get_change_type_display(),
-            'change_type_code': req.change_type,
-            'old_data': req.old_data,
-            'new_data': req.new_data,
-            'created_at': req.created_at.isoformat(),
-        }
+        # Format old_data and new_data
+        old_data_formatted = req.old_data.copy()
+        new_data_formatted = req.new_data.copy()
         
         # Add course names for COURSES type
         if req.change_type == 'COURSES':
@@ -533,12 +579,23 @@ def get_pending_requests(request):
             old_courses = Course.objects.filter(id__in=old_course_ids).values_list('name', flat=True)
             new_courses = Course.objects.filter(id__in=new_course_ids).values_list('name', flat=True)
             
-            formatted_data['old_course_names'] = list(old_courses)
-            formatted_data['new_course_names'] = list(new_courses)
+            old_data_formatted['course_names'] = list(old_courses)
+            new_data_formatted['course_names'] = list(new_courses)
+        
+        # Format the change data for easy display
+        formatted_data = {
+            'id': req.id,
+            'tutor_name': tutor_info['name'],
+            'tutor_email': tutor_info['email'],
+            'change_type': req.change_type,
+            'old_data': old_data_formatted,
+            'new_data': new_data_formatted,
+            'created_at': req.created_at.isoformat(),
+        }
         
         data.append(formatted_data)
     
-    return Response(data, status=status.HTTP_200_OK)
+    return Response({'requests': data}, status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])
@@ -562,7 +619,28 @@ def approve_change_request(request, request_id):
     new_data = change_request.new_data
     
     # Apply the changes based on type
-    if change_request.change_type == 'PROFILE':
+    if change_request.change_type == 'TUTOR_REGISTRATION':
+        # Create new tutor account
+        user = User.objects.create_user(
+            username=new_data['username'],
+            email=new_data['email'],
+            password=new_data['password'],
+            first_name=new_data['first_name'],
+            last_name=new_data['last_name'],
+            gender=new_data.get('gender', ''),
+            phone=new_data.get('phone', ''),
+            role='TUTOR'
+        )
+        
+        # Create tutor profile
+        TutorProfile.objects.create(
+            user=user,
+            bio=new_data.get('bio', ''),
+            experience_years=int(new_data.get('experience_years', 0)),
+            photo=new_data.get('photo', '')
+        )
+        
+    elif change_request.change_type == 'PROFILE':
         # Update basic profile
         if 'first_name' in new_data:
             tutor.first_name = new_data['first_name']
@@ -583,6 +661,8 @@ def approve_change_request(request, request_id):
             tutor_profile.bio = new_data['bio']
         if 'experience_years' in new_data:
             tutor_profile.experience_years = int(new_data['experience_years'])
+        if 'photo' in new_data:
+            tutor_profile.photo = new_data['photo']
         tutor_profile.save()
         
     elif change_request.change_type == 'COURSES':

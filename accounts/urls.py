@@ -5,7 +5,7 @@ from .views import (
     UserViewSet, StudentProfileViewSet, TutorProfileViewSet, 
     register, register_student, register_tutor, login, me, import_data,
     forgot_password, reset_password, update_profile, update_tutor_info,
-    update_tutor_courses, manage_weekly_availability,
+    update_tutor_courses, manage_weekly_availability, get_my_courses,
     get_pending_requests, approve_change_request, reject_change_request
 )
 
@@ -28,6 +28,7 @@ urlpatterns = [
     path('update-profile/', update_profile, name='update-profile'),
     path('update-tutor-info/', update_tutor_info, name='update-tutor-info'),
     path('update-courses/', update_tutor_courses, name='update-tutor-courses'),
+    path('my-courses/', get_my_courses, name='get-my-courses'),
     path('weekly-availability/', manage_weekly_availability, name='manage-weekly-availability'),
     # Manager endpoints
     path('manager/pending-requests/', get_pending_requests, name='get-pending-requests'),

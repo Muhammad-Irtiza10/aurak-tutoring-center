@@ -374,7 +374,12 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
         body: payload
       });
 
-      alert('Registration successful! Please login with your credentials.');
+      // Check if it's a pending approval (for tutors)
+      if (role === 'tutor') {
+        alert('Tutor registration request submitted! Waiting for manager approval. You will be able to login once approved.');
+      } else {
+        alert('Registration successful! Please login with your credentials.');
+      }
       onSwitchToLogin();
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');

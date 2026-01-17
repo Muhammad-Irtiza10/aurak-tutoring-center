@@ -32,10 +32,11 @@ class ChangeRequest(models.Model):
         ('PROFILE', 'Profile Information'),
         ('TUTOR_INFO', 'Tutor Information'),
         ('COURSES', 'Courses'),
-        ('AVAILABILITY', 'Weekly Availability')
+        ('AVAILABILITY', 'Weekly Availability'),
+        ('TUTOR_REGISTRATION', 'Tutor Registration'),
     ]
     
-    tutor = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'TUTOR'})
+    tutor = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'TUTOR'}, null=True, blank=True)
     change_type = models.CharField(max_length=20, choices=CHANGE_TYPE_CHOICES)
     old_data = models.JSONField(help_text="Current data before change")
     new_data = models.JSONField(help_text="Requested new data")
