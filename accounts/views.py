@@ -705,11 +705,19 @@ def approve_change_request(request, request_id):
                 end_time=time.fromisoformat(schedule['end_time'])
             )
         
-        # Auto-generate availability slots for this tutor
+        # Delete old OPEN slots (future only, preserve booked ones)
         from scheduling.models import AvailabilitySlot
         from datetime import datetime, timedelta
-        from django.utils.timezone import make_aware
+        from django.utils.timezone import make_aware, now
         
+        # Delete all future OPEN slots for this tutor (they're from the old schedule)
+        AvailabilitySlot.objects.filter(
+            tutor=tutor,
+            status='OPEN',
+            start_at__gte=now()
+        ).delete()
+        
+        # Now generate new slots based on the new schedule
         today = datetime.today().date()
         upcoming_monday = today + timedelta(days=(7 - today.weekday()))
         
@@ -722,19 +730,14 @@ def approve_change_request(request, request_id):
                 start_dt = make_aware(datetime.combine(slot_date, avail.start_time))
                 end_dt = make_aware(datetime.combine(slot_date, avail.end_time))
                 
-                # Check if this slot already exists
-                if not AvailabilitySlot.objects.filter(
+                # Create the new slot (we already deleted old OPEN ones above)
+                AvailabilitySlot.objects.create(
                     tutor=avail.tutor,
                     start_at=start_dt,
-                    end_at=end_dt
-                ).exists():
-                    AvailabilitySlot.objects.create(
-                        tutor=avail.tutor,
-                        start_at=start_dt,
-                        end_at=end_dt,
-                        status='OPEN',
-                        granularity_minutes=15
-                    )
+                    end_at=end_dt,
+                    status='OPEN',
+                    granularity_minutes=15
+                )
     
     # Mark as approved
     change_request.status = 'APPROVED'

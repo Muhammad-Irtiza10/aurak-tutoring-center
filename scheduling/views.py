@@ -114,25 +114,32 @@ class BookingViewSet(viewsets.ModelViewSet):
         
         # Send email notifications
         student_emails = [self.request.user.email]
-        additional_student_emails = []  # Separate list for display
-
+        all_student_names = [f"{self.request.user.first_name} {self.request.user.last_name}"]
+        
+        # Collect additional student users (not just emails)
+        additional_student_users = []
         if additional_students:
-            # Only add emails that exist as student accounts
             for email in additional_students:
-                if User.objects.filter(email=email, role='STUDENT').exists():
+                try:
+                    student_user = User.objects.get(email=email, role='STUDENT')
                     student_emails.append(email)
-                    additional_student_emails.append(email)
+                    all_student_names.append(f"{student_user.first_name} {student_user.last_name}")
+                    additional_student_users.append(student_user)
+                except User.DoesNotExist:
+                    pass  # Skip invalid emails
 
-        # Build group members text only if there are additional students
+        # Build group members text
         group_members_text = ""
-        if additional_student_emails:
-            group_members_text = f"\n\nGroup members: {', '.join(additional_student_emails)}"
+        if additional_student_users:
+            member_names = [f"{u.first_name} {u.last_name}" for u in additional_student_users]
+            group_members_text = f"\n\nGroup members: {', '.join(member_names)}"
 
         try:
-            # Email to all students
-            send_mail(
-                subject=f'Booking Confirmed - {course.name}',
-                message=f'''Your tutoring session has been confirmed!
+            # Email to each student individually
+            for student_email in student_emails:
+                send_mail(
+                    subject=f'Booking Confirmed - {course.name}',
+                    message=f'''Your tutoring session has been confirmed!
 
 Tutor: {tutor.first_name} {tutor.last_name}
 Course: {course.name}
@@ -143,18 +150,18 @@ Notes: {self.request.data.get('notes', 'N/A')}{group_members_text}
 
 See you there!
 AURAK Tutoring Center
-                ''',
-                from_email="noreply@aurak.tutoring",
-                recipient_list=student_emails,
-                fail_silently=True,
-            )
+                    ''',
+                    from_email="noreply@aurak.tutoring",
+                    recipient_list=[student_email],
+                    fail_silently=True,
+                )
             
             # Email to tutor
             send_mail(
                 subject=f'New Booking - {course.name}',
                 message=f'''You have a new tutoring session booked!
 
-Student(s): {', '.join(student_emails)}
+Student(s): {', '.join(all_student_names)}
 Course: {course.name}
 Date & Time: {booking.start_at.strftime('%B %d, %Y at %I:%M %p')} - {booking.end_at.strftime('%I:%M %p')}
 Duration: {int((booking.end_at - booking.start_at).total_seconds() / 60)} minutes
