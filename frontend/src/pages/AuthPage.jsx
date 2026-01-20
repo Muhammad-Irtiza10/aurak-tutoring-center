@@ -329,6 +329,11 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState({ isOpen: false, title: '', message: '', type: 'success' });
+  
+  // OTP state
+  const [showOtpScreen, setShowOtpScreen] = useState(false);
+  const [otp, setOtp] = useState('');
+  const [registeredEmail, setRegisteredEmail] = useState('');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -370,36 +375,151 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
         if (formData.photo) payload.photo = formData.photo;
       }
 
-      await request(endpoint, {
+      const response = await request(endpoint, {
         method: "POST",
         body: payload
       });
 
-      // Check if it's a pending approval (for tutors)
-      if (role === 'tutor') {
-        setAlert({
-          isOpen: true,
-          title: 'Registration Submitted',
-          message: 'Tutor registration request submitted! Waiting for manager approval. You will be able to login once approved.',
-          type: 'success'
-        });
-        setTimeout(() => onSwitchToLogin(), 2000);
-      } else {
-        setAlert({
-          isOpen: true,
-          title: 'Registration Successful',
-          message: 'Please login with your credentials.',
-          type: 'success'
-        });
-        setTimeout(() => onSwitchToLogin(), 2000);
-      }
+      // OTP sent - show OTP screen
+      setRegisteredEmail(formData.email);
+      setShowOtpScreen(true);
+      setAlert({
+        isOpen: true,
+        title: 'OTP Sent',
+        message: response.message || 'Please check your email for the verification code.',
+        type: 'success'
+      });
+      
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
+  
+  const handleOtpSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
+    try {
+      const endpoint = role === 'student'
+        ? "/api/accounts/verify-otp/student/"
+        : "/api/accounts/verify-otp/tutor/";
+
+      const response = await request(endpoint, {
+        method: "POST",
+        body: {
+          email: registeredEmail,
+          otp: otp
+        }
+      });
+
+      // Success - different handling for student vs tutor
+      if (role === 'student') {
+        // Student gets JWT tokens immediately
+        localStorage.setItem('jwt', response.access);
+        localStorage.setItem('refresh', response.refresh);
+        localStorage.setItem('user', JSON.stringify(response.user));
+        
+        setAlert({
+          isOpen: true,
+          title: 'Registration Successful',
+          message: 'Welcome! Redirecting to home...',
+          type: 'success'
+        });
+        setTimeout(() => navigate('/home'), 2000);
+      } else {
+        // Tutor needs manager approval
+        setAlert({
+          isOpen: true,
+          title: 'Registration Submitted',
+          message: response.message || 'Your registration is pending manager approval. You will be able to login once approved.',
+          type: 'success'
+        });
+        setTimeout(() => onSwitchToLogin(), 2000);
+      }
+      
+    } catch (err) {
+      setError(err.message || 'OTP verification failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // If OTP screen should be shown
+  if (showOtpScreen) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 20 }}
+      >
+        <AlertModal
+          isOpen={alert.isOpen}
+          onClose={() => setAlert({ ...alert, isOpen: false })}
+          title={alert.title}
+          message={alert.message}
+          type={alert.type}
+        />
+        
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+          Verify Your Email
+        </h2>
+        
+        <p className="text-gray-600 dark:text-gray-400 mb-6">
+          We've sent a 6-digit verification code to <span className="font-semibold">{registeredEmail}</span>
+        </p>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleOtpSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Enter 6-Digit Code
+            </label>
+            <input
+              type="text"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white text-center text-2xl tracking-widest"
+              placeholder="000000"
+              maxLength="6"
+              required
+            />
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              Code expires in 10 minutes
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || otp.length !== 6}
+            className={cls(
+              "w-full py-3 rounded-xl font-semibold text-white transition-all",
+              role === 'student' ? "bg-blue-600 hover:bg-blue-700" : "bg-amber-600 hover:bg-amber-700",
+              (loading || otp.length !== 6) && "opacity-50 cursor-not-allowed"
+            )}
+          >
+            {loading ? 'Verifying...' : 'Verify Code'}
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => setShowOtpScreen(false)}
+            className="w-full py-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+          >
+            ← Back to registration
+          </button>
+        </form>
+      </motion.div>
+    );
+  }
+  
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}

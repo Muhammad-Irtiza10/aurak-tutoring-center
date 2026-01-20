@@ -8,7 +8,7 @@ from .views import (
     update_tutor_courses, manage_weekly_availability, get_my_courses,
     get_pending_requests, approve_change_request, reject_change_request,
     upload_profile_picture, manager_analytics, tutor_analytics, reset_analytics,
-    generate_slots
+    generate_slots, verify_student_otp, verify_tutor_otp
 )
 
 router = DefaultRouter()
@@ -21,6 +21,8 @@ urlpatterns = [
     path('register/', register, name='register'),  # Legacy
     path('register/student/', register_student, name='register-student'),
     path('register/tutor/', register_tutor, name='register-tutor'),
+    path('verify-otp/student/', verify_student_otp, name='verify-student-otp'),
+    path('verify-otp/tutor/', verify_tutor_otp, name='verify-tutor-otp'),
     path('login/', login, name='login'),  # Custom email-based login
     path('me/', me, name='me'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

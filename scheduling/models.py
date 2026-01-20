@@ -53,6 +53,7 @@ class Booking(models.Model):
     status = models.CharField(max_length=24, choices=STATUS, default='CONFIRMED')
     cancel_reason = models.TextField(blank=True)
     additional_students = models.JSONField(default=list, blank=True, help_text="List of additional student email addresses")
+    reminder_sent = models.BooleanField(default=False, help_text="Whether 1-hour reminder email was sent")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

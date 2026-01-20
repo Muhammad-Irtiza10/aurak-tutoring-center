@@ -21,6 +21,24 @@ class TutorProfile(models.Model):
     rating_count = models.PositiveIntegerField(default=0)
 
 
+class PendingRegistration(models.Model):
+    """Model to store temporary registration data with OTP for email verification"""
+    ROLE_CHOICES = [('STUDENT', 'Student'), ('TUTOR', 'Tutor')]
+    
+    email = models.EmailField(unique=True)
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES)
+    registration_data = models.JSONField(help_text="Temporary storage for registration form data")
+    otp = models.CharField(max_length=6)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(help_text="OTP expiration time (10 minutes from creation)")
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.email} ({self.role}) - OTP: {self.otp}"
+
+
 class ChangeRequest(models.Model):
     """Model to store pending profile/course/availability change requests from tutors"""
     STATUS_CHOICES = [

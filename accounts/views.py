@@ -36,35 +36,240 @@ class TutorProfileViewSet(viewsets.ModelViewSet):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_student(request):
-    """Register a new student with all required fields"""
+    """Register a new student - Step 1: Send OTP to email"""
+    from .models import PendingRegistration
+    from datetime import timedelta
+    from django.utils import timezone
+    import random
+    
     serializer = StudentRegistrationSerializer(data=request.data)
-    if serializer.is_valid():
-        user = serializer.save()
-        return Response({
-            "user": UserSerializer(user).data,
-            "message": "Student registered successfully. Please login."
-        }, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    # Check if email already exists in User model
+    email = serializer.validated_data['email']
+    if User.objects.filter(email=email).exists():
+        return Response({"email": ["User with this email already exists."]}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    # Generate 6-digit OTP
+    otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+    
+    # Store registration data temporarily (remove password2, keep password for later)
+    registration_data = serializer.validated_data.copy()
+    registration_data.pop('password2', None)
+    
+    # Delete any existing pending registration for this email
+    PendingRegistration.objects.filter(email=email).delete()
+    
+    # Create pending registration with 10-minute expiration
+    expires_at = timezone.now() + timedelta(minutes=10)
+    PendingRegistration.objects.create(
+        email=email,
+        role='STUDENT',
+        registration_data=registration_data,
+        otp=otp,
+        expires_at=expires_at
+    )
+    
+    # Send OTP email
+    try:
+        send_mail(
+            subject='Verify Your Email - AURAK Tutoring Center',
+            message=f'''Welcome to AURAK Tutoring Center!
+
+Your verification code is: {otp}
+
+This code will expire in 10 minutes.
+
+If you didn't request this, please ignore this email.
+
+AURAK Tutoring Center
+            ''',
+            from_email="noreply@aurak.tutoring",
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception as e:
+        return Response({"error": "Failed to send OTP email. Please try again."}, 
+                       status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    return Response({
+        "message": "OTP sent to your email. Please verify to complete registration.",
+        "email": email
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def verify_student_otp(request):
+    """Verify OTP and create student account"""
+    from .models import PendingRegistration
+    from django.utils import timezone
+    
+    email = request.data.get('email')
+    otp = request.data.get('otp')
+    
+    if not email or not otp:
+        return Response({"error": "Email and OTP are required."}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        pending = PendingRegistration.objects.get(email=email, role='STUDENT')
+    except PendingRegistration.DoesNotExist:
+        return Response({"error": "No pending registration found for this email."}, 
+                       status=status.HTTP_404_NOT_FOUND)
+    
+    # Check if OTP expired
+    if timezone.now() > pending.expires_at:
+        pending.delete()
+        return Response({"error": "OTP has expired. Please register again."}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    # Check if OTP matches
+    if pending.otp != otp:
+        return Response({"error": "Invalid OTP. Please try again."}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    # OTP is valid - create the user account
+    registration_data = pending.registration_data
+    
+    # Create user
+    user = User.objects.create_user(
+        username=registration_data['username'],
+        email=registration_data['email'],
+        password=registration_data['password'],
+        first_name=registration_data['first_name'],
+        last_name=registration_data['last_name'],
+        role='STUDENT',
+        gender=registration_data.get('gender', ''),
+        phone=registration_data.get('phone', '')
+    )
+    
+    # Create student profile
+    StudentProfile.objects.create(
+        user=user,
+        major=registration_data.get('major', '')
+    )
+    
+    # Delete pending registration
+    pending.delete()
+    
+    # Generate JWT tokens
+    refresh = RefreshToken.for_user(user)
+    
+    return Response({
+        "user": UserSerializer(user).data,
+        "message": "Student registered successfully!",
+        "access": str(refresh.access_token),
+        "refresh": str(refresh)
+    }, status=status.HTTP_201_CREATED)
 
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_tutor(request):
-    """Register a new tutor - Creates approval request for manager"""
-    from .models import ChangeRequest
+    """Register a new tutor - Step 1: Send OTP to email"""
+    from .models import PendingRegistration
     from .serializers import TutorRegistrationSerializer
+    from datetime import timedelta
+    from django.utils import timezone
+    import random
     
     # Validate the data
     serializer = TutorRegistrationSerializer(data=request.data)
     if not serializer.is_valid():
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
-    # Store registration data as a change request
+    # Check if email already exists in User model
+    email = serializer.validated_data['email']
+    if User.objects.filter(email=email).exists():
+        return Response({"email": ["User with this email already exists."]}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    # Generate 6-digit OTP
+    otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+    
+    # Store registration data temporarily (remove password2, keep password for later)
     registration_data = serializer.validated_data.copy()
-    # Remove password2 as it's not needed in storage
     registration_data.pop('password2', None)
-    # Store password as plain text temporarily (will be hashed on approval)
-    # Note: This is stored securely in the database
+    
+    # Delete any existing pending registration for this email
+    PendingRegistration.objects.filter(email=email).delete()
+    
+    # Create pending registration with 10-minute expiration
+    expires_at = timezone.now() + timedelta(minutes=10)
+    PendingRegistration.objects.create(
+        email=email,
+        role='TUTOR',
+        registration_data=registration_data,
+        otp=otp,
+        expires_at=expires_at
+    )
+    
+    # Send OTP email
+    try:
+        send_mail(
+            subject='Verify Your Email - AURAK Tutoring Center',
+            message=f'''Welcome to AURAK Tutoring Center!
+
+Your verification code is: {otp}
+
+This code will expire in 10 minutes.
+
+After verification, your tutor account will be pending manager approval.
+
+If you didn't request this, please ignore this email.
+
+AURAK Tutoring Center
+            ''',
+            from_email="noreply@aurak.tutoring",
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception as e:
+        return Response({"error": "Failed to send OTP email. Please try again."}, 
+                       status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    return Response({
+        "message": "OTP sent to your email. Please verify to submit registration for approval.",
+        "email": email
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def verify_tutor_otp(request):
+    """Verify OTP and create tutor registration request for manager approval"""
+    from .models import PendingRegistration, ChangeRequest
+    from django.utils import timezone
+    
+    email = request.data.get('email')
+    otp = request.data.get('otp')
+    
+    if not email or not otp:
+        return Response({"error": "Email and OTP are required."}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        pending = PendingRegistration.objects.get(email=email, role='TUTOR')
+    except PendingRegistration.DoesNotExist:
+        return Response({"error": "No pending registration found for this email."}, 
+                       status=status.HTTP_404_NOT_FOUND)
+    
+    # Check if OTP expired
+    if timezone.now() > pending.expires_at:
+        pending.delete()
+        return Response({"error": "OTP has expired. Please register again."}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    # Check if OTP matches
+    if pending.otp != otp:
+        return Response({"error": "Invalid OTP. Please try again."}, 
+                       status=status.HTTP_400_BAD_REQUEST)
+    
+    # OTP is valid - create change request for manager approval
+    registration_data = pending.registration_data
     
     ChangeRequest.objects.create(
         tutor=None,  # No tutor yet
@@ -73,11 +278,13 @@ def register_tutor(request):
         new_data=registration_data
     )
     
+    # Delete pending registration
+    pending.delete()
+    
     return Response({
-        "message": "Tutor registration request submitted successfully. Waiting for manager approval.",
+        "message": "Email verified! Your tutor registration is now pending manager approval.",
         "pending": True
     }, status=status.HTTP_200_OK)
-
 
 
 @api_view(['POST'])
@@ -745,6 +952,57 @@ def approve_change_request(request, request_id):
     change_request.reviewed_by = user
     change_request.save()
     
+    # Send approval email to tutor
+    try:
+        # Get tutor email (for TUTOR_REGISTRATION, user was just created)
+        tutor_email = tutor.email if tutor else new_data.get('email')
+        tutor_name = f"{tutor.first_name} {tutor.last_name}" if tutor else f"{new_data.get('first_name', '')} {new_data.get('last_name', '')}"
+        
+        # Customize message based on change type
+        change_type_display = {
+            'TUTOR_REGISTRATION': 'Tutor Registration',
+            'PROFILE': 'Profile Information Update',
+            'TUTOR_INFO': 'Tutor Information Update',
+            'COURSES': 'Course Selection Update',
+            'AVAILABILITY': 'Weekly Availability Update'
+        }.get(change_request.change_type, 'Change Request')
+        
+        if change_request.change_type == 'TUTOR_REGISTRATION':
+            email_message = f'''Congratulations {tutor_name}!
+
+Your tutor registration has been approved by the manager.
+
+You can now log in to your account and start offering tutoring sessions.
+
+Email: {tutor_email}
+
+Welcome to the AURAK Tutoring Center team!
+
+AURAK Tutoring Center
+            '''
+        else:
+            email_message = f'''Hello {tutor_name},
+
+Your {change_type_display} request has been approved by the manager.
+
+The changes are now active in your profile.
+
+Thank you for keeping your information up to date.
+
+AURAK Tutoring Center
+            '''
+        
+        send_mail(
+            subject=f'Request Approved - {change_type_display}',
+            message=email_message,
+            from_email="noreply@aurak.tutoring",
+            recipient_list=[tutor_email],
+            fail_silently=True,
+        )
+    except Exception as e:
+        # Don't fail the approval if email fails
+        pass
+    
     return Response({
         'message': 'Change request approved, changes applied, and availability slots auto-generated successfully'
     }, status=status.HTTP_200_OK)
@@ -775,6 +1033,51 @@ def reject_change_request(request, request_id):
     change_request.reviewed_by = user
     change_request.rejection_reason = rejection_reason
     change_request.save()
+    
+    # Send rejection email to tutor
+    try:
+        # Get tutor email and name
+        tutor = change_request.tutor
+        new_data = change_request.new_data
+        
+        if tutor:
+            tutor_email = tutor.email
+            tutor_name = f"{tutor.first_name} {tutor.last_name}"
+        else:
+            # For TUTOR_REGISTRATION rejection
+            tutor_email = new_data.get('email')
+            tutor_name = f"{new_data.get('first_name', '')} {new_data.get('last_name', '')}"
+        
+        # Customize message based on change type
+        change_type_display = {
+            'TUTOR_REGISTRATION': 'Tutor Registration',
+            'PROFILE': 'Profile Information Update',
+            'TUTOR_INFO': 'Tutor Information Update',
+            'COURSES': 'Course Selection Update',
+            'AVAILABILITY': 'Weekly Availability Update'
+        }.get(change_request.change_type, 'Change Request')
+        
+        reason_text = f"\n\nReason: {rejection_reason}" if rejection_reason else ""
+        
+        email_message = f'''Hello {tutor_name},
+
+Unfortunately, your {change_type_display} request has been rejected by the manager.{reason_text}
+
+If you have any questions or would like to submit a new request, please contact the tutoring center manager.
+
+AURAK Tutoring Center
+        '''
+        
+        send_mail(
+            subject=f'Request Rejected - {change_type_display}',
+            message=email_message,
+            from_email="noreply@aurak.tutoring",
+            recipient_list=[tutor_email],
+            fail_silently=True,
+        )
+    except Exception as e:
+        # Don't fail the rejection if email fails
+        pass
     
     return Response({
         'message': 'Change request rejected successfully'
