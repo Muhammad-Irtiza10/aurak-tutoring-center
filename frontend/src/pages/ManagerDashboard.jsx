@@ -119,6 +119,9 @@ export default function ManagerDashboard() {
   const [selectedTutor, setSelectedTutor] = useState(null);
   const [tutorAnalytics, setTutorAnalytics] = useState(null);
   const [loadingTutorStats, setLoadingTutorStats] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentAnalytics, setStudentAnalytics] = useState(null);
+  const [loadingStudentStats, setLoadingStudentStats] = useState(false);
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {} });
   const [promptModal, setPromptModal] = useState({ isOpen: false, title: '', message: '', onSubmit: () => {} });
 
@@ -132,6 +135,12 @@ export default function ManagerDashboard() {
       fetchTutorAnalytics(selectedTutor);
     }
   }, [selectedTutor]);
+
+  useEffect(() => {
+    if (selectedStudent) {
+      fetchStudentAnalytics(selectedStudent);
+    }
+  }, [selectedStudent]);
 
   const fetchAnalytics = async () => {
     try {
@@ -159,7 +168,7 @@ export default function ManagerDashboard() {
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/${tutorId}/`, {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/tutor/${tutorId}/`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -168,11 +177,40 @@ export default function ManagerDashboard() {
       if (response.ok) {
         const data = await response.json();
         setTutorAnalytics(data);
+      } else {
+        setTutorAnalytics(null);
       }
     } catch (err) {
       console.error('Failed to fetch tutor analytics:', err);
+      setTutorAnalytics(null);
     } finally {
       setLoadingTutorStats(false);
+    }
+  };
+
+  const fetchStudentAnalytics = async (studentId) => {
+    setLoadingStudentStats(true);
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/student/${studentId}/`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setStudentAnalytics(data);
+      } else {
+        setStudentAnalytics(null);
+      }
+    } catch (err) {
+      console.error('Failed to fetch student analytics:', err);
+      setStudentAnalytics(null);
+    } finally {
+      setLoadingStudentStats(false);
     }
   };
 
@@ -556,6 +594,145 @@ export default function ManagerDashboard() {
     
     // Save
     doc.save(`AURAK_${tutorAnalytics.tutor_info.name.replace(' ', '_')}_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+  };
+
+  const generateStudentReport = () => {
+    if (!studentAnalytics) return;
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    
+    // Header
+    doc.setFillColor(59, 130, 246);
+    doc.rect(0, 0, pageWidth, 40, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.text('AURAK Tutoring Center', pageWidth / 2, 20, { align: 'center' });
+    doc.setFontSize(14);
+    doc.text('Student Activity Report', pageWidth / 2, 30, { align: 'center' });
+    
+    doc.setFontSize(10);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth / 2, 36, { align: 'center' });
+    
+    // Student Info
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(16);
+    doc.text('Student Information', 14, 55);
+    
+    doc.setFontSize(11);
+    let yPos = 65;
+    
+    doc.setFont(undefined, 'bold');
+    doc.text('Name:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.student_info.name, 50, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Email:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.student_info.email, 50, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Major:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.student_info.major || 'N/A', 50, yPos);
+    
+    // Stats Section
+    yPos += 15;
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Monthly Statistics', 14, yPos);
+    
+    yPos += 10;
+    doc.setFontSize(11);
+    
+    doc.setFont(undefined, 'bold');
+    doc.text('Total Bookings:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.stats.total_bookings.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Completed:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.stats.completed.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Cancelled by Student:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.stats.cancelled_by_student.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Cancelled by Tutor:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(studentAnalytics.stats.cancelled_by_tutor.toString(), 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Attendance Rate:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`${studentAnalytics.stats.attendance_rate}%`, 70, yPos);
+    
+    // Most Booked Courses
+    if (studentAnalytics.course_breakdown.length > 0) {
+      yPos += 15;
+      doc.setFontSize(16);
+      doc.setFont(undefined, 'bold');
+      doc.text('Most Booked Courses', 14, yPos);
+      
+      yPos += 10;
+      doc.setFontSize(10);
+      
+      studentAnalytics.course_breakdown.forEach((course, index) => {
+        if (yPos > pageHeight - 60) return; // Avoid overflow
+        
+        doc.setFont(undefined, 'bold');
+        doc.text(`${index + 1}. ${course.course_name}`, 14, yPos);
+        doc.setFont(undefined, 'normal');
+        doc.text(`${course.count} session${course.count > 1 ? 's' : ''}`, 140, yPos);
+        
+        yPos += 7;
+      });
+    }
+    
+    // Recent Reviews
+    if (studentAnalytics.recent_reviews.length > 0) {
+      yPos += 15;
+      doc.setFontSize(16);
+      doc.setFont(undefined, 'bold');
+      doc.text('Recent Reviews Written', 14, yPos);
+      
+      yPos += 10;
+      doc.setFontSize(10);
+      
+      studentAnalytics.recent_reviews.slice(0, 5).forEach((review, index) => {
+        if (yPos > pageHeight - 30) return; // Avoid overflow
+        
+        doc.setFont(undefined, 'bold');
+        doc.text(`Tutor: ${review.booking__tutor__first_name} ${review.booking__tutor__last_name}`, 14, yPos);
+        doc.setFont(undefined, 'normal');
+        doc.text(`${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`, 100, yPos);
+        
+        yPos += 6;
+        const comment = review.comment || 'No comment';
+        const splitComment = doc.splitTextToSize(comment, pageWidth - 28);
+        doc.text(splitComment.slice(0, 2), 14, yPos);
+        yPos += splitComment.slice(0, 2).length * 5 + 8;
+      });
+    }
+    
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 150);
+    doc.text('AURAK Tutoring Center - Confidential', pageWidth / 2, pageHeight - 10, { align: 'center' });
+    
+    // Save
+    doc.save(`AURAK_Student_${studentAnalytics.student_info.name.replace(' ', '_')}_Report_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   const formatChangeType = (type) => {
@@ -965,7 +1142,7 @@ export default function ManagerDashboard() {
                     className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Select a tutor...</option>
-                    {analytics.tutors_list.map(tutor => (
+                    {analytics.tutors_list && analytics.tutors_list.map(tutor => (
                       <option key={tutor.id} value={tutor.id}>
                         {tutor.first_name} {tutor.last_name}
                       </option>
@@ -1080,6 +1257,155 @@ export default function ManagerDashboard() {
                   <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600 dark:text-gray-400">
                     Select a tutor to view their detailed analytics
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Individual Student Analytics Section */}
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Individual Student Analytics
+                </h3>
+                <div className="flex items-center gap-4">
+                  <select
+                    value={selectedStudent || ''}
+                    onChange={(e) => setSelectedStudent(e.target.value || null)}
+                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500"
+                  >
+                    <option value="">Select a student...</option>
+                    {analytics.students_list && analytics.students_list.map(student => (
+                      <option key={student.id} value={student.id}>
+                        {student.first_name} {student.last_name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={generateStudentReport}
+                    disabled={!selectedStudent}
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Generate Report
+                  </button>
+                </div>
+              </div>
+
+              {loadingStudentStats && (
+                <div className="text-center py-8">
+                  <p className="text-gray-600 dark:text-gray-400">Loading student stats...</p>
+                </div>
+              )}
+
+              {studentAnalytics && !loadingStudentStats && (
+                <div className="space-y-6">
+                  {/* Student Stats Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg p-4">
+                      <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">Total Bookings</p>
+                      <p className="text-2xl font-bold text-blue-900 dark:text-blue-100 mt-1">
+                        {studentAnalytics.stats.total_bookings}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg p-4">
+                      <p className="text-sm text-green-700 dark:text-green-300 font-medium">Completed</p>
+                      <p className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">
+                        {studentAnalytics.stats.completed}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900 dark:to-red-800 rounded-lg p-4">
+                      <p className="text-sm text-red-700 dark:text-red-300 font-medium">Cancelled</p>
+                      <p className="text-2xl font-bold text-red-900 dark:text-red-100 mt-1">
+                        {studentAnalytics.stats.total_cancelled}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg p-4">
+                      <p className="text-sm text-purple-700 dark:text-purple-300 font-medium">Attendance Rate</p>
+                      <p className="text-2xl font-bold text-purple-900 dark:text-purple-100 mt-1">
+                        {studentAnalytics.stats.attendance_rate}%
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Daily Bookings Chart */}
+                  <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                    <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-4">
+                      Daily Bookings (Current Month)
+                    </h4>
+                    <ResponsiveContainer width="100%" height={250}>
+                      <LineChart data={studentAnalytics.daily_bookings}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="date" stroke="#6b7280" tickFormatter={(date) => new Date(date).getDate()} />
+                        <YAxis stroke="#6b7280" />
+                        <Tooltip 
+                          labelFormatter={(date) => new Date(date).toLocaleDateString()}
+                          contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '0.5rem' }}
+                        />
+                        <Line type="monotone" dataKey="count" stroke="#10b981" strokeWidth={2} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  {/* Course Breakdown */}
+                  {studentAnalytics.course_breakdown && studentAnalytics.course_breakdown.length > 0 && (
+                    <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                      <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-4">
+                        Most Booked Courses
+                      </h4>
+                      <div className="space-y-2">
+                        {studentAnalytics.course_breakdown.map((course, index) => (
+                          <div key={index} className="flex justify-between items-center">
+                            <span className="text-sm text-gray-700 dark:text-gray-300">{course.course__name}</span>
+                            <span className="text-sm font-semibold text-gray-900 dark:text-white">{course.count} sessions</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Recent Reviews Written */}
+                  {studentAnalytics.recent_reviews && studentAnalytics.recent_reviews.length > 0 && (
+                    <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                      <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-4">
+                        Recent Reviews Written
+                      </h4>
+                      <div className="space-y-3">
+                        {studentAnalytics.recent_reviews.map((review, index) => (
+                          <div key={index} className="bg-white dark:bg-gray-800 rounded-lg p-3">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="font-medium text-gray-900 dark:text-white">
+                                  {review.tutor__first_name} {review.tutor__last_name}
+                                </p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">
+                                  {review.booking__course__name}
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                                  {new Date(review.created_at).toLocaleDateString()}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span className="text-yellow-500">{'★'.repeat(review.rating)}</span>
+                                <span className="text-gray-300 dark:text-gray-600">{'☆'.repeat(5 - review.rating)}</span>
+                              </div>
+                            </div>
+                            <p className="text-gray-700 dark:text-gray-300 text-sm">
+                              {review.comment || 'No comment provided'}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!selectedStudent && !loadingStudentStats && (
+                <div className="text-center py-12">
+                  <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Select a student to view their detailed analytics
                   </p>
                 </div>
               )}

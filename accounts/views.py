@@ -1200,6 +1200,11 @@ def manager_analytics(request):
         'id', 'first_name', 'last_name', 'email'
     ).order_by('first_name')
     
+    # All students list for dropdown
+    students = User.objects.filter(role='STUDENT').values(
+        'id', 'first_name', 'last_name', 'email'
+    ).order_by('first_name')
+    
     return Response({
         'overall_stats': {
             'total_sessions': total_sessions,
@@ -1212,7 +1217,8 @@ def manager_analytics(request):
         },
         'top_tutors': list(top_tutors),
         'daily_bookings': daily_bookings,
-        'tutors_list': list(tutors)
+        'tutors_list': list(tutors),
+        'students_list': list(students)
     }, status=status.HTTP_200_OK)
 
 
@@ -1293,6 +1299,95 @@ def tutor_analytics(request, tutor_id):
         },
         'daily_bookings': daily_bookings,
         'recent_reviews': list(reviews)
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def student_analytics(request, student_id):
+    """Get analytics for a specific student"""
+    user = request.user
+    
+    if user.role != 'MANAGER':
+        return Response({'error': 'Only managers can access analytics'}, status=status.HTTP_403_FORBIDDEN)
+    
+    from scheduling.models import Booking
+    from reviews.models import Review
+    from django.db.models import Count
+    from django.utils import timezone
+    from datetime import timedelta
+    
+    try:
+        student = User.objects.get(id=student_id, role='STUDENT')
+    except User.DoesNotExist:
+        return Response({'error': 'Student not found'}, status=status.HTTP_404_NOT_FOUND)
+    
+    # Get current month start for daily chart
+    now = timezone.now()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    month_end = (month_start + timedelta(days=32)).replace(day=1) - timedelta(seconds=1)
+    
+    # Student stats for ALL TIME
+    total_bookings = Booking.objects.filter(student=student).count()
+    completed = Booking.objects.filter(student=student, status='COMPLETED').count()
+    cancelled_by_student = Booking.objects.filter(student=student, status='CANCELED_BY_STUDENT').count()
+    cancelled_by_tutor = Booking.objects.filter(student=student, status='CANCELED_BY_TUTOR').count()
+    total_cancelled = cancelled_by_student + cancelled_by_tutor
+    confirmed = Booking.objects.filter(student=student, status='CONFIRMED').count()
+    
+    # Unique tutors (all time)
+    unique_tutors = Booking.objects.filter(student=student).values('tutor').distinct().count()
+    
+    # Unique courses (all time)
+    unique_courses = Booking.objects.filter(student=student).values('course').distinct().count()
+    
+    # Reviews written by this student
+    reviews_written = Review.objects.filter(booking__student=student).select_related('tutor', 'booking__course').values(
+        'rating', 'comment', 'created_at',
+        'tutor__first_name', 'tutor__last_name', 'booking__course__name'
+    ).order_by('-created_at')[:10]
+    
+    # Daily bookings for student (current month)
+    daily_bookings = []
+    for day in range(1, now.day + 1):
+        day_start = month_start.replace(day=day)
+        day_end = day_start + timedelta(days=1)
+        count = Booking.objects.filter(
+            student=student,
+            start_at__gte=day_start,
+            start_at__lt=day_end
+        ).count()
+        daily_bookings.append({
+            'date': day_start.strftime('%Y-%m-%d'),
+            'count': count
+        })
+    
+    # Most booked courses
+    course_stats = Booking.objects.filter(student=student).values(
+        'course__name'
+    ).annotate(count=Count('id')).order_by('-count')[:5]
+    
+    return Response({
+        'student_info': {
+            'id': student.id,
+            'name': f"{student.first_name} {student.last_name}",
+            'email': student.email,
+            'major': getattr(student.studentprofile, 'major', 'N/A')
+        },
+        'stats': {
+            'total_bookings': total_bookings,
+            'completed': completed,
+            'cancelled_by_student': cancelled_by_student,
+            'cancelled_by_tutor': cancelled_by_tutor,
+            'total_cancelled': total_cancelled,
+            'confirmed': confirmed,
+            'unique_tutors': unique_tutors,
+            'unique_courses': unique_courses,
+            'attendance_rate': round((completed / total_bookings * 100) if total_bookings > 0 else 0, 1)
+        },
+        'daily_bookings': daily_bookings,
+        'course_breakdown': list(course_stats),
+        'recent_reviews': list(reviews_written)
     }, status=status.HTTP_200_OK)
 
 
