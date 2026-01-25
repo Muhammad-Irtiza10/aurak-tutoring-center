@@ -276,6 +276,11 @@ const realApi = {
       method: "POST"
     });
   },
+  async blockSlot(slotId) {
+    return request(`/api/scheduling/slots/${slotId}/block/`, {
+      method: "POST"
+    });
+  },
 
   async reviews(params = {}) {
     const q = new URLSearchParams(params).toString();
@@ -462,6 +467,8 @@ const Shell = ({ children }) => {
   const nav = useNavigate();
   const location = useLocation();
   const isAuthPage = location.pathname === '/';
+  const isManagerPage = location.pathname.startsWith('/manager');
+
 
 
   useEffect(() => {
@@ -495,7 +502,7 @@ const logout = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-aurak-dark dark:text-slate-100 transition-colors">
       {/* Hide header on auth page */}
-      {!isAuthPage && (
+      {!isAuthPage && !isManagerPage && (
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-aurak-dark/60 backdrop-blur border-b border-black/5 dark:border-white/10">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
           <Link to="/home" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
@@ -535,9 +542,32 @@ const logout = () => {
         </div>
       </header>
       )}
+      
+      {/* Manager header - only logo and theme toggle */}
+      {isManagerPage && (
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-aurak-dark/60 backdrop-blur border-b border-black/5 dark:border-white/10">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
+          <div className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <img src="/aurak-logo.png" className="h-6 w-6 rounded-full ring-1 ring-aurak-gold/40" alt="AURAK"/>
+            <span>AURAK Tutoring</span>
+          </div>
+
+          <nav className="ml-auto flex items-center gap-1">
+            {/* theme toggle */}
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="px-2.5 py-1.5 rounded-xl border text-xs hover:bg-black/5 dark:hover:bg-white/5"
+              title="Toggle dark mode"
+            >
+              {theme === "dark" ? "Light" : "Dark"}
+            </button>
+          </nav>
+        </div>
+      </header>
+      )}
 
       <main className={isAuthPage ? "" : "max-w-6xl mx-auto px-4 py-8"}>{children}</main>
-      {!isAuthPage && (
+      {!isAuthPage && !isManagerPage && (
       <footer className="max-w-6xl mx-auto px-4 pb-12 text-sm text-slate-500 dark:text-slate-400">
         © {new Date().getFullYear()} AURAK Tutoring Center
       </footer>
@@ -1125,6 +1155,8 @@ function TutorDashboard() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [isTutorCancelling, setIsTutorCancelling] = useState(false);
+  const [blockSlotModalOpen, setBlockSlotModalOpen] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState(null);
 
   useEffect(() => {
     // First get current user info
@@ -1263,6 +1295,34 @@ function TutorDashboard() {
     } catch (error) {
       console.error('Failed to cancel booking:', error);
       alert('Failed to cancel booking. Please try again.');
+    }
+  };
+
+  const openBlockSlotModal = (slot) => {
+    setSelectedSlot(slot);
+    setBlockSlotModalOpen(true);
+  };
+
+  const closeBlockSlotModal = () => {
+    setBlockSlotModalOpen(false);
+    setSelectedSlot(null);
+  };
+
+  const handleBlockSlot = async () => {
+    try {
+      await api.blockSlot(selectedSlot.id);
+      alert('Time slot blocked successfully. Students can no longer book this time.');
+      
+      // Refresh slots to remove the blocked one
+      if (me) {
+        const updatedSlots = await api.availability(me.id, {});
+        setSlots(updatedSlots);
+      }
+      
+      closeBlockSlotModal();
+    } catch (error) {
+      console.error('Failed to block slot:', error);
+      alert('Failed to block time slot. Please try again.');
     }
   };
 
@@ -1415,8 +1475,9 @@ function TutorDashboard() {
                             return (
                               <div 
                                 key={`slot-${idx}`} 
-                                className="flex-1 p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 flex flex-col justify-center"
-                                title={courses}
+                                onClick={() => openBlockSlotModal(slot)}
+                                className="flex-1 p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 flex flex-col justify-center cursor-pointer hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                                title={`${courses}\n\nClick to block this time slot`}
                               >
                                 <div className="font-medium text-sm break-words">{displayCourses}</div>
                                 <div className="text-xs mt-1 whitespace-nowrap">
@@ -1503,6 +1564,45 @@ function TutorDashboard() {
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition"
               >
                 Confirm Cancellation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Block Time Slot Modal */}
+      {blockSlotModalOpen && selectedSlot && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={closeBlockSlotModal}>
+          <div className="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Block Time Slot</h2>
+            
+            <div className="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+              <p className="text-sm text-yellow-800 dark:text-yellow-200 mb-3">
+                <strong>⚠️ Warning:</strong> Blocking this time slot will prevent students from booking it.
+              </p>
+              <div className="text-sm text-slate-700 dark:text-slate-300 space-y-1">
+                <p><strong>Date:</strong> {selectedSlot.start_at ? new Date(selectedSlot.start_at).toLocaleDateString() : 'N/A'}</p>
+                <p><strong>Time:</strong> {selectedSlot.start_at ? new Date(selectedSlot.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - {selectedSlot.end_at ? new Date(selectedSlot.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</p>
+                <p><strong>Courses:</strong> {Array.isArray(selectedSlot.courses) ? selectedSlot.courses.join(', ') : 'Available'}</p>
+              </div>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+              This action cannot be undone. If you need to make this time available again later, please contact an administrator.
+            </p>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={closeBlockSlotModal}
+                className="px-4 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleBlockSlot}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition"
+              >
+                Block Time Slot
               </button>
             </div>
           </div>

@@ -1256,6 +1256,22 @@ def tutor_analytics(request, tutor_id):
     # Unique students (all time)
     unique_students = Booking.objects.filter(tutor=tutor).values('student').distinct().count()
     
+    # Calculate total teaching hours (sum of slot durations where tutor had at least one COMPLETED booking)
+    from scheduling.models import AvailabilitySlot
+    from datetime import timedelta
+    
+    # Get all slots that have at least one COMPLETED booking
+    booked_slots = AvailabilitySlot.objects.filter(
+        tutor=tutor,
+        booking__status='COMPLETED'
+    ).distinct()
+    
+    total_teaching_minutes = 0
+    for slot in booked_slots:
+        duration = (slot.end_at - slot.start_at).total_seconds() / 60
+        total_teaching_minutes += duration
+    total_teaching_hours = round(total_teaching_minutes / 60, 2)
+    
     # Reviews - Fix the field reference to use booking__student
     reviews = Review.objects.filter(tutor=tutor).select_related('booking__student').values(
         'rating', 'comment', 'created_at', 
@@ -1295,7 +1311,8 @@ def tutor_analytics(request, tutor_id):
             'confirmed': confirmed,
             'unique_students': unique_students,
             'avg_rating': float(avg_rating),
-            'completion_rate': round((completed / total_bookings * 100) if total_bookings > 0 else 0, 1)
+            'completion_rate': round((completed / total_bookings * 100) if total_bookings > 0 else 0, 1),
+            'total_teaching_hours': total_teaching_hours
         },
         'daily_bookings': daily_bookings,
         'recent_reviews': list(reviews)
@@ -1341,6 +1358,15 @@ def student_analytics(request, student_id):
     # Unique courses (all time)
     unique_courses = Booking.objects.filter(student=student).values('course').distinct().count()
     
+    # Calculate total study hours (sum of COMPLETED booking durations only)
+    from datetime import timedelta
+    total_study_minutes = 0
+    completed_bookings = Booking.objects.filter(student=student, status='COMPLETED')
+    for booking in completed_bookings:
+        duration = (booking.end_at - booking.start_at).total_seconds() / 60
+        total_study_minutes += duration
+    total_study_hours = round(total_study_minutes / 60, 2)
+    
     # Reviews written by this student
     reviews_written = Review.objects.filter(booking__student=student).select_related('tutor', 'booking__course').values(
         'rating', 'comment', 'created_at',
@@ -1383,7 +1409,8 @@ def student_analytics(request, student_id):
             'confirmed': confirmed,
             'unique_tutors': unique_tutors,
             'unique_courses': unique_courses,
-            'attendance_rate': round((completed / total_bookings * 100) if total_bookings > 0 else 0, 1)
+            'attendance_rate': round((completed / total_bookings * 100) if total_bookings > 0 else 0, 1),
+            'total_study_hours': total_study_hours
         },
         'daily_bookings': daily_bookings,
         'course_breakdown': list(course_stats),

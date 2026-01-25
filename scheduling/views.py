@@ -32,6 +32,245 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
         if tutor_id:
             queryset = queryset.filter(tutor_id=tutor_id)
         return queryset
+    
+    @action(detail=True, methods=['post'], url_path='block')
+    def block_slot(self, request, pk=None):
+        """Allow tutor to block/cancel their own availability slot before anyone books it"""
+        slot = self.get_object()
+        
+        # Verify that the requesting user is the tutor who owns this slot
+        if request.user != slot.tutor:
+            return Response(
+                {'error': 'You can only block your own availability slots'},
+                status=http_status.HTTP_403_FORBIDDEN
+            )
+        
+        # Check if slot has any bookings
+        if Booking.objects.filter(slot=slot).exclude(status__startswith='CANCELED').exists():
+            return Response(
+                {'error': 'Cannot block a slot that already has active bookings'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Mark slot as CANCELED (blocked)
+        slot.status = 'CANCELED'
+        slot.save()
+        
+        return Response(
+            {'message': 'Availability slot blocked successfully'},
+            status=http_status.HTTP_200_OK
+        )
+    
+    @action(detail=False, methods=['post'], url_path='create-custom-slot', permission_classes=[permissions.IsAuthenticated])
+    def create_custom_slot(self, request):
+        """Allow manager to create a single custom availability slot for a specific tutor"""
+        from accounts.models import User
+        from datetime import datetime
+        
+        # Verify user is a manager
+        if request.user.role != 'MANAGER':
+            return Response(
+                {'error': 'Only managers can create custom slots'},
+                status=http_status.HTTP_403_FORBIDDEN
+            )
+        
+        tutor_id = request.data.get('tutor_id')
+        start_at = request.data.get('start_at')  # ISO format datetime string
+        end_at = request.data.get('end_at')      # ISO format datetime string
+        student_ids = request.data.get('student_ids', [])  # Optional: list of student IDs for pre-booking
+        course_id = request.data.get('course_id')  # Optional: course ID for pre-booking
+        
+        # Validate required fields
+        if not all([tutor_id, start_at, end_at]):
+            return Response(
+                {'error': 'tutor_id, start_at, and end_at are required'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # If booking students, course is required
+        if student_ids and not course_id:
+            return Response(
+                {'error': 'course_id is required when creating a booked slot with students'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Validate tutor exists and is a tutor
+        try:
+            tutor = User.objects.get(id=tutor_id, role='TUTOR')
+        except User.DoesNotExist:
+            return Response(
+                {'error': 'Tutor not found'},
+                status=http_status.HTTP_404_NOT_FOUND
+            )
+        
+        # Parse datetime strings and make them timezone-aware
+        try:
+            # Parse the datetime strings (format: YYYY-MM-DDTHH:MM:SS)
+            start_naive = datetime.fromisoformat(start_at)
+            end_naive = datetime.fromisoformat(end_at)
+            
+            # Make them timezone-aware using Django's timezone utilities
+            start_datetime = timezone.make_aware(start_naive)
+            end_datetime = timezone.make_aware(end_naive)
+        except (ValueError, AttributeError) as e:
+            return Response(
+                {'error': f'Invalid datetime format: {str(e)}. Use format YYYY-MM-DDTHH:MM:SS'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Validate times
+        if start_datetime >= end_datetime:
+            return Response(
+                {'error': 'Start time must be before end time'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        if start_datetime < timezone.now():
+            return Response(
+                {'error': 'Cannot create slots in the past'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Check for ANY existing slots (including CANCELED ones) due to unique constraint
+        # The database has a unique constraint on (tutor, start_at, end_at)
+        existing_exact = AvailabilitySlot.objects.filter(
+            tutor=tutor,
+            start_at=start_datetime,
+            end_at=end_datetime
+        ).first()
+        
+        if existing_exact:
+            if existing_exact.status == 'CANCELED':
+                # Reactivate the canceled slot instead of creating a new one
+                existing_exact.status = 'OPEN'
+                existing_exact.save()
+                
+                serializer = self.get_serializer(existing_exact)
+                return Response(
+                    {
+                        'message': f'Previously canceled slot reactivated successfully for {tutor.get_full_name()}',
+                        'slot': serializer.data
+                    },
+                    status=http_status.HTTP_200_OK
+                )
+            else:
+                return Response(
+                    {'error': 'A slot with these exact times already exists and is active.'},
+                    status=http_status.HTTP_400_BAD_REQUEST
+                )
+        
+        # Check for overlapping OPEN slots (partial overlaps)
+        overlapping = AvailabilitySlot.objects.filter(
+            tutor=tutor,
+            status='OPEN',
+            start_at__lt=end_datetime,
+            end_at__gt=start_datetime
+        )
+        
+        if overlapping.exists():
+            return Response(
+                {'error': 'This time slot overlaps with an existing open availability slot'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Create the slot
+        try:
+            slot = AvailabilitySlot.objects.create(
+                tutor=tutor,
+                start_at=start_datetime,
+                end_at=end_datetime,
+                status='OPEN',
+                granularity_minutes=15
+            )
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to create slot: {str(e)}'},
+                status=http_status.HTTP_400_BAD_REQUEST
+            )
+        
+        # If student(s) provided, create booking(s)
+        created_bookings = []
+        if student_ids and course_id:
+            from catalog.models import Course
+            
+            # Validate course exists
+            try:
+                course = Course.objects.get(id=course_id)
+            except Course.DoesNotExist:
+                # Clean up the slot if course not found
+                slot.delete()
+                return Response(
+                    {'error': 'Course not found'},
+                    status=http_status.HTTP_404_NOT_FOUND
+                )
+            
+            # Validate all students exist and get the main student (first one)
+            students = []
+            for student_id in student_ids:
+                try:
+                    student = User.objects.get(id=student_id, role='STUDENT')
+                    students.append(student)
+                except User.DoesNotExist:
+                    # Clean up the slot if student not found
+                    slot.delete()
+                    return Response(
+                        {'error': f'Student with ID {student_id} not found'},
+                        status=http_status.HTTP_404_NOT_FOUND
+                    )
+            
+            if not students:
+                slot.delete()
+                return Response(
+                    {'error': 'At least one valid student is required for booking'},
+                    status=http_status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Main student is the first one
+            main_student = students[0]
+            additional_students = [s.email for s in students[1:]] if len(students) > 1 else []
+            
+            # Create the booking
+            try:
+                booking = Booking.objects.create(
+                    student=main_student,
+                    tutor=tutor,
+                    course=course,
+                    slot=slot,
+                    start_at=start_datetime,
+                    end_at=end_datetime,
+                    status='CONFIRMED',
+                    additional_students=additional_students
+                )
+                created_bookings.append(booking)
+            except Exception as e:
+                # Clean up the slot if booking fails
+                slot.delete()
+                return Response(
+                    {'error': f'Failed to create booking: {str(e)}'},
+                    status=http_status.HTTP_400_BAD_REQUEST
+                )
+        
+        serializer = self.get_serializer(slot)
+        
+        if created_bookings:
+            student_names = ', '.join([s.get_full_name() for s in students])
+            return Response(
+                {
+                    'message': f'Booked slot created successfully for {tutor.get_full_name()} with {student_names}',
+                    'slot': serializer.data,
+                    'booking_created': True
+                },
+                status=http_status.HTTP_201_CREATED
+            )
+        else:
+            return Response(
+                {
+                    'message': f'Open slot created successfully for {tutor.get_full_name()}',
+                    'slot': serializer.data,
+                    'booking_created': False
+                },
+                status=http_status.HTTP_201_CREATED
+            )
 
 class BookingViewSet(viewsets.ModelViewSet):
     queryset = Booking.objects.all()

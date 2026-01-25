@@ -124,10 +124,22 @@ export default function ManagerDashboard() {
   const [loadingStudentStats, setLoadingStudentStats] = useState(false);
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {} });
   const [promptModal, setPromptModal] = useState({ isOpen: false, title: '', message: '', onSubmit: () => {} });
+  const [customSlotModalOpen, setCustomSlotModalOpen] = useState(false);
+  const [customSlotForm, setCustomSlotForm] = useState({
+    tutorId: '',
+    date: new Date().toISOString().split('T')[0],
+    startTime: '09:00',
+    endTime: '10:00',
+    studentCount: 0,
+    studentIds: [],
+    courseId: ''
+  });
+  const [courses, setCourses] = useState([]);
 
   useEffect(() => {
     fetchPendingRequests();
     fetchAnalytics();
+    fetchCourses();
   }, []);
 
   useEffect(() => {
@@ -159,6 +171,26 @@ export default function ManagerDashboard() {
       }
     } catch (err) {
       console.error('Failed to fetch analytics:', err);
+    }
+  };
+
+  const fetchCourses = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${API_BASE_URL}/api/catalog/courses/`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCourses(data.results || data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch courses:', err);
     }
   };
 
@@ -357,6 +389,51 @@ export default function ManagerDashboard() {
     }
   };
 
+  const openCustomSlotModal = () => {
+    setCustomSlotModalOpen(true);
+  };
+
+  const closeCustomSlotModal = () => {
+    setCustomSlotModalOpen(false);
+    setCustomSlotForm({
+      tutorId: '',
+      date: new Date().toISOString().split('T')[0],
+      startTime: '09:00',
+      endTime: '10:00',
+      studentCount: 0,
+      studentIds: [],
+      courseId: ''
+    });
+  };
+
+  const handleCreateCustomSlot = async () => {
+    if (!customSlotForm.tutorId) {
+      showNotification('Please select a tutor', 'error');
+      return;
+    }
+
+    // Validate if students selected, course must also be selected
+    if (customSlotForm.studentCount > 0 && !customSlotForm.courseId) {
+      showNotification('Please select a course when creating a booked slot', 'error');
+      return;
+    }
+
+    // Combine date and time into ISO format
+    const startAt = `${customSlotForm.date}T${customSlotForm.startTime}:00`;
+    const endAt = `${customSlotForm.date}T${customSlotForm.endTime}:00`;
+
+    const success = await createCustomSlot(
+      customSlotForm.tutorId, 
+      startAt, 
+      endAt,
+      customSlotForm.studentIds.slice(0, customSlotForm.studentCount),
+      customSlotForm.courseId
+    );
+    if (success) {
+      closeCustomSlotModal();
+    }
+  };
+
   const handleGenerateSlots = () => {
     setConfirmModal({
       isOpen: true,
@@ -388,6 +465,44 @@ export default function ManagerDashboard() {
       fetchAnalytics();
     } catch (err) {
       showNotification('Failed to generate slots: ' + err.message, 'error');
+    }
+  };
+
+  const createCustomSlot = async (tutorId, startAt, endAt, studentIds = [], courseId = '') => {
+    try {
+      const token = localStorage.getItem('token');
+      const requestBody = {
+        tutor_id: tutorId,
+        start_at: startAt,
+        end_at: endAt
+      };
+
+      // Add optional student and course data
+      if (studentIds.length > 0 && courseId) {
+        requestBody.student_ids = studentIds;
+        requestBody.course_id = courseId;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/scheduling/slots/create-custom-slot/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create custom slot');
+      }
+
+      showNotification(data.message, 'success');
+      return true;
+    } catch (err) {
+      showNotification('Failed to create slot: ' + err.message, 'error');
+      return false;
     }
   };
 
@@ -561,6 +676,12 @@ export default function ManagerDashboard() {
     doc.setFont(undefined, 'normal');
     doc.text(`${tutorAnalytics.stats.completion_rate}%`, 70, yPos);
     
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Total Teaching Hours:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`${tutorAnalytics.stats.total_teaching_hours || 0} hours`, 70, yPos);
+    
     // Recent Reviews
     if (tutorAnalytics.recent_reviews.length > 0) {
       yPos += 15;
@@ -677,6 +798,12 @@ export default function ManagerDashboard() {
     doc.text('Attendance Rate:', 14, yPos);
     doc.setFont(undefined, 'normal');
     doc.text(`${studentAnalytics.stats.attendance_rate}%`, 70, yPos);
+    
+    yPos += 8;
+    doc.setFont(undefined, 'bold');
+    doc.text('Total Study Hours:', 14, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`${studentAnalytics.stats.total_study_hours || 0} hours`, 70, yPos);
     
     // Most Booked Courses
     if (studentAnalytics.course_breakdown.length > 0) {
@@ -957,6 +1084,13 @@ export default function ManagerDashboard() {
                   Generate Slots
                 </button>
                 <button
+                  onClick={openCustomSlotModal}
+                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+                >
+                  <Calendar className="w-4 h-4" />
+                  Add Custom Slot
+                </button>
+                <button
                   onClick={handleResetAnalytics}
                   className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
                 >
@@ -1138,7 +1272,15 @@ export default function ManagerDashboard() {
                 <div className="flex items-center gap-4">
                   <select
                     value={selectedTutor || ''}
-                    onChange={(e) => setSelectedTutor(e.target.value || null)}
+                    onChange={(e) => {
+                      const tutorId = e.target.value;
+                      setSelectedTutor(tutorId || null);
+                      if (tutorId) {
+                        fetchTutorAnalytics(tutorId);
+                      } else {
+                        setTutorAnalytics(null);
+                      }
+                    }}
                     className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Select a tutor...</option>
@@ -1191,6 +1333,12 @@ export default function ManagerDashboard() {
                       <p className="text-sm text-yellow-700 dark:text-yellow-300 font-medium">Avg Rating</p>
                       <p className="text-2xl font-bold text-yellow-900 dark:text-yellow-100 mt-1">
                         {tutorAnalytics.stats.avg_rating.toFixed(1)} ⭐
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900 dark:to-indigo-800 rounded-lg p-4">
+                      <p className="text-sm text-indigo-700 dark:text-indigo-300 font-medium">Teaching Hours</p>
+                      <p className="text-2xl font-bold text-indigo-900 dark:text-indigo-100 mt-1">
+                        {tutorAnalytics.stats.total_teaching_hours || 0}h
                       </p>
                     </div>
                   </div>
@@ -1324,6 +1472,12 @@ export default function ManagerDashboard() {
                       <p className="text-sm text-purple-700 dark:text-purple-300 font-medium">Attendance Rate</p>
                       <p className="text-2xl font-bold text-purple-900 dark:text-purple-100 mt-1">
                         {studentAnalytics.stats.attendance_rate}%
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900 dark:to-indigo-800 rounded-lg p-4">
+                      <p className="text-sm text-indigo-700 dark:text-indigo-300 font-medium">Study Hours</p>
+                      <p className="text-2xl font-bold text-indigo-900 dark:text-indigo-100 mt-1">
+                        {studentAnalytics.stats.total_study_hours || 0}h
                       </p>
                     </div>
                   </div>
@@ -1597,6 +1751,178 @@ export default function ManagerDashboard() {
                   Approve
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Slot Modal */}
+      {customSlotModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={closeCustomSlotModal}>
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Create Custom Availability Slot</h2>
+            
+            <div className="space-y-4">
+              {/* Tutor Selection */}
+              <div>
+                <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                  Select Tutor <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={customSlotForm.tutorId}
+                  onChange={(e) => setCustomSlotForm({ ...customSlotForm, tutorId: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                >
+                  <option value="">-- Choose a tutor --</option>
+                  {analytics?.tutors_list && analytics.tutors_list.map(tutor => (
+                    <option key={tutor.id} value={tutor.id}>
+                      {tutor.first_name} {tutor.last_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Date Selection */}
+              <div>
+                <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                  Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={customSlotForm.date}
+                  onChange={(e) => setCustomSlotForm({ ...customSlotForm, date: e.target.value })}
+                  min={new Date().toISOString().split('T')[0]}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                />
+              </div>
+
+              {/* Time Range */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                    Start Time <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    value={customSlotForm.startTime}
+                    onChange={(e) => setCustomSlotForm({ ...customSlotForm, startTime: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                    End Time <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    value={customSlotForm.endTime}
+                    onChange={(e) => setCustomSlotForm({ ...customSlotForm, endTime: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              {/* Student Count Selection */}
+              <div>
+                <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                  Number of Students (0 = Open Slot)
+                </label>
+                <select
+                  value={customSlotForm.studentCount}
+                  onChange={(e) => {
+                    const count = parseInt(e.target.value);
+                    setCustomSlotForm({ 
+                      ...customSlotForm, 
+                      studentCount: count,
+                      studentIds: Array(count).fill(''),
+                      courseId: count > 0 ? customSlotForm.courseId : ''
+                    });
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                >
+                  <option value={0}>0 - Open for any student</option>
+                  <option value={1}>1 - Book for one student</option>
+                  <option value={2}>2 - Book for two students</option>
+                  <option value={3}>3 - Book for three students</option>
+                  <option value={4}>4 - Book for four students</option>
+                </select>
+              </div>
+
+              {/* Dynamic Student Dropdowns */}
+              {customSlotForm.studentCount > 0 && (
+                <>
+                  {Array.from({ length: customSlotForm.studentCount }).map((_, index) => (
+                    <div key={index}>
+                      <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                        Student {index + 1} <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        value={customSlotForm.studentIds[index] || ''}
+                        onChange={(e) => {
+                          const newStudentIds = [...customSlotForm.studentIds];
+                          newStudentIds[index] = e.target.value;
+                          setCustomSlotForm({ ...customSlotForm, studentIds: newStudentIds });
+                        }}
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      >
+                        <option value="">-- Choose student {index + 1} --</option>
+                        {analytics?.students_list && analytics.students_list.map(student => (
+                          <option 
+                            key={student.id} 
+                            value={student.id}
+                            disabled={customSlotForm.studentIds.includes(student.id.toString())}
+                          >
+                            {student.first_name} {student.last_name} ({student.email})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ))}
+
+                  {/* Course Selection */}
+                  <div>
+                    <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                      Course <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={customSlotForm.courseId}
+                      onChange={(e) => setCustomSlotForm({ ...customSlotForm, courseId: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    >
+                      <option value="">-- Choose a course --</option>
+                      {courses && courses.map(course => (
+                        <option key={course.id} value={course.id}>
+                          {course.code} - {course.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
+
+              {/* Info Message */}
+              <div className="p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
+                <p className="text-sm text-purple-800 dark:text-purple-200">
+                  {customSlotForm.studentCount === 0 
+                    ? 'This will create an open slot that any student can book.'
+                    : 'This will create a pre-booked slot for the selected student(s). The slot will appear as confirmed on both tutor and student calendars.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3 justify-end mt-6">
+              <button
+                onClick={closeCustomSlotModal}
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCreateCustomSlot}
+                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition"
+              >
+                Create Slot
+              </button>
             </div>
           </div>
         </div>
