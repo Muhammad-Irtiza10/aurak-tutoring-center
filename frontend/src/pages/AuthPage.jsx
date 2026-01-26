@@ -321,10 +321,10 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
     phone: '',
     // Student specific
     major: '',
+    student_id: '',
     // Tutor specific
     bio: '',
-    experience_years: '',
-    photo: ''
+    experience_years: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -369,10 +369,10 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
 
       if (role === 'student') {
         payload.major = formData.major;
+        payload.student_id = formData.student_id;
       } else {
         payload.bio = formData.bio;
         payload.experience_years = parseInt(formData.experience_years) || 0;
-        if (formData.photo) payload.photo = formData.photo;
       }
 
       const response = await request(endpoint, {
@@ -665,21 +665,38 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
 
         {/* Student Specific Fields */}
         {role === 'student' && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              <BookOpen className="w-4 h-4 inline mr-2" />
-              Major *
-            </label>
-            <input
-              type="text"
-              name="major"
-              value={formData.major}
-              onChange={handleChange}
-              className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
-              placeholder="e.g., Computer Science"
-              required
-            />
-          </div>
+          <>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <BookOpen className="w-4 h-4 inline mr-2" />
+                Student ID *
+              </label>
+              <input
+                type="text"
+                name="student_id"
+                value={formData.student_id}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+                placeholder="e.g., 2023006109"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <BookOpen className="w-4 h-4 inline mr-2" />
+                Major *
+              </label>
+              <input
+                type="text"
+                name="major"
+                value={formData.major}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
+                placeholder="e.g., Computer Science"
+                required
+              />
+            </div>
+          </>
         )}
 
         {/* Tutor Specific Fields */}
@@ -711,20 +728,6 @@ function RegisterForm({ role, onSwitchToLogin, navigate }) {
                 className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
                 min="0"
                 required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                <Image className="w-4 h-4 inline mr-2" />
-                Photo URL (optional)
-              </label>
-              <input
-                type="url"
-                name="photo"
-                value={formData.photo}
-                onChange={handleChange}
-                className="w-full px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white"
-                placeholder="https://example.com/photo.jpg"
               />
             </div>
           </>

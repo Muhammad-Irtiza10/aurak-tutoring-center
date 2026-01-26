@@ -1087,7 +1087,7 @@ AURAK Tutoring Center
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def upload_profile_picture(request):
-    """Upload profile picture to ImgBB"""
+    """Upload profile picture to ImgBB and save to user profile"""
     if 'photo' not in request.FILES:
         return Response({'error': 'No photo file provided'}, status=status.HTTP_400_BAD_REQUEST)
     
@@ -1116,7 +1116,7 @@ def upload_profile_picture(request):
         payload = {
             'key': api_key,
             'image': image_data,
-            'name': f'tutor_{request.user.id}_{photo.name}'
+            'name': f'user_{request.user.id}_{photo.name}'
         }
         
         response = requests.post(url, data=payload)
@@ -1131,13 +1131,63 @@ def upload_profile_picture(request):
         
         photo_url = result['data']['url']
         
+        # Save photo URL to user's profile based on role
+        user = request.user
+        if user.role == 'TUTOR' and hasattr(user, 'tutorprofile'):
+            user.tutorprofile.photo = photo_url
+            user.tutorprofile.save()
+        elif user.role == 'STUDENT' and hasattr(user, 'studentprofile'):
+            user.studentprofile.photo = photo_url
+            user.studentprofile.save()
+        
+        # Refresh user from database to get updated profile data
+        user.refresh_from_db()
+        
+        # Return updated user data
+        from .serializers import UserSerializer
+        serializer = UserSerializer(user)
+        
         return Response({
-            'photo_url': photo_url
+            'message': 'Profile picture uploaded successfully',
+            'photo_url': photo_url,
+            'user': serializer.data
         }, status=status.HTTP_200_OK)
         
     except Exception as e:
         return Response({
             'error': f'Failed to upload image: {str(e)}'
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def remove_profile_picture(request):
+    """Remove profile picture from user profile"""
+    user = request.user
+    
+    try:
+        if user.role == 'TUTOR' and hasattr(user, 'tutorprofile'):
+            user.tutorprofile.photo = ''
+            user.tutorprofile.save()
+        elif user.role == 'STUDENT' and hasattr(user, 'studentprofile'):
+            user.studentprofile.photo = ''
+            user.studentprofile.save()
+        
+        # Refresh user from database
+        user.refresh_from_db()
+        
+        # Return updated user data
+        from .serializers import UserSerializer
+        serializer = UserSerializer(user)
+        
+        return Response({
+            'message': 'Profile picture removed successfully',
+            'user': serializer.data
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response({
+            'error': f'Failed to remove picture: {str(e)}'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
@@ -1200,10 +1250,10 @@ def manager_analytics(request):
         'id', 'first_name', 'last_name', 'email'
     ).order_by('first_name')
     
-    # All students list for dropdown
-    students = User.objects.filter(role='STUDENT').values(
-        'id', 'first_name', 'last_name', 'email'
-    ).order_by('first_name')
+    # All students list for dropdown - include student_profile with student_id
+    from .serializers import UserSerializer
+    students = User.objects.filter(role='STUDENT').order_by('first_name')
+    students_serialized = UserSerializer(students, many=True).data
     
     return Response({
         'overall_stats': {
@@ -1218,7 +1268,7 @@ def manager_analytics(request):
         'top_tutors': list(top_tutors),
         'daily_bookings': daily_bookings,
         'tutors_list': list(tutors),
-        'students_list': list(students)
+        'students_list': students_serialized
     }, status=status.HTTP_200_OK)
 
 
@@ -1256,20 +1306,21 @@ def tutor_analytics(request, tutor_id):
     # Unique students (all time)
     unique_students = Booking.objects.filter(tutor=tutor).values('student').distinct().count()
     
-    # Calculate total teaching hours (sum of slot durations where tutor had at least one COMPLETED booking)
+    # Calculate total teaching hours (sum of unique SLOT durations with COMPLETED bookings)
+    # Tutors are paid for the full slot duration, not individual booking durations
     from scheduling.models import AvailabilitySlot
-    from datetime import timedelta
     
-    # Get all slots that have at least one COMPLETED booking
-    booked_slots = AvailabilitySlot.objects.filter(
+    # Get all unique slots that have at least one COMPLETED booking
+    slots_with_completed = AvailabilitySlot.objects.filter(
         tutor=tutor,
         booking__status='COMPLETED'
     ).distinct()
     
     total_teaching_minutes = 0
-    for slot in booked_slots:
-        duration = (slot.end_at - slot.start_at).total_seconds() / 60
-        total_teaching_minutes += duration
+    for slot in slots_with_completed:
+        if slot.start_at and slot.end_at:
+            duration = (slot.end_at - slot.start_at).total_seconds() / 60
+            total_teaching_minutes += duration
     total_teaching_hours = round(total_teaching_minutes / 60, 2)
     
     # Reviews - Fix the field reference to use booking__student
@@ -1298,6 +1349,34 @@ def tutor_analytics(request, tutor_id):
             'count': count
         })
     
+    # Calculate daily teaching hours for current month (COMPLETED bookings only)
+    # Tutors are paid for the full SLOT duration, not individual booking durations
+    daily_hours = []
+    for day in range(1, (month_end - month_start).days + 1):
+        day_start = month_start.replace(day=day)
+        day_end = day_start + timedelta(days=1)
+        
+        # Get all unique slots for this day that have at least one COMPLETED booking
+        day_slots = AvailabilitySlot.objects.filter(
+            tutor=tutor,
+            booking__status='COMPLETED',
+            start_at__gte=day_start,
+            start_at__lt=day_end
+        ).distinct()
+        
+        # Calculate total hours from slot durations
+        day_total_minutes = 0
+        for slot in day_slots:
+            if slot.start_at and slot.end_at:
+                duration = (slot.end_at - slot.start_at).total_seconds() / 60
+                day_total_minutes += duration
+        
+        day_hours = round(day_total_minutes / 60, 2) if day_total_minutes > 0 else 0
+        daily_hours.append({
+            'date': day_start.strftime('%Y-%m-%d'),
+            'hours': day_hours
+        })
+    
     return Response({
         'tutor_info': {
             'id': tutor.id,
@@ -1315,6 +1394,7 @@ def tutor_analytics(request, tutor_id):
             'total_teaching_hours': total_teaching_hours
         },
         'daily_bookings': daily_bookings,
+        'daily_hours': daily_hours,
         'recent_reviews': list(reviews)
     }, status=status.HTTP_200_OK)
 
@@ -1358,13 +1438,18 @@ def student_analytics(request, student_id):
     # Unique courses (all time)
     unique_courses = Booking.objects.filter(student=student).values('course').distinct().count()
     
-    # Calculate total study hours (sum of COMPLETED booking durations only)
-    from datetime import timedelta
+    # Calculate total study hours (sum of COMPLETED booking durations)
+    # Use actual_duration_minutes when available (tutor-reported), otherwise use booked duration
     total_study_minutes = 0
     completed_bookings = Booking.objects.filter(student=student, status='COMPLETED')
     for booking in completed_bookings:
-        duration = (booking.end_at - booking.start_at).total_seconds() / 60
-        total_study_minutes += duration
+        if booking.actual_duration_minutes:
+            # Use tutor-reported actual duration
+            total_study_minutes += booking.actual_duration_minutes
+        elif booking.start_at and booking.end_at:
+            # Fallback to booked duration
+            duration = (booking.end_at - booking.start_at).total_seconds() / 60
+            total_study_minutes += duration
     total_study_hours = round(total_study_minutes / 60, 2)
     
     # Reviews written by this student

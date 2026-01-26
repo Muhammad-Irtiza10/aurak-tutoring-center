@@ -56,6 +56,47 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
         slot.status = 'CANCELED'
         slot.save()
         
+        # Send email notification to all managers
+        try:
+            managers = User.objects.filter(role='MANAGER')
+            manager_emails = [m.email for m in managers if m.email]
+            
+            if manager_emails:
+                tutor_name = f"{slot.tutor.first_name} {slot.tutor.last_name}"
+                slot_date = slot.start_at.strftime('%A, %B %d, %Y')
+                slot_time_start = slot.start_at.strftime('%I:%M %p')
+                slot_time_end = slot.end_at.strftime('%I:%M %p')
+                
+                subject = f"Tutor Blocked Time Slot - {tutor_name}"
+                message = f"""
+Hello Manager,
+
+A tutor has blocked an availability slot:
+
+Tutor: {tutor_name}
+Email: {slot.tutor.email}
+
+Blocked Slot Details:
+Date: {slot_date}
+Time: {slot_time_start} - {slot_time_end}
+
+This slot is no longer available for student bookings.
+
+Best regards,
+AURAK Tutoring Center System
+                """
+                
+                send_mail(
+                    subject,
+                    message,
+                    'noreply@aurak.edu',
+                    manager_emails,
+                    fail_silently=True
+                )
+        except Exception as e:
+            # Don't fail the operation if email fails
+            print(f"Failed to send email notification: {str(e)}")
+        
         return Response(
             {'message': 'Availability slot blocked successfully'},
             status=http_status.HTTP_200_OK
@@ -440,6 +481,54 @@ AURAK Tutoring Center
             if booking.slot:
                 booking.slot.status = 'CANCELED'
                 booking.slot.save()
+            
+            # Send email notification to all managers when tutor cancels
+            try:
+                managers = User.objects.filter(role='MANAGER')
+                manager_emails = [m.email for m in managers if m.email]
+                
+                if manager_emails:
+                    tutor_name = f"{booking.tutor.first_name} {booking.tutor.last_name}"
+                    student_name = f"{booking.student.first_name} {booking.student.last_name}"
+                    course_name = booking.course.name if booking.course else 'N/A'
+                    booking_date = booking.start_at.strftime('%A, %B %d, %Y')
+                    booking_time_start = booking.start_at.strftime('%I:%M %p')
+                    booking_time_end = booking.end_at.strftime('%I:%M %p')
+                    
+                    subject = f"Tutor Cancelled Booking - {tutor_name}"
+                    message = f"""
+Hello Manager,
+
+A tutor has cancelled a student booking:
+
+Tutor: {tutor_name}
+Tutor Email: {booking.tutor.email}
+
+Cancelled Booking Details:
+Student: {student_name}
+Student Email: {booking.student.email}
+Course: {course_name}
+Date: {booking_date}
+Time: {booking_time_start} - {booking_time_end}
+
+Cancellation Reason: {reason if reason else 'No reason provided'}
+
+The time slot has been blocked and is no longer available for other students.
+
+Best regards,
+AURAK Tutoring Center System
+                    """
+                    
+                    send_mail(
+                        subject,
+                        message,
+                        'noreply@aurak.edu',
+                        manager_emails,
+                        fail_silently=True
+                    )
+            except Exception as e:
+                # Don't fail the operation if email fails
+                print(f"Failed to send email notification: {str(e)}")
         else:
             return Response(
                 {'detail': 'Not allowed'}, 
@@ -472,7 +561,7 @@ AURAK Tutoring Center
     
     @action(detail=True, methods=['post'], url_path='mark-completed')
     def mark_completed(self, request, pk=None):
-        """Mark a booking as completed (for testing purposes)"""
+        """Mark a booking as completed with actual duration"""
         booking = self.get_object()
         
         # Only student or tutor of the booking can mark it as completed
@@ -487,6 +576,23 @@ AURAK Tutoring Center
                 {'detail': 'Cannot mark cancelled booking as completed'}, 
                 status=http_status.HTTP_400_BAD_REQUEST
             )
+        
+        # Get actual duration from request (only for tutors)
+        actual_duration = request.data.get('actual_duration_minutes')
+        if actual_duration is not None:
+            try:
+                actual_duration = int(actual_duration)
+                if actual_duration < 5 or actual_duration > 60:
+                    return Response(
+                        {'detail': 'Duration must be between 5 and 60 minutes'}, 
+                        status=http_status.HTTP_400_BAD_REQUEST
+                    )
+                booking.actual_duration_minutes = actual_duration
+            except (ValueError, TypeError):
+                return Response(
+                    {'detail': 'Invalid duration value'}, 
+                    status=http_status.HTTP_400_BAD_REQUEST
+                )
         
         booking.status = 'COMPLETED'
         booking.save()

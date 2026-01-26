@@ -54,6 +54,7 @@ class Booking(models.Model):
     cancel_reason = models.TextField(blank=True)
     additional_students = models.JSONField(default=list, blank=True, help_text="List of additional student email addresses")
     reminder_sent = models.BooleanField(default=False, help_text="Whether 1-hour reminder email was sent")
+    actual_duration_minutes = models.PositiveIntegerField(null=True, blank=True, help_text="Actual session duration in minutes (tutor-reported)")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

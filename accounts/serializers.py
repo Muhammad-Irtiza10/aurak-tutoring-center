@@ -5,7 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 class StudentProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
-        fields = ['major']
+        fields = ['major', 'photo', 'student_id']
 
 class TutorProfileSerializer(serializers.ModelSerializer):
     class Meta:
@@ -26,10 +26,11 @@ class StudentRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
     major = serializers.CharField(required=True)
+    student_id = serializers.CharField(required=True)
     
     class Meta:
         model = User
-        fields = ['username', 'email', 'password', 'password2', 'first_name', 'last_name', 'gender', 'phone', 'major']
+        fields = ['username', 'email', 'password', 'password2', 'first_name', 'last_name', 'gender', 'phone', 'major', 'student_id']
         
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
@@ -43,11 +44,16 @@ class StudentRegistrationSerializer(serializers.ModelSerializer):
         if User.objects.filter(username=attrs['username']).exists():
             raise serializers.ValidationError({"username": "A user with this username already exists."})
         
+        # Check if student_id already exists
+        if StudentProfile.objects.filter(student_id=attrs['student_id']).exists():
+            raise serializers.ValidationError({"student_id": "A student with this ID already exists."})
+        
         return attrs
     
     def create(self, validated_data):
         validated_data.pop('password2')
         major = validated_data.pop('major')
+        student_id = validated_data.pop('student_id')
         
         # Create user with STUDENT role
         user = User.objects.create_user(
@@ -61,8 +67,8 @@ class StudentRegistrationSerializer(serializers.ModelSerializer):
             role='STUDENT'
         )
         
-        # Create student profile with major
-        StudentProfile.objects.create(user=user, major=major)
+        # Create student profile with major and student_id
+        StudentProfile.objects.create(user=user, major=major, student_id=student_id)
         
         return user
 

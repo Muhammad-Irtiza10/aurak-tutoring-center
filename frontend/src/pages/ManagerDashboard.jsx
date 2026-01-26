@@ -120,6 +120,7 @@ export default function ManagerDashboard() {
   const [tutorAnalytics, setTutorAnalytics] = useState(null);
   const [loadingTutorStats, setLoadingTutorStats] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentSearchInput, setStudentSearchInput] = useState('');
   const [studentAnalytics, setStudentAnalytics] = useState(null);
   const [loadingStudentStats, setLoadingStudentStats] = useState(false);
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {} });
@@ -147,12 +148,6 @@ export default function ManagerDashboard() {
       fetchTutorAnalytics(selectedTutor);
     }
   }, [selectedTutor]);
-
-  useEffect(() => {
-    if (selectedStudent) {
-      fetchStudentAnalytics(selectedStudent);
-    }
-  }, [selectedStudent]);
 
   const fetchAnalytics = async () => {
     try {
@@ -220,13 +215,33 @@ export default function ManagerDashboard() {
     }
   };
 
-  const fetchStudentAnalytics = async (studentId) => {
+  const fetchStudentAnalytics = async (studentIdOrDbId) => {
     setLoadingStudentStats(true);
     try {
+      // Convert student_id to database ID if needed
+      console.log('Searching for student:', studentIdOrDbId);
+      console.log('Available students:', analytics?.students_list);
+      
+      const student = analytics?.students_list.find(
+        s => s.student_profile?.student_id === studentIdOrDbId || s.id.toString() === studentIdOrDbId
+      );
+      
+      console.log('Found student:', student);
+      
+      if (!student) {
+        showNotification(`Student with ID ${studentIdOrDbId} not found`, 'error');
+        setStudentAnalytics(null);
+        setLoadingStudentStats(false);
+        return;
+      }
+      
+      const dbId = student.id;
+      console.log('Using database ID:', dbId);
+      
       const token = localStorage.getItem('token');
       if (!token) return;
 
-      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/student/${studentId}/`, {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/student/${dbId}/`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -418,6 +433,17 @@ export default function ManagerDashboard() {
       return;
     }
 
+    // Convert student_ids to database IDs
+    const studentDatabaseIds = customSlotForm.studentIds
+      .slice(0, customSlotForm.studentCount)
+      .map(studentId => {
+        const student = analytics?.students_list.find(
+          s => s.student_profile?.student_id === studentId
+        );
+        return student ? student.id : null;
+      })
+      .filter(id => id !== null);
+
     // Combine date and time into ISO format
     const startAt = `${customSlotForm.date}T${customSlotForm.startTime}:00`;
     const endAt = `${customSlotForm.date}T${customSlotForm.endTime}:00`;
@@ -426,7 +452,7 @@ export default function ManagerDashboard() {
       customSlotForm.tutorId, 
       startAt, 
       endAt,
-      customSlotForm.studentIds.slice(0, customSlotForm.studentCount),
+      studentDatabaseIds,
       customSlotForm.courseId
     );
     if (success) {
@@ -503,6 +529,80 @@ export default function ManagerDashboard() {
     } catch (err) {
       showNotification('Failed to create slot: ' + err.message, 'error');
       return false;
+    }
+  };
+
+  const downloadTutorHoursCSV = async () => {
+    if (!analytics?.tutors_list) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      
+      // Fetch hours for each tutor
+      const tutorHoursData = [];
+      let daysInMonth = [];
+      
+      for (const tutor of analytics.tutors_list) {
+        const response = await fetch(`${API_BASE_URL}/api/accounts/manager/analytics/tutor/${tutor.id}/`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          
+          // Store days from first tutor
+          if (daysInMonth.length === 0 && data.daily_hours) {
+            daysInMonth = data.daily_hours.map(d => d.date);
+          }
+          
+          tutorHoursData.push({
+            name: `${tutor.first_name} ${tutor.last_name}`,
+            dailyHours: data.daily_hours || [],
+            totalHours: data.stats?.total_teaching_hours || 0
+          });
+        }
+      }
+      
+      // Create CSV headers: Tutor Name, Day 1, Day 2, ..., Day N, Total
+      const dayHeaders = daysInMonth.map(date => {
+        const day = new Date(date);
+        return `${day.toLocaleDateString('en-US', { month: 'short' })} ${day.getDate()}`;
+      });
+      
+      const headers = ['Tutor Name', ...dayHeaders, 'Total Hours'];
+      
+      // Create CSV rows
+      const rows = tutorHoursData.map(tutor => {
+        const dailyValues = daysInMonth.map(date => {
+          const dayData = tutor.dailyHours.find(d => d.date === date);
+          return dayData ? dayData.hours : 0;
+        });
+        
+        return [tutor.name, ...dailyValues, tutor.totalHours];
+      });
+      
+      // Create CSV content
+      const csvContent = [
+        headers,
+        ...rows
+      ].map(row => row.join(',')).join('\n');
+      
+      // Create and download file
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `tutor_hours_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      showNotification('CSV downloaded successfully!', 'success');
+    } catch (err) {
+      showNotification('Failed to download CSV: ' + err.message, 'error');
     }
   };
 
@@ -1070,6 +1170,13 @@ export default function ManagerDashboard() {
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Overall Analytics</h2>
               <div className="flex gap-3">
                 <button
+                  onClick={downloadTutorHoursCSV}
+                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  Download Hours CSV
+                </button>
+                <button
                   onClick={generateOverallReport}
                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                 >
@@ -1417,18 +1524,44 @@ export default function ManagerDashboard() {
                   Individual Student Analytics
                 </h3>
                 <div className="flex items-center gap-4">
-                  <select
-                    value={selectedStudent || ''}
-                    onChange={(e) => setSelectedStudent(e.target.value || null)}
-                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500"
-                  >
-                    <option value="">Select a student...</option>
-                    {analytics.students_list && analytics.students_list.map(student => (
-                      <option key={student.id} value={student.id}>
-                        {student.first_name} {student.last_name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative flex gap-2">
+                    <input
+                      list="student-analytics-list"
+                      type="text"
+                      value={studentSearchInput}
+                      onChange={(e) => setStudentSearchInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && studentSearchInput) {
+                          setSelectedStudent(studentSearchInput);
+                          fetchStudentAnalytics(studentSearchInput);
+                        }
+                      }}
+                      placeholder="Type or select student ID"
+                      className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500"
+                    />
+                    <button
+                      onClick={() => {
+                        if (studentSearchInput) {
+                          setSelectedStudent(studentSearchInput);
+                          fetchStudentAnalytics(studentSearchInput);
+                        }
+                      }}
+                      disabled={!studentSearchInput}
+                      className="px-3 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                    >
+                      Search
+                    </button>
+                    <datalist id="student-analytics-list">
+                      {analytics.students_list && analytics.students_list
+                        .filter(student => student.student_profile?.student_id)
+                        .map(student => (
+                          <option key={student.id} value={student.student_profile.student_id}>
+                            {student.student_profile.student_id} - {student.first_name} {student.last_name}
+                          </option>
+                        ))
+                      }
+                    </datalist>
+                  </div>
                   <button
                     onClick={generateStudentReport}
                     disabled={!selectedStudent}
@@ -1854,28 +1987,33 @@ export default function ManagerDashboard() {
                   {Array.from({ length: customSlotForm.studentCount }).map((_, index) => (
                     <div key={index}>
                       <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
-                        Student {index + 1} <span className="text-red-500">*</span>
+                        Student {index + 1} (Enter Student ID) <span className="text-red-500">*</span>
                       </label>
-                      <select
+                      <input
+                        list={`students-datalist-${index}`}
+                        type="text"
                         value={customSlotForm.studentIds[index] || ''}
                         onChange={(e) => {
                           const newStudentIds = [...customSlotForm.studentIds];
                           newStudentIds[index] = e.target.value;
                           setCustomSlotForm({ ...customSlotForm, studentIds: newStudentIds });
                         }}
+                        placeholder="Type or select student ID"
                         className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      >
-                        <option value="">-- Choose student {index + 1} --</option>
-                        {analytics?.students_list && analytics.students_list.map(student => (
-                          <option 
-                            key={student.id} 
-                            value={student.id}
-                            disabled={customSlotForm.studentIds.includes(student.id.toString())}
-                          >
-                            {student.first_name} {student.last_name} ({student.email})
-                          </option>
-                        ))}
-                      </select>
+                      />
+                      <datalist id={`students-datalist-${index}`}>
+                        {analytics?.students_list && analytics.students_list
+                          .filter(student => student.student_profile?.student_id && !customSlotForm.studentIds.includes(student.student_profile.student_id))
+                          .map(student => (
+                            <option 
+                              key={student.id} 
+                              value={student.student_profile.student_id}
+                            >
+                              {student.student_profile.student_id} - {student.first_name} {student.last_name}
+                            </option>
+                          ))
+                        }
+                      </datalist>
                     </div>
                   ))}
 

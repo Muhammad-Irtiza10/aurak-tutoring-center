@@ -11,6 +11,8 @@ class User(AbstractUser):
 class StudentProfile(models.Model):
     user = models.OneToOneField('accounts.User', on_delete=models.CASCADE, primary_key=True)
     major = models.CharField(max_length=120, blank=True)
+    photo = models.URLField(max_length=500, blank=True, help_text="Profile picture URL")
+    student_id = models.CharField(max_length=20, unique=True, default='', blank=True, help_text="University Student ID")
 
 class TutorProfile(models.Model):
     user = models.OneToOneField('accounts.User', on_delete=models.CASCADE, primary_key=True)

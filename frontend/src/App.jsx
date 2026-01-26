@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle, XCircle } from "lucide-react";
@@ -1157,6 +1157,9 @@ function TutorDashboard() {
   const [isTutorCancelling, setIsTutorCancelling] = useState(false);
   const [blockSlotModalOpen, setBlockSlotModalOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [completionModalOpen, setCompletionModalOpen] = useState(false);
+  const [selectedCompletionBooking, setSelectedCompletionBooking] = useState(null);
+  const [actualDuration, setActualDuration] = useState(60);
 
   useEffect(() => {
     // First get current user info
@@ -1326,6 +1329,69 @@ function TutorDashboard() {
     }
   };
 
+  const openCompletionModal = (booking) => {
+    setSelectedCompletionBooking(booking);
+    // Default to booked duration if available
+    if (booking.start_at && booking.end_at) {
+      const bookedMinutes = (new Date(booking.end_at) - new Date(booking.start_at)) / (1000 * 60);
+      setActualDuration(Math.min(Math.round(bookedMinutes / 5) * 5, 60));
+    } else {
+      setActualDuration(60);
+    }
+    setCompletionModalOpen(true);
+  };
+
+  const closeCompletionModal = () => {
+    setCompletionModalOpen(false);
+    setSelectedCompletionBooking(null);
+    setActualDuration(60);
+  };
+
+  const markAsCompleted = (bookingId) => {
+    const booking = bookings.find(b => b.id === bookingId);
+    if (booking) {
+      openCompletionModal(booking);
+    }
+  };
+
+  const handleConfirmCompletion = async () => {
+    if (!selectedCompletionBooking) return;
+    
+    try {
+      // Use the custom backend action
+      const response = await fetch(`http://localhost:8000/api/scheduling/bookings/${selectedCompletionBooking.id}/mark-completed/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${storage.token}`
+        },
+        body: JSON.stringify({
+          actual_duration_minutes: actualDuration
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Backend error:', errorData);
+        alert(`Failed to update: ${errorData.detail || JSON.stringify(errorData)}`);
+        return;
+      }
+      
+      const result = await response.json();
+      console.log('Updated booking:', result);
+      alert(`Session marked as completed! Actual duration: ${actualDuration} minutes`);
+      
+      closeCompletionModal();
+      
+      // Refresh bookings
+      const updatedBookings = await api.bookings({ as: 'tutor' });
+      setBookings(updatedBookings);
+    } catch (error) {
+      console.error('Failed to mark as completed:', error);
+      alert('Failed to update session status: ' + error.message);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -1421,51 +1487,41 @@ function TutorDashboard() {
                   return (
                     <div key={`${day}-${hour}`} className="border-l dark:border-slate-700 p-0 relative h-[120px] overflow-hidden">
                       {hasBooking ? (
-                        // When there's a booking, show it at the top with available space below
-                        <>
+                        // When there's a booking, show all bookings stacked vertically
+                        <div className="h-full p-1 flex flex-col gap-1">
                           {dayBookings.map((booking, idx) => {
-                            const percentage = calculateBookingPercentage(booking);
-                            const colorClass = getBookingColor(percentage);
-                            const bookingHeight = Math.max((percentage / 100) * 110, 30);
-                            const remainingHeight = 110 - bookingHeight;
-                            
                             // Check if session has ended
                             const sessionEnded = booking.end_at ? new Date(booking.end_at) < new Date() : false;
                             
+                            // Determine color based on completion status
+                            const colorClass = sessionEnded 
+                              ? 'bg-green-200 dark:bg-green-800' 
+                              : 'bg-blue-200 dark:bg-blue-800';
+                            
                             return (
-                              <React.Fragment key={`booking-${idx}`}>
-                                {/* Booked portion - at the top */}
-                                <div 
-                                  onClick={() => !sessionEnded && openCancelBookingModal(booking, true)}
-                                  className={`text-xs p-2 m-1 rounded-lg ${colorClass} ${sessionEnded ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'} transition-opacity flex flex-col justify-center`}
-                                  style={{ height: `${bookingHeight}px` }}
-                                  title={sessionEnded ? "Session completed" : "Click to cancel booking"}
-                                >
-                                  <div className="font-semibold text-slate-900 dark:text-white text-xs">
-                                    {sessionEnded ? 'COMPLETED' : 'BOOKED'}
-                                  </div>
-                                  <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
-                                    {booking.student_name || 'Student'}
-                                  </div>
-                                  <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
-                                    {booking.subject || 'Session'}
-                                  </div>
-                                  <div className="text-[10px] text-slate-700 dark:text-slate-300">
-                                    {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
-                                    {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                                  </div>
+                              <div 
+                                key={`booking-${idx}`}
+                                onClick={() => !sessionEnded && openCancelBookingModal(booking, true)}
+                                className={`flex-1 text-xs p-2 rounded-lg ${colorClass} ${sessionEnded ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'} transition-opacity flex flex-col justify-center`}
+                                title={sessionEnded ? "Session completed" : "Click to cancel booking"}
+                              >
+                                <div className="font-semibold text-slate-900 dark:text-white text-xs">
+                                  {sessionEnded ? 'COMPLETED' : 'BOOKED'}
                                 </div>
-                                {/* Available portion - at the bottom (only if not 100% booked) */}
-                                {remainingHeight > 0 && (
-                                  <div 
-                                    className="bg-slate-200 dark:bg-slate-700 m-1 rounded-lg"
-                                    style={{ height: `${remainingHeight}px` }}
-                                  />
-                                )}
-                              </React.Fragment>
+                                <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
+                                  {booking.student_name || 'Student'}
+                                </div>
+                                <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
+                                  {booking.subject || 'Session'}
+                                </div>
+                                <div className="text-[10px] text-slate-700 dark:text-slate-300">
+                                  {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
+                                  {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                </div>
+                              </div>
                             );
                           })}
-                        </>
+                        </div>
                       ) : (
                         // When there's NO booking, show available slots with text
                         <div className="h-full p-1 flex flex-col gap-1">
@@ -1603,6 +1659,75 @@ function TutorDashboard() {
                 className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition"
               >
                 Block Time Slot
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mark as Completed Modal */}
+      {completionModalOpen && selectedCompletionBooking && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={closeCompletionModal}>
+          <div className="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Mark Session as Completed</h2>
+            
+            <div className="mb-4 p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
+              <p className="text-sm text-slate-600 dark:text-slate-300 mb-2">
+                <strong>Student:</strong> {selectedCompletionBooking.student_name}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mb-2">
+                <strong>Course:</strong> {selectedCompletionBooking.subject}
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong>Scheduled Time:</strong> {selectedCompletionBooking.start_at ? new Date(selectedCompletionBooking.start_at).toLocaleString() : 'N/A'}
+              </p>
+            </div>
+
+            <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+              <p className="text-sm text-blue-800 dark:text-blue-200 mb-3">
+                <strong>ℹ️ Note:</strong> Please select the actual duration of the session. This helps track accurate study hours for students.
+              </p>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">
+                Actual Session Duration <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={actualDuration}
+                onChange={(e) => setActualDuration(parseInt(e.target.value))}
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+              >
+                <option value={5}>5 minutes</option>
+                <option value={10}>10 minutes</option>
+                <option value={15}>15 minutes</option>
+                <option value={20}>20 minutes</option>
+                <option value={25}>25 minutes</option>
+                <option value={30}>30 minutes</option>
+                <option value={35}>35 minutes</option>
+                <option value={40}>40 minutes</option>
+                <option value={45}>45 minutes</option>
+                <option value={50}>50 minutes</option>
+                <option value={55}>55 minutes</option>
+                <option value={60}>60 minutes (1 hour)</option>
+              </select>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Select the actual time the student attended (not the booked time)
+              </p>
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={closeCompletionModal}
+                className="px-4 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmCompletion}
+                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition"
+              >
+                Confirm Completion
               </button>
             </div>
           </div>
@@ -2318,6 +2443,7 @@ function Account() {
   // Photo upload states
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(null);
+  const photoInputRef = useRef(null);
   
   // Form data states
   const [profileForm, setProfileForm] = useState({});
@@ -2328,6 +2454,17 @@ function Account() {
   // All courses list (for course selection)
   const [allCourses, setAllCourses] = useState([]);
   const [weeklyAvailability, setWeeklyAvailability] = useState([]);
+  
+  // Debug: Monitor me state changes
+  useEffect(() => {
+    if (me) {
+      console.log('me state updated:', {
+        role: me.role,
+        tutor_profile: me.tutor_profile,
+        photo: me.tutor_profile?.photo
+      });
+    }
+  }, [me]);
   
   useEffect(() => { 
     api.me().then(user => {
@@ -2501,25 +2638,7 @@ function Account() {
   // Handler functions for editing profile
   const handleSaveProfile = async () => {
     try {
-      // If tutor uploaded a photo, save it directly (no approval needed)
-      if (me.role === ROLES.TUTOR && tutorInfoForm.photo && tutorInfoForm.photo !== me.tutor_profile?.photo) {
-        const photoResponse = await fetch(`${API_BASE_URL}/api/accounts/update-tutor-info/`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${storage.token}`
-          },
-          body: JSON.stringify({ photo: tutorInfoForm.photo })
-        });
-        
-        if (!photoResponse.ok) {
-          throw new Error('Failed to save profile picture');
-        }
-        
-        const photoData = await photoResponse.json();
-        // Update local state with new photo
-        setMe(photoData.user);
-      }
+      // Photo is already saved during upload, no need to save it again here
       
       const response = await fetch(`${API_BASE_URL}/api/accounts/update-profile/`, {
         method: 'PUT',
@@ -2581,6 +2700,62 @@ function Account() {
     }
   };
   
+  const handleRemovePhoto = async () => {
+    if (!confirm('Are you sure you want to remove your profile picture?')) {
+      return;
+    }
+    
+    setUploadingPhoto(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/accounts/remove-profile-picture/`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${storage.token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to remove photo');
+      }
+      
+      // Update state to remove photo
+      setMe(prevMe => {
+        if (prevMe.role === ROLES.TUTOR) {
+          return {
+            ...prevMe,
+            tutor_profile: {
+              ...prevMe.tutor_profile,
+              photo: ''
+            }
+          };
+        } else if (prevMe.role === ROLES.STUDENT) {
+          return {
+            ...prevMe,
+            student_profile: {
+              ...prevMe.student_profile,
+              photo: ''
+            }
+          };
+        }
+        return prevMe;
+      });
+      
+      setTutorInfoForm(prev => ({
+        ...prev, 
+        photo: ''
+      }));
+      
+      setPhotoPreview(null);
+      
+      alert('Profile picture removed successfully!');
+      
+    } catch (error) {
+      alert('Failed to remove photo: ' + error.message);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+  
   const handlePhotoChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -2625,8 +2800,43 @@ function Account() {
       
       const data = await response.json();
       
+      console.log('Photo upload response:', data);
+      console.log('Photo URL:', data.photo_url);
+      console.log('User tutor_profile:', data.user?.tutor_profile);
+      console.log('Tutor photo from response:', data.user?.tutor_profile?.photo);
+      
+      // Update the user state with the new photo - it's already saved on backend
+      setMe(prevMe => {
+        if (prevMe.role === ROLES.TUTOR) {
+          return {
+            ...prevMe,
+            tutor_profile: {
+              ...prevMe.tutor_profile,
+              photo: data.photo_url
+            }
+          };
+        } else if (prevMe.role === ROLES.STUDENT) {
+          return {
+            ...prevMe,
+            student_profile: {
+              ...prevMe.student_profile,
+              photo: data.photo_url
+            }
+          };
+        }
+        return prevMe;
+      });
+      
       // Update the form with the new photo URL
-      setTutorInfoForm({...tutorInfoForm, photo: data.photo_url});
+      setTutorInfoForm(prev => ({
+        ...prev, 
+        photo: data.photo_url
+      }));
+      
+      // Clear preview
+      setPhotoPreview(null);
+      
+      alert('Profile picture uploaded successfully!');
       
     } catch (error) {
       alert('Failed to upload photo: ' + error.message);
@@ -2724,18 +2934,48 @@ function Account() {
     }
   };
   
+  // State for completion modal
+  const [completionModalOpen, setCompletionModalOpen] = useState(false);
+  const [selectedCompletionBooking, setSelectedCompletionBooking] = useState(null);
+  const [actualDuration, setActualDuration] = useState(60);
+
+  const openCompletionModal = (booking) => {
+    setSelectedCompletionBooking(booking);
+    // Default to booked duration if available
+    if (booking.start_at && booking.end_at) {
+      const bookedMinutes = (new Date(booking.end_at) - new Date(booking.start_at)) / (1000 * 60);
+      setActualDuration(Math.min(Math.round(bookedMinutes / 5) * 5, 60));
+    } else {
+      setActualDuration(60);
+    }
+    setCompletionModalOpen(true);
+  };
+
+  const closeCompletionModal = () => {
+    setCompletionModalOpen(false);
+    setSelectedCompletionBooking(null);
+    setActualDuration(60);
+  };
+
   // Helper function to mark a booking as completed (tutor only)
   const markAsCompleted = async (bookingId) => {
-    if (!confirm('Mark this session as completed?')) return;
+    openCompletionModal(bookings.find(b => b.id === bookingId) || bookingHistory.find(b => b.id === bookingId));
+  };
+
+  const handleConfirmCompletion = async () => {
+    if (!selectedCompletionBooking) return;
     
     try {
       // Use the custom backend action
-      const response = await fetch(`http://localhost:8000/api/scheduling/bookings/${bookingId}/mark-completed/`, {
+      const response = await fetch(`http://localhost:8000/api/scheduling/bookings/${selectedCompletionBooking.id}/mark-completed/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${storage.token}`
-        }
+        },
+        body: JSON.stringify({
+          actual_duration_minutes: actualDuration
+        })
       });
       
       if (!response.ok) {
@@ -2747,7 +2987,9 @@ function Account() {
       
       const result = await response.json();
       console.log('Updated booking:', result);
-      alert('Session marked as completed!');
+      alert(`Session marked as completed! Actual duration: ${actualDuration} minutes`);
+      
+      closeCompletionModal();
       
       // Refresh booking history for tutor
       const updatedBookings = await api.bookings({ as: 'tutor', include_cancelled: true });
@@ -2800,12 +3042,59 @@ function Account() {
         </div>
         
         <div className="flex items-start gap-4">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold overflow-hidden">
-            {me.role === ROLES.TUTOR && me.tutor_profile?.photo ? (
-              <img src={me.tutor_profile.photo} alt="Profile" className="w-full h-full object-cover" />
+          {/* Hidden file input for photo upload */}
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoChange}
+            className="hidden"
+          />
+          
+          <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold overflow-hidden group">
+            {(me.role === ROLES.TUTOR && me.tutor_profile?.photo) || (me.role === ROLES.STUDENT && me.student_profile?.photo) ? (
+              <img 
+                src={me.role === ROLES.TUTOR ? me.tutor_profile.photo : me.student_profile.photo} 
+                alt="Profile" 
+                className="w-full h-full object-cover" 
+              />
             ) : (
               <span>{me.first_name?.[0] || me.username?.[0] || 'U'}</span>
             )}
+            
+            {/* Edit/Remove icon overlay - for both students and tutors */}
+            <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-60 transition-all duration-200 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2">
+                {uploadingPhoto ? (
+                  <svg className="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                ) : (
+                  <>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); photoInputRef.current?.click(); }}
+                      className="p-1.5 bg-blue-600 hover:bg-blue-700 rounded-full transition-colors"
+                      title="Change profile picture"
+                    >
+                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </button>
+                    {((me.role === ROLES.TUTOR && me.tutor_profile?.photo) || (me.role === ROLES.STUDENT && me.student_profile?.photo)) && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleRemovePhoto(); }}
+                        className="p-1.5 bg-red-600 hover:bg-red-700 rounded-full transition-colors"
+                        title="Remove profile picture"
+                      >
+                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
           </div>
           
           {!editingProfile ? (
@@ -2835,40 +3124,6 @@ function Account() {
             </div>
           ) : (
             <div className="flex-1 space-y-3">
-              {me.role === ROLES.TUTOR && (
-                <div>
-                  <label className="block text-sm font-medium mb-1">Profile Picture</label>
-                  <div className="flex items-center gap-4">
-                    <div className="flex-shrink-0">
-                      {(photoPreview || (me.tutor_profile && tutorInfoForm.photo)) && (
-                        <img 
-                          src={photoPreview || tutorInfoForm.photo} 
-                          alt="Preview" 
-                          className="w-24 h-24 rounded-full object-cover border-2 border-gray-300"
-                        />
-                      )}
-                      {!photoPreview && (!me.tutor_profile || !tutorInfoForm.photo) && (
-                        <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center">
-                          <span className="text-gray-400 text-xs">No photo</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePhotoChange}
-                        disabled={uploadingPhoto}
-                        className="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 text-sm"
-                      />
-                      {uploadingPhoto && (
-                        <p className="text-xs text-blue-600 mt-1">Uploading...</p>
-                      )}
-                      <p className="text-xs text-gray-500 mt-1">Max 32MB. JPEG, PNG, WebP, or GIF</p>
-                    </div>
-                  </div>
-                </div>
-              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium mb-1">First Name</label>

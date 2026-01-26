@@ -7,7 +7,7 @@ from .views import (
     forgot_password, reset_password, update_profile, update_tutor_info,
     update_tutor_courses, manage_weekly_availability, get_my_courses,
     get_pending_requests, approve_change_request, reject_change_request,
-    upload_profile_picture, manager_analytics, tutor_analytics, student_analytics, reset_analytics,
+    upload_profile_picture, remove_profile_picture, manager_analytics, tutor_analytics, student_analytics, reset_analytics,
     generate_slots, verify_student_otp, verify_tutor_otp
 )
 
@@ -35,6 +35,7 @@ urlpatterns = [
     path('my-courses/', get_my_courses, name='get-my-courses'),
     path('weekly-availability/', manage_weekly_availability, name='manage-weekly-availability'),
     path('upload-profile-picture/', upload_profile_picture, name='upload-profile-picture'),
+    path('remove-profile-picture/', remove_profile_picture, name='remove-profile-picture'),
     # Manager endpoints
     path('manager/pending-requests/', get_pending_requests, name='get-pending-requests'),
     path('manager/approve/<int:request_id>/', approve_change_request, name='approve-change-request'),
