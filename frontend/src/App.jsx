@@ -1,15 +1,16 @@
 import React, { useEffect, useState, useRef } from "react";
-import { BrowserRouter as Router, Routes, Route, Link, NavLink, useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle, XCircle } from "lucide-react";
-import Hero3D from "./components/Hero3D.jsx";
+import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle, XCircle, Sun, Moon } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import HorizonBackground from "./components/HorizonBackground.jsx";
+import LogoCoin from "./components/LogoCoin.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import ManagerLoginPage from "./pages/ManagerLoginPage.jsx";
 import ManagerDashboard from "./pages/ManagerDashboard.jsx";
 
-import { motion, useScroll, useTransform } from "framer-motion";
 
 const THEME_KEY = "theme";
 function applyTheme(theme) {
@@ -443,14 +444,14 @@ function StatsCounters() {
   const subjects = useCountUp(ref, liveStats.subjects);
 
   return (
-    <div ref={ref} className="grid sm:grid-cols-3 gap-4 rounded-2xl border bg-white/70 dark:bg-white/5 backdrop-blur p-4">
+    <div ref={ref} className="glass grid sm:grid-cols-3 sm:divide-x divide-black/10 dark:divide-white/10">
       {[
         { label: "Tutors", val: tutors },
         { label: "Sessions Booked", val: sessions },
         { label: "Subjects", val: subjects },
       ].map((s) => (
-        <div key={s.label} className="text-center">
-          <div className="text-3xl font-semibold text-aurak-red dark:text-aurak-gold">
+        <div key={s.label} className="text-center py-5">
+          <div className="font-display text-4xl font-extrabold tabular-nums bg-gradient-to-b from-[#dcae55] to-[#9c6b15] bg-clip-text text-transparent">
             {s.val.toLocaleString()}
           </div>
           <div className="text-sm text-slate-600 dark:text-slate-300">{s.label}</div>
@@ -499,16 +500,35 @@ const logout = () => {
 };
 
 
+  const fullScene = ["/", "/home", "/manager/login", "/forgot-password"].includes(location.pathname)
+    || location.pathname.startsWith("/reset-password");
+  const themeToggle = (
+    <button
+      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5 transition hover:-translate-y-0.5 hover:border-aurak-gold"
+      title="Toggle dark mode"
+      aria-label="Toggle dark mode"
+    >
+      {theme === "dark" ? <Sun className="w-[18px] h-[18px]"/> : <Moon className="w-[18px] h-[18px]"/>}
+    </button>
+  );
+  const headerCls = "sticky top-0 z-40 bg-white/70 dark:bg-aurak-dark/60 backdrop-blur-xl backdrop-saturate-150 border-b border-black/5 dark:border-white/10";
+  const brand = (
+    <>
+      <LogoCoin size={36} />
+      <span className="font-display text-xl font-bold tracking-tight">AURAK Tutoring</span>
+    </>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-aurak-dark dark:text-slate-100 transition-colors">
+    <div className="min-h-screen text-slate-900 dark:text-slate-100 transition-colors">
+      <HorizonBackground theme={theme} full={fullScene} grid={["/", "/home"].includes(location.pathname)} />
+      <div className="relative z-10">
       {/* Hide header on auth page */}
       {!isAuthPage && !isManagerPage && (
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-aurak-dark/60 backdrop-blur border-b border-black/5 dark:border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-          <Link to="/home" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <img src="/aurak-logo.png" className="h-6 w-6 rounded-full ring-1 ring-aurak-gold/40" alt="AURAK"/>
-            <span>AURAK Tutoring</span>
-          </Link>
+      <header className={headerCls}>
+        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-4">
+          <Link to="/home" className="flex items-center gap-2.5">{brand}</Link>
 
           <nav className="ml-auto flex items-center gap-1">
             <Nav to="/catalog">Catalog</Nav>
@@ -516,24 +536,18 @@ const logout = () => {
             <Nav to="/schedule">Schedule</Nav>
             <Nav to="/reviews">Reviews</Nav>
 
-            {/* theme toggle */}
-            <button
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="ml-2 px-2.5 py-1.5 rounded-xl border text-xs hover:bg-black/5 dark:hover:bg-white/5"
-              title="Toggle dark mode"
-            >
-              {theme === "dark" ? "Light" : "Dark"}
-            </button>
+            <div className="ml-2">{themeToggle}</div>
 
             {me ? (
               <div className="flex items-center gap-2 ml-2">
                 {me.role === ROLES.STUDENT && <Nav to="/dashboard/student">My Bookings</Nav>}
                 {me.role === ROLES.TUTOR && <Nav to="/dashboard/tutor">My Availability</Nav>}
-                <Link to="/account" className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2">
-                  <User className="w-4 h-4"/>{me.first_name || me.email}
+                <Link to="/account" className="pl-1.5 pr-2 py-1.5 rounded-full border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5 hover:border-aurak-gold flex items-center gap-2 font-semibold text-sm">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-aurak-red to-[#7a1020] text-white"><User className="w-3.5 h-3.5"/></span>
+                  {me.first_name || me.email}
                   <RoleBadge role={me.role} />
                 </Link>
-                <button onClick={logout} className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2">
+                <button onClick={logout} className="px-3 py-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2 text-sm font-semibold">
                   <LogOut className="w-4 h-4"/>Logout
                 </button>
               </div>
@@ -542,29 +556,21 @@ const logout = () => {
         </div>
       </header>
       )}
-      
+
       {/* Manager header - only logo and theme toggle */}
       {isManagerPage && (
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-aurak-dark/60 backdrop-blur border-b border-black/5 dark:border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-          <div className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <img src="/aurak-logo.png" className="h-6 w-6 rounded-full ring-1 ring-aurak-gold/40" alt="AURAK"/>
-            <span>AURAK Tutoring</span>
-          </div>
+      <header className={headerCls}>
+        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-4">
+          <div className="flex items-center gap-2.5">{brand}</div>
 
           <nav className="ml-auto flex items-center gap-1">
-            {/* theme toggle */}
-            <button
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="px-2.5 py-1.5 rounded-xl border text-xs hover:bg-black/5 dark:hover:bg-white/5"
-              title="Toggle dark mode"
-            >
-              {theme === "dark" ? "Light" : "Dark"}
-            </button>
+            {themeToggle}
           </nav>
         </div>
       </header>
       )}
+
+      {isAuthPage && <div className="fixed right-4 top-4 z-40">{themeToggle}</div>}
 
       <main className={isAuthPage ? "" : "max-w-6xl mx-auto px-4 py-8"}>{children}</main>
       {!isAuthPage && !isManagerPage && (
@@ -572,6 +578,7 @@ const logout = () => {
         © {new Date().getFullYear()} AURAK Tutoring Center
       </footer>
       )}
+      </div>
     </div>
   );
 };
@@ -581,10 +588,10 @@ const Nav = ({ to, children }) => (
     to={to}
     className={({ isActive }) =>
       cls(
-        "px-3 py-1.5 rounded-xl transition-colors",
+        "px-3 py-2 rounded-xl text-sm font-semibold transition-colors",
         isActive
-          ? "bg-slate-900 text-white dark:bg-white/10 dark:text-white"
-          : "hover:bg-slate-100 dark:hover:bg-white/10"
+          ? "bg-black/[.06] text-slate-900 shadow-[inset_0_-2px_0_#b88a2f] dark:bg-white/10 dark:text-white dark:shadow-[inset_0_-2px_0_#dcae55]"
+          : "text-slate-500 hover:text-slate-900 hover:bg-black/5 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10"
       )
     }
   >
@@ -593,8 +600,7 @@ const Nav = ({ to, children }) => (
 );
 
 const Card = ({ children }) => (
-  <div className="rounded-2xl border bg-white p-4 shadow-sm
-                  dark:bg-white/5 dark:border-white/10">
+  <div className="glass p-5">
     {children}
   </div>
 );
@@ -783,54 +789,262 @@ function BookingsTable({ mode = "student" /* or "tutor" */ }) {
 
 
 /*************** Pages ***************/
-function Home() {
-  const [subjects, setSubjects] = useState([]);
-  useEffect(() => { api.subjects({ limit: 6 }).then(setSubjects).catch(() => setSubjects([])); }, []);
+const isActiveBooking = (b) => !!b.status && !b.status.startsWith("CANCEL");
 
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 400], [0, -60]); // subtle parallax
+function formatCountdown(ms) {
+  let s = Math.max(0, Math.round(ms / 1000));
+  const d = Math.floor(s / 86400);
+  s %= 86400;
+  const hms = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  return d ? `${d}d ${hms}` : hms;
+}
+
+function useIsDark() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  useEffect(() => {
+    const obs = new MutationObserver(() => setDark(document.documentElement.classList.contains("dark")));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  return dark;
+}
+
+function chartColors(dark) {
+  return dark
+    ? { series: "#ef3a4d", axis: "#9aa4ba", grid: "rgba(255,255,255,.08)", surface: "#101a2f" }
+    : { series: "#d61f35", axis: "#566079", grid: "rgba(15,23,42,.08)", surface: "#ffffff" };
+}
+
+function ChartTip({ active, payload, label, unit }) {
+  if (!active || !payload?.length) return null;
+  const n = payload[0].value;
+  return (
+    <div className="glass px-3 py-2 text-sm !rounded-xl">
+      <div className="text-slate-500 dark:text-slate-400 text-xs">{label}</div>
+      <div className="font-semibold tabular-nums">{n} {n === 1 ? unit : `${unit}s`}</div>
+    </div>
+  );
+}
+
+function StatTile({ label, value, hint }) {
+  return (
+    <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/[.03] px-4 py-3">
+      <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="font-display text-3xl font-extrabold tabular-nums">{value}</div>
+      {hint && <div className="text-xs text-slate-500 dark:text-slate-400">{hint}</div>}
+    </div>
+  );
+}
+
+function mondayOf(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+function personalStats(bookings) {
+  const now = new Date();
+  const active = bookings.filter(isActiveBooking);
+  const held = active.filter((b) => b.status === "COMPLETED" || (b.end_at && new Date(b.end_at) < now));
+  const minutes = held.reduce((sum, b) => {
+    if (b.actual_duration_minutes) return sum + b.actual_duration_minutes;
+    if (b.start_at && b.end_at) return sum + (new Date(b.end_at) - new Date(b.start_at)) / 60000;
+    return sum;
+  }, 0);
+  const thisWeek = mondayOf(now);
+  const weeks = Array.from({ length: 8 }, (_, i) => {
+    const start = new Date(thisWeek);
+    start.setDate(start.getDate() - (7 - i) * 7);
+    return { start, label: i === 7 ? "This week" : start.toLocaleDateString([], { month: "short", day: "numeric" }), sessions: 0 };
+  });
+  active.forEach((b) => {
+    if (!b.start_at) return;
+    const wk = mondayOf(b.start_at).getTime();
+    const bucket = weeks.find((w) => w.start.getTime() === wk);
+    if (bucket) bucket.sessions += 1;
+  });
+  return {
+    upcoming: active.filter((b) => b.start_at && new Date(b.start_at) > now).length,
+    held: held.length,
+    hours: Math.round((minutes / 60) * 10) / 10,
+    total: active.length,
+    weeks,
+  };
+}
+
+function Home() {
+  const [me, setMe] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [center, setCenter] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+  const dark = useIsDark();
+  const c = chartColors(dark);
+
+  useEffect(() => {
+    realApi.stats().then(setCenter).catch(() => setCenter(null));
+  }, []);
+
+  useEffect(() => {
+    if (!storage.token) return;
+    let alive = true;
+    api.me().then((user) => {
+      if (!alive) return;
+      setMe(user);
+      return api.bookings(user.role === ROLES.TUTOR ? { as: "tutor" } : {});
+    }).then((list) => {
+      if (alive && Array.isArray(list)) setBookings(list);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const next = bookings
+    .filter((b) => isActiveBooking(b) && b.status !== "COMPLETED" && b.start_at && new Date(b.start_at) > new Date())
+    .sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0] || null;
+
+  useEffect(() => {
+    if (!next) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [next]);
+
+  const isTutor = me?.role === ROLES.TUTOR;
+  const hour = new Date().getHours();
+  const greeting = `${hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}${me?.first_name ? `, ${me.first_name}` : ""}`;
+  const withWho = next && (isTutor ? next.student_name : next.tutor_name);
+  const start = next && new Date(next.start_at);
+  const mine = personalStats(bookings);
+  const daily = (center?.daily || []).map((d) => ({
+    label: new Date(`${d.date}T00:00:00`).toLocaleDateString([], { month: "short", day: "numeric" }),
+    sessions: d.count,
+  }));
+  const topCourses = center?.top_courses || [];
+  const topMax = Math.max(1, ...topCourses.map((t) => t.sessions));
+  const axisProps = { tick: { fill: c.axis, fontSize: 11 }, tickLine: false, axisLine: false };
 
   return (
     <div className="space-y-8">
-      <motion.div style={{ y }}>
-        <Hero3D>
-          <div>
-            <h3 className="font-medium">Recent Reviews</h3>
-            <div className="mt-2"><ReviewsList compact /></div>
-          </div>
-        </Hero3D>
-      </motion.div>
+      <section className="flex min-h-[380px] flex-col justify-end gap-7 pt-6">
+        <span className="eyebrow">{greeting}</span>
+        <div className={cls("grid items-end gap-7", next && "md:grid-cols-[1.45fr_.8fr]")}>
+          {next ? (
+            <h1 className="h-title max-w-[17ch]">
+              Your next session is <em>{next.subject || "a tutoring session"}</em>{withWho ? ` with ${withWho.split(" ")[0]}` : ""}.
+            </h1>
+          ) : (
+            <h1 className="h-title max-w-[17ch]">
+              {isTutor ? <>Share your <em>availability</em> with students.</> : <>Find your next <em>study session</em>.</>}
+            </h1>
+          )}
+          {next && (
+            <div className="glass grid gap-2 p-6">
+              <div className="eyebrow">Next session starts in</div>
+              <div className="font-mono text-4xl font-semibold tabular-nums tracking-tight">{formatCountdown(start - now)}</div>
+              <div className="text-slate-500 dark:text-slate-400">
+                {start.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })} · {start.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+              </div>
+              <div className="flex items-center text-sm font-semibold">
+                <span className="live-dot" />
+                Confirmed
+              </div>
+              <Link to={isTutor ? "/dashboard/tutor" : "/dashboard/student"} className="mt-1 justify-self-start rounded-xl border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/5 px-4 py-2 text-sm font-semibold hover:border-aurak-gold">
+                View in calendar
+              </Link>
+            </div>
+          )}
+        </div>
+        <div className="h-links">
+          <Link to="/tutors">Find a tutor <span>&rarr;</span></Link>
+          <Link to="/schedule">Book a session <span>&rarr;</span></Link>
+          <Link to="/catalog">Explore subjects <span>&rarr;</span></Link>
+        </div>
+      </section>
 
       <StatsCounters />
 
-      <div className="grid md:grid-cols-3 gap-6">
-        {/* … your three Card columns exactly as before … */}
-        {/* Change CTAs to brand */}
-        <Card>
-          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><BookOpen className="w-5 h-5"/> Popular Subjects</h2>
-          <ul className="space-y-2">
-            {subjects.length === 0 && <li className="text-slate-500">No subjects yet. Configure /api/catalog/subjects/</li>}
-            {subjects.map((s) => (
-              <li key={s.id} className="flex items-center justify-between">
-                <span>{s.name}</span>
-                <Link to={`/tutors?subject=${s.id}`} className="text-aurak-red hover:underline">Find tutors</Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card>
-          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><CalendarDays className="w-5 h-5"/> Book a Session</h2>
-          <p className="text-slate-600 dark:text-slate-300 mb-3">Browse available time slots and reserve in seconds.</p>
-          <Link className="inline-block px-4 py-2 rounded-xl bg-aurak-red text-white" to="/schedule">Go to schedule</Link>
-        </Card>
-        <Card>
-          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><MessageSquare className="w-5 h-5"/> Why students love us</h2>
-          <ul className="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
-            <li>• Real-time availability</li>
-            <li>• Verified tutors & ratings</li>
-            <li>• Fast, clean booking flow</li>
-          </ul>
-        </Card>
+      <div className="grid gap-6 md:grid-cols-3">
+        {me && (
+          <section className="glass p-6 md:col-span-2">
+            <div className="eyebrow">Your activity</div>
+            <h2 className="mt-1 text-2xl font-bold">{isTutor ? "Sessions you've taught" : "Your study sessions"}</h2>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <StatTile label="Upcoming" value={mine.upcoming} />
+              <StatTile label={isTutor ? "Sessions taught" : "Sessions attended"} value={mine.held} />
+              <StatTile label={isTutor ? "Hours taught" : "Hours studied"} value={mine.hours} />
+              <StatTile label="Total booked" value={mine.total} />
+            </div>
+            <div className="mt-5 text-sm font-semibold text-slate-500 dark:text-slate-400">Sessions per week, last 8 weeks</div>
+            <div className="mt-2 h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={mine.weeks} margin={{ top: 8, right: 4, left: -28, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke={c.grid} />
+                  <XAxis dataKey="label" {...axisProps} interval={0} />
+                  <YAxis allowDecimals={false} {...axisProps} />
+                  <Tooltip cursor={{ fill: c.grid }} content={<ChartTip unit="session" />} />
+                  <Bar dataKey="sessions" fill={c.series} radius={[4, 4, 0, 0]} maxBarSize={28} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        )}
+
+        <section className={cls("glass p-6", !me && "md:col-span-3")}>
+          <div className="eyebrow">Across the center</div>
+          <h2 className="mt-1 text-2xl font-bold">Sessions held</h2>
+          <div className={cls("mt-4 grid gap-3", !me && "sm:grid-cols-3")}>
+            <StatTile label="Last 24 hours" value={center?.recent?.day ?? "–"} />
+            <StatTile label="Last 7 days" value={center?.recent?.week ?? "–"} />
+            <StatTile label="Last 30 days" value={center?.recent?.month ?? "–"} />
+          </div>
+        </section>
+
+        <section className="glass p-6 md:col-span-2">
+          <div className="eyebrow">Center trend</div>
+          <h2 className="mt-1 text-2xl font-bold">Sessions per day, last 14 days</h2>
+          {daily.length > 0 && daily.every((d) => d.sessions === 0) && (
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">No sessions were held in the last 14 days.</p>
+          )}
+          <div className="mt-4 h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={daily} margin={{ top: 8, right: 8, left: -28, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="centerFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={c.series} stopOpacity={0.28} />
+                    <stop offset="100%" stopColor={c.series} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} stroke={c.grid} />
+                <XAxis dataKey="label" {...axisProps} minTickGap={16} />
+                <YAxis allowDecimals={false} {...axisProps} />
+                <Tooltip cursor={{ stroke: c.axis, strokeDasharray: "3 3" }} content={<ChartTip unit="session" />} />
+                <Area type="monotone" dataKey="sessions" stroke={c.series} strokeWidth={2} fill="url(#centerFill)"
+                  activeDot={{ r: 5, stroke: c.surface, strokeWidth: 2, fill: c.series }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="glass p-6">
+          <div className="eyebrow">Most booked</div>
+          <h2 className="mt-1 text-2xl font-bold">Top courses</h2>
+          {topCourses.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">No sessions booked yet.</p>
+          ) : (
+            <ol className="mt-4 grid gap-3">
+              {topCourses.map((t) => (
+                <li key={t.code} title={`${t.name}: ${t.sessions} sessions`}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="truncate font-semibold">{t.name}</span>
+                    <span className="tabular-nums text-slate-500 dark:text-slate-400">{t.sessions}</span>
+                  </div>
+                  <div className="mt-1.5 h-2 rounded-full bg-black/5 dark:bg-white/5">
+                    <div className="h-2 rounded-full" style={{ width: `${(t.sessions / topMax) * 100}%`, background: c.series }} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       </div>
     </div>
   );
@@ -960,74 +1174,73 @@ function StudentDashboard() {
   // Operating hours: 9 AM - 6 PM
   const hours = Array.from({ length: 10 }, (_, i) => i + 9);
 
+  const parseDay = (day) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const weekLabel = `${parseDay(weekDays[0]).toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${parseDay(weekDays[6]).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  const nowTime = new Date();
+  const todayKey = nowTime.toISOString().slice(0, 10);
+  const weekBtn = "px-4 py-2 rounded-xl text-sm font-semibold border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-aurak-gold transition";
+  const statTiles = [
+    { label: 'Total Bookings', value: bookings.length, dot: 'bg-aurak-red-2' },
+    {
+      label: 'This Week',
+      value: bookings.filter(b => {
+        if (!b.start_at) return false;
+        const bookingDate = b.start_at.slice(0, 10);
+        return weekDays.includes(bookingDate);
+      }).length,
+      dot: 'bg-aurak-gold-2',
+    },
+    { label: 'Confirmed', value: bookings.filter(b => b.status === 'CONFIRMED').length, dot: 'bg-emerald-500' },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">My Bookings</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="eyebrow">Schedule</div>
+          <h1 className="text-3xl font-extrabold">My Bookings</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{weekLabel}</p>
+        </div>
         <div className="flex gap-2">
-          <button
-            onClick={goToPreviousWeek}
-            className="px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded hover:bg-slate-300 dark:hover:bg-slate-600"
-          >
-            ← Previous Week
-          </button>
-          <button
-            onClick={goToToday}
-            className="px-3 py-1 bg-aurak-red text-white rounded hover:bg-red-700"
-          >
-            Today
-          </button>
-          <button
-            onClick={goToNextWeek}
-            className="px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded hover:bg-slate-300 dark:hover:bg-slate-600"
-          >
-            Next Week →
-          </button>
+          <button onClick={goToPreviousWeek} className={weekBtn}>← Previous Week</button>
+          <button onClick={goToToday} className="btn-brand text-sm">Today</button>
+          <button onClick={goToNextWeek} className={weekBtn}>Next Week →</button>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-          <p className="text-sm text-blue-600 dark:text-blue-400">Total Bookings</p>
-          <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{bookings.length}</p>
-        </div>
-        <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-          <p className="text-sm text-green-600 dark:text-green-400">This Week</p>
-          <p className="text-2xl font-bold text-green-700 dark:text-green-300">
-            {bookings.filter(b => {
-              if (!b.start_at) return false;
-              const bookingDate = b.start_at.slice(0, 10);
-              return weekDays.includes(bookingDate);
-            }).length}
-          </p>
-        </div>
-        <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-          <p className="text-sm text-purple-600 dark:text-purple-400">Confirmed</p>
-          <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">
-            {bookings.filter(b => b.status === 'CONFIRMED').length}
-          </p>
-        </div>
+        {statTiles.map((s) => (
+          <div key={s.label} className="glass px-5 py-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
+              <span className={`h-2 w-2 rounded-full ${s.dot}`} />{s.label}
+            </p>
+            <p className="font-display text-3xl font-extrabold tabular-nums">{s.value}</p>
+          </div>
+        ))}
       </div>
 
       {/* Calendar Grid */}
-      <div className="bg-white dark:bg-slate-800 rounded-lg shadow overflow-hidden">
+      <div className="glass overflow-hidden">
         <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
+          <div className="min-w-[880px]">
             {/* Header with days */}
-            <div className="grid grid-cols-8 bg-slate-100 dark:bg-slate-900 border-b dark:border-slate-700">
-              <div className="p-3 text-center font-medium">Time</div>
-              {weekDays.map((day, i) => {
-                const [year, month, dayNum] = day.split('-').map(Number);
-                const date = new Date(year, month - 1, dayNum);
-                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-                const dayName = dayNames[date.getDay()];
-                const dayDate = day.slice(5, 10); // MM/DD format
-                const isToday = day === new Date().toISOString().slice(0, 10);  
+            <div className="grid grid-cols-[72px_repeat(7,minmax(0,1fr))] border-b border-black/10 dark:border-white/10">
+              <div className="p-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 self-end">Time</div>
+              {weekDays.map((day) => {
+                const date = parseDay(day);
+                const isToday = day === todayKey;
                 return (
-                  <div key={day} className={`p-3 text-center border-l dark:border-slate-700 ${isToday ? 'bg-aurak-red text-white font-bold' : ''}`}>
-                    <div className="font-medium">{dayName}</div>
-                    <div className="text-xs">{dayDate}</div>
+                  <div key={day} className={`flex flex-col items-center gap-1 py-3 border-l border-black/5 dark:border-white/5 ${isToday ? 'bg-aurak-red-2/[.07]' : ''}`}>
+                    <div className={`font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${isToday ? 'text-aurak-red-2' : 'text-slate-500 dark:text-slate-400'}`}>
+                      {date.toLocaleDateString([], { weekday: 'short' })}
+                    </div>
+                    <div className={`grid h-9 w-9 place-items-center rounded-full font-display text-lg font-bold ${isToday ? 'bg-gradient-to-br from-aurak-red-2 to-aurak-red text-white shadow-[0_8px_18px_-8px_rgba(226,48,63,.8)]' : ''}`}>
+                      {date.getDate()}
+                    </div>
                   </div>
                 );
               })}
@@ -1038,37 +1251,47 @@ function StudentDashboard() {
               const displayHour = hour > 12 ? hour - 12 : hour;
               const period = hour >= 12 ? 'PM' : 'AM';
               const timeLabel = `${displayHour}:00 ${period}`;
-              
+
               return (
-                <div key={hour} className="grid grid-cols-8 min-h-[80px]">
-                  <div className="p-2 text-sm font-medium border-r dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+                <div key={hour} className="grid grid-cols-[72px_repeat(7,minmax(0,1fr))]">
+                  <div className="pr-3 pt-1.5 text-right font-mono text-[11px] text-slate-500 dark:text-slate-400">
                     {timeLabel}
                   </div>
                   {weekDays.map((day) => {
                     const dayBookings = getBookingsForDayAndHour(day, hour);
-                  
+                    const isToday = day === todayKey;
+                    const showNow = isToday && nowTime.getHours() === hour;
+
                     return (
-                      <div key={`${day}-${hour}`} className="border-l border-t dark:border-slate-700 p-2 relative">
+                      <div key={`${day}-${hour}`} className={`relative min-h-[88px] border-l border-t border-black/5 dark:border-white/5 p-1.5 ${isToday ? 'bg-aurak-red-2/[.04]' : ''}`}>
+                        {showNow && (
+                          <div className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: `${(nowTime.getMinutes() / 60) * 100}%` }}>
+                            <span className="-ml-1 h-2 w-2 rounded-full bg-aurak-red-2 shadow-[0_0_8px_rgba(226,48,63,.9)]" />
+                            <span className="h-px flex-1 bg-aurak-red-2" />
+                          </div>
+                        )}
                         {/* Booked Slots */}
                         {dayBookings.map((booking, idx) => {
                           // Check if session has ended
                           const sessionEnded = booking.end_at ? new Date(booking.end_at) < new Date() : false;
-                          
+
                           return (
-                            <div 
-                              key={`booking-${idx}`} 
+                            <div
+                              key={`booking-${idx}`}
                               onClick={() => !sessionEnded && openCancelBookingModal(booking)}
-                              className={`text-xs p-2 mb-1 rounded ${sessionEnded ? 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-600 opacity-60 cursor-not-allowed' : 'bg-blue-100 dark:bg-blue-900 border-blue-300 dark:border-blue-700 cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800'} border transition`}
+                              className={`mb-1 rounded-xl p-2 text-xs transition ${sessionEnded
+                                ? 'border border-dashed border-black/15 dark:border-white/15 bg-black/[.03] dark:bg-white/[.03] opacity-70 cursor-not-allowed'
+                                : 'border border-aurak-red-2/40 bg-gradient-to-br from-aurak-red-2/25 to-aurak-gold-2/15 shadow-[0_10px_20px_-12px_rgba(226,48,63,.7)] cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_16px_26px_-12px_rgba(226,48,63,.8)]'}`}
                               title={sessionEnded ? "Session completed" : "Click to cancel booking"}
                             >
-                              <div className={`font-semibold ${sessionEnded ? 'text-slate-700 dark:text-slate-300' : 'text-blue-900 dark:text-blue-100'}`}>
+                              <div className="font-display text-[13px] font-bold leading-tight text-slate-900 dark:text-white">
                                 {sessionEnded ? 'COMPLETED' : (booking.subject || 'Tutoring Session')}
                               </div>
-                              <div className={`text-[10px] ${sessionEnded ? 'text-slate-600 dark:text-slate-400' : 'text-blue-700 dark:text-blue-300'}`}>
+                              <div className="mt-0.5 truncate text-[11px] text-slate-600 dark:text-slate-300">
                                 Tutor: {booking.tutor_name}
                               </div>
-                              <div className={`text-[10px] ${sessionEnded ? 'text-slate-500 dark:text-slate-500' : 'text-blue-600 dark:text-blue-400'}`}>
-                                {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
+                              <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                                {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} -
                                 {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                               </div>
                             </div>
@@ -1403,38 +1626,46 @@ function TutorDashboard() {
     );
   }
 
+  const parseDay = (day) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const nowTime = new Date();
+  const todayKey = `${nowTime.getFullYear()}-${String(nowTime.getMonth() + 1).padStart(2, '0')}-${String(nowTime.getDate()).padStart(2, '0')}`;
+  const weekLabel = `${parseDay(weekDays[0]).toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${parseDay(weekDays[6]).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  const weekBtn = "px-4 py-2 rounded-xl text-sm font-semibold border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-aurak-gold transition";
+  const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">My Availability & Bookings</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="eyebrow">Schedule</div>
+          <h1 className="text-3xl font-extrabold">My Availability & Bookings</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{weekLabel}</p>
+        </div>
         <div className="flex items-center gap-2">
-          <button onClick={goToPreviousWeek} className="px-3 py-2 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-600">
-            ← Previous
-          </button>
-          <button onClick={goToToday} className="px-3 py-2 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-600">
-            Today
-          </button>
-          <button onClick={goToNextWeek} className="px-3 py-2 rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-700 dark:border-slate-600">
-            Next →
-          </button>
+          <button onClick={goToPreviousWeek} className={weekBtn}>← Previous</button>
+          <button onClick={goToToday} className="btn-brand text-sm">Today</button>
+          <button onClick={goToNextWeek} className={weekBtn}>Next →</button>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 text-sm">
-        <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-          <div className="text-slate-600 dark:text-slate-400">Available Slots</div>
-          <div className="text-2xl font-bold">{slots.length}</div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="glass px-5 py-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-aurak-gold-2" />Available Slots</p>
+          <p className="font-display text-3xl font-extrabold tabular-nums">{slots.length}</p>
         </div>
-        <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-          <div className="text-slate-600 dark:text-slate-400">Total Bookings</div>
-          <div className="text-2xl font-bold">{bookings.length}</div>
+        <div className="glass px-5 py-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400"><span className="h-2 w-2 rounded-full bg-aurak-red-2" />Total Bookings</p>
+          <p className="font-display text-3xl font-extrabold tabular-nums">{bookings.length}</p>
         </div>
       </div>
 
       {/* No slots message */}
       {slots.length === 0 && (
-        <div className="p-6 text-center bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl">
+        <div className="p-6 text-center bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-2xl">
           <p className="text-yellow-800 dark:text-yellow-200 font-medium mb-2">No Available Slots Found</p>
           <p className="text-sm text-yellow-700 dark:text-yellow-300">
             You don't have any available slots set up yet, or all your slots are in the past.
@@ -1444,79 +1675,84 @@ function TutorDashboard() {
       )}
 
       {/* Calendar Grid */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[1000px] border rounded-xl dark:border-slate-700">
-          {/* Header */}
-          <div className="grid grid-cols-8 border-b dark:border-slate-700">
-            <div className="p-3 font-semibold bg-slate-100 dark:bg-slate-800">Time</div>
-            {weekDays.map((day, idx) => {
-              const [year, month, dayNum] = day.split('-').map(Number);
-              const date = new Date(year, month - 1, dayNum);
-              const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-              return (
-                <div key={day} className="p-3 text-center border-l dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-                  <div className="font-semibold">{dayNames[date.getDay()]}</div>
-                  <div className="text-sm text-slate-600 dark:text-slate-400">
-                    {date.getDate()}/{date.getMonth() + 1}
+      <div className="glass overflow-hidden">
+        <div className="overflow-x-auto">
+          <div className="min-w-[1000px]">
+            {/* Header */}
+            <div className="grid grid-cols-[72px_repeat(7,minmax(0,1fr))] border-b border-black/10 dark:border-white/10">
+              <div className="p-3 self-end font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">Time</div>
+              {weekDays.map((day) => {
+                const date = parseDay(day);
+                const isToday = day === todayKey;
+                return (
+                  <div key={day} className={`flex flex-col items-center gap-1 py-3 border-l border-black/5 dark:border-white/5 ${isToday ? 'bg-aurak-red-2/[.07]' : ''}`}>
+                    <div className={`font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${isToday ? 'text-aurak-red-2' : 'text-slate-500 dark:text-slate-400'}`}>
+                      {date.toLocaleDateString([], { weekday: 'short' })}
+                    </div>
+                    <div className={`grid h-9 w-9 place-items-center rounded-full font-display text-lg font-bold ${isToday ? 'bg-gradient-to-br from-aurak-red-2 to-aurak-red text-white shadow-[0_8px_18px_-8px_rgba(226,48,63,.8)]' : ''}`}>
+                      {date.getDate()}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
 
-          {/* Time Slots */}
-          <div className="divide-y dark:divide-slate-700">
+            {/* Time Slots */}
             {hours.map((hour) => {
               // Format hour as AM/PM
               const displayHour = hour > 12 ? hour - 12 : hour;
               const period = hour >= 12 ? 'PM' : 'AM';
               const timeLabel = `${displayHour}:00 ${period}`;
-              
+
               return (
-                <div key={hour} className="grid grid-cols-8 min-h-[120px]">
-                  <div className="p-2 text-sm font-medium border-r dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+                <div key={hour} className="grid grid-cols-[72px_repeat(7,minmax(0,1fr))]">
+                  <div className="pr-3 pt-1.5 text-right font-mono text-[11px] text-slate-500 dark:text-slate-400">
                     {timeLabel}
                   </div>
                   {weekDays.map((day) => {
                     const daySlots = getSlotsForDayAndHour(day, hour);
                     const dayBookings = getBookingsForDayAndHour(day, hour);
-                    
+                    const isToday = day === todayKey;
+                    const showNow = isToday && nowTime.getHours() === hour;
+
                     // Check if there's a booking for this slot
                     const hasBooking = dayBookings.length > 0;
-                  
+
                   return (
-                    <div key={`${day}-${hour}`} className="border-l dark:border-slate-700 p-0 relative h-[120px] overflow-hidden">
+                    <div key={`${day}-${hour}`} className={`relative h-[120px] overflow-hidden border-l border-t border-black/5 dark:border-white/5 ${isToday ? 'bg-aurak-red-2/[.04]' : ''}`}>
+                      {showNow && (
+                        <div className="pointer-events-none absolute inset-x-0 z-10 flex items-center" style={{ top: `${(nowTime.getMinutes() / 60) * 100}%` }}>
+                          <span className="-ml-1 h-2 w-2 rounded-full bg-aurak-red-2 shadow-[0_0_8px_rgba(226,48,63,.9)]" />
+                          <span className="h-px flex-1 bg-aurak-red-2" />
+                        </div>
+                      )}
                       {hasBooking ? (
                         // When there's a booking, show all bookings stacked vertically
-                        <div className="h-full p-1 flex flex-col gap-1">
+                        <div className="h-full p-1.5 flex flex-col gap-1">
                           {dayBookings.map((booking, idx) => {
                             // Check if session has ended
                             const sessionEnded = booking.end_at ? new Date(booking.end_at) < new Date() : false;
-                            
-                            // Determine color based on completion status
-                            const colorClass = sessionEnded 
-                              ? 'bg-green-200 dark:bg-green-800' 
-                              : 'bg-blue-200 dark:bg-blue-800';
-                            
+
                             return (
-                              <div 
+                              <div
                                 key={`booking-${idx}`}
                                 onClick={() => !sessionEnded && openCancelBookingModal(booking, true)}
-                                className={`flex-1 text-xs p-2 rounded-lg ${colorClass} ${sessionEnded ? 'opacity-80 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'} transition-opacity flex flex-col justify-center`}
+                                className={`flex-1 min-h-0 rounded-xl p-2 text-xs flex flex-col justify-center transition ${sessionEnded
+                                  ? 'border border-emerald-500/40 bg-emerald-500/10 cursor-not-allowed'
+                                  : 'border border-aurak-red-2/40 bg-gradient-to-br from-aurak-red-2/25 to-aurak-gold-2/15 shadow-[0_10px_20px_-12px_rgba(226,48,63,.7)] cursor-pointer hover:-translate-y-0.5'}`}
                                 title={sessionEnded ? "Session completed" : "Click to cancel booking"}
                               >
-                                <div className="font-semibold text-slate-900 dark:text-white text-xs">
+                                <div className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${sessionEnded ? 'text-emerald-700 dark:text-emerald-300' : 'text-aurak-red dark:text-aurak-red-2'}`}>
                                   {sessionEnded ? 'COMPLETED' : 'BOOKED'}
                                 </div>
-                                <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
+                                <div className="truncate font-display text-[13px] font-bold text-slate-900 dark:text-white">
                                   {booking.student_name || 'Student'}
                                 </div>
-                                <div className="text-xs text-slate-800 dark:text-slate-200 truncate">
+                                <div className="truncate text-[11px] text-slate-600 dark:text-slate-300">
                                   {booking.subject || 'Session'}
                                 </div>
-                                <div className="text-[10px] text-slate-700 dark:text-slate-300">
-                                  {booking.start_at ? new Date(booking.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
-                                  {booking.end_at ? new Date(booking.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                                  {fmtTime(booking.start_at)} - {fmtTime(booking.end_at)}
                                 </div>
                               </div>
                             );
@@ -1524,21 +1760,20 @@ function TutorDashboard() {
                         </div>
                       ) : (
                         // When there's NO booking, show available slots with text
-                        <div className="h-full p-1 flex flex-col gap-1">
+                        <div className="h-full p-1.5 flex flex-col gap-1">
                           {daySlots.map((slot, idx) => {
                             const courses = Array.isArray(slot.courses) ? slot.courses.join(', ') : 'Available';
                             const displayCourses = courses.length > 50 ? courses.substring(0, 50) + '...' : courses;
                             return (
-                              <div 
-                                key={`slot-${idx}`} 
+                              <div
+                                key={`slot-${idx}`}
                                 onClick={() => openBlockSlotModal(slot)}
-                                className="flex-1 p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 flex flex-col justify-center cursor-pointer hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                                className="flex-1 min-h-0 p-2 rounded-xl border border-dashed border-aurak-gold/50 bg-aurak-gold/[.08] text-slate-900 dark:text-slate-100 flex flex-col justify-center cursor-pointer hover:bg-aurak-gold/15 hover:border-aurak-gold transition-colors"
                                 title={`${courses}\n\nClick to block this time slot`}
                               >
-                                <div className="font-medium text-sm break-words">{displayCourses}</div>
-                                <div className="text-xs mt-1 whitespace-nowrap">
-                                  {slot.start_at ? new Date(slot.start_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - 
-                                  {slot.end_at ? new Date(slot.end_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                <div className="font-semibold text-xs break-words leading-snug">{displayCourses}</div>
+                                <div className="font-mono text-[10px] mt-1 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                                  {fmtTime(slot.start_at)} - {fmtTime(slot.end_at)}
                                 </div>
                               </div>
                             );
@@ -1556,26 +1791,18 @@ function TutorDashboard() {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-6 text-sm">
+      <div className="flex flex-wrap items-center gap-6 text-sm">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-slate-200 dark:bg-slate-700"></div>
-          <span>Available Slot</span>
+          <div className="w-4 h-4 rounded border border-dashed border-aurak-gold/60 bg-aurak-gold/10"></div>
+          <span>Available slot (click to block)</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-blue-200 dark:bg-blue-800"></div>
-          <span>≤15 min booked</span>
+          <div className="w-4 h-4 rounded border border-aurak-red-2/40 bg-gradient-to-br from-aurak-red-2/30 to-aurak-gold-2/20"></div>
+          <span>Booked (click to cancel)</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-green-200 dark:bg-green-800"></div>
-          <span>≤30 min booked</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-yellow-200 dark:bg-yellow-800"></div>
-          <span>≤45 min booked</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-orange-200 dark:bg-orange-800"></div>
-          <span>60 min booked</span>
+          <div className="w-4 h-4 rounded border border-emerald-500/40 bg-emerald-500/15"></div>
+          <span>Session ended</span>
         </div>
       </div>
 
@@ -1740,28 +1967,75 @@ function TutorDashboard() {
 function Catalog() {
   const [query, setQuery] = useState("");
   const [subjects, setSubjects] = useState([]);
+  const [dept, setDept] = useState("All");
   useEffect(() => { api.subjects({ search: query }).then(setSubjects).catch(() => setSubjects([])); }, [query]);
+
+  const departments = [...new Set(subjects.map((s) => s.department).filter(Boolean))].sort();
+  const shortDept = (d) => d.replace(/^Department of\s+/i, "").replace(/\s+Department$/i, "");
+  const shown = dept === "All" ? subjects : subjects.filter((s) => s.department === dept);
+  const pill = (active) => cls(
+    "min-h-[38px] px-4 rounded-full border text-sm font-semibold transition-colors",
+    active
+      ? "border-aurak-gold bg-aurak-gold/15 text-aurak-gold dark:text-aurak-gold-2"
+      : "border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-aurak-gold"
+  );
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold mb-4">Subject Catalog</h1>
-      <div className="flex items-center gap-2 mb-4">
-        <div className="flex items-center gap-2 border rounded-xl px-3 py-2 bg-white w-full max-w-md">
-          <Search className="w-4 h-4"/>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search subjects…" className="outline-none w-full"/>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="eyebrow">Catalog</div>
+          <h1 className="text-3xl font-extrabold">Subject Catalog</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{shown.length} {shown.length === 1 ? "course" : "courses"}</p>
+        </div>
+        <div className="flex items-center gap-2 border border-black/10 rounded-xl px-3 py-2.5 bg-white text-slate-900 w-full max-w-md shadow-sm">
+          <Search className="w-4 h-4 text-slate-500"/>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search subjects…" className="outline-none w-full bg-transparent text-slate-900 placeholder:text-slate-400 [color-scheme:light]"/>
         </div>
       </div>
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {subjects.map((s) => (
-          <Card key={s.id}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-medium">{s.name}</h3>
-                <p className="text-sm text-slate-600">{s.description}</p>
+
+      {departments.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {["All", ...departments].map((d) => (
+            <button key={d} type="button" aria-pressed={dept === d} onClick={() => setDept(d)} className={pill(dept === d)}>{shortDept(d)}</button>
+          ))}
+        </div>
+      )}
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {shown.map((s) => {
+          const number = (s.code || "").match(/\d+/)?.[0];
+          return (
+            <div
+              key={s.id}
+              className="glass group relative flex min-h-[176px] flex-col overflow-hidden p-5 transition-[transform,box-shadow] duration-200 hover:shadow-[0_30px_60px_-30px_rgba(226,48,63,.55)]"
+              onMouseMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+                e.currentTarget.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+              }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = ""; }}
+            >
+              {number && (
+                <span aria-hidden="true" className="pointer-events-none absolute -bottom-6 -right-2 select-none font-display text-[110px] font-extrabold leading-none text-black/[.05] dark:text-white/[.05] transition-colors group-hover:text-aurak-red-2/10">
+                  {number}
+                </span>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {s.code && <span className="rounded-lg border border-aurak-gold/50 px-2 py-0.5 font-mono text-[11px] font-semibold text-aurak-gold dark:text-aurak-gold-2">{s.code}</span>}
+                {s.department && <span className="rounded-full bg-black/5 dark:bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">{shortDept(s.department)}</span>}
               </div>
-              <Link to={`/tutors?subject=${s.id}`} className="px-3 py-1.5 rounded-xl bg-aurak-red text-white">Browse</Link>
+              <h3 className="mt-3 font-display text-lg font-bold leading-snug">{s.name}</h3>
+              {s.description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{s.description}</p>}
+              <div className="relative mt-auto pt-4">
+                <Link to={`/tutors?subject=${s.id}`} className="btn-brand px-3.5 py-1.5 text-sm">
+                  Browse tutors <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </div>
             </div>
-          </Card>
-        ))}
+          );
+        })}
+        {shown.length === 0 && <p className="text-slate-500 dark:text-slate-400">No courses match your search.</p>}
       </div>
     </div>
   );
@@ -3770,6 +4044,7 @@ function AppRouter() {
             <Route path="/" element={<AuthPage/>} />
             <Route path="/forgot-password" element={<ForgotPasswordPage/>} />
             <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage/>} />
+            <Route path="/manager" element={<Navigate to="/manager/login" replace />} />
             <Route path="/manager/login" element={<ManagerLoginPage/>} />
             <Route path="/manager/dashboard" element={<ManagerDashboard/>} />
             <Route path="/home" element={<Home/>} />

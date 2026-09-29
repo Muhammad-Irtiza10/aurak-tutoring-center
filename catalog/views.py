@@ -1,3 +1,8 @@
+from datetime import timedelta
+
+from django.db.models import Count
+from django.db.models.functions import TruncDate
+from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
@@ -120,9 +125,37 @@ def stats(request):
     
     # Count distinct courses/subjects
     subjects_count = Course.objects.count()
-    
+
+    now = timezone.now()
+    active = Booking.objects.filter(status__in=['CONFIRMED', 'COMPLETED'])
+    held = active.filter(start_at__lte=now)
+
+    today = timezone.localdate()
+    first_day = today - timedelta(days=13)
+    per_day = {
+        row['day']: row['n']
+        for row in held.filter(start_at__date__gte=first_day)
+        .annotate(day=TruncDate('start_at')).values('day').annotate(n=Count('id'))
+    }
+    daily = [
+        {'date': (first_day + timedelta(days=i)).isoformat(), 'count': per_day.get(first_day + timedelta(days=i), 0)}
+        for i in range(14)
+    ]
+
+    top_courses = [
+        {'code': row['course__code'], 'name': row['course__name'], 'sessions': row['n']}
+        for row in active.values('course__code', 'course__name').annotate(n=Count('id')).order_by('-n', 'course__name')[:5]
+    ]
+
     return Response({
         'tutors': tutors_count,
         'sessions': sessions_count,
-        'subjects': subjects_count
+        'subjects': subjects_count,
+        'recent': {
+            'day': held.filter(start_at__gte=now - timedelta(days=1)).count(),
+            'week': held.filter(start_at__gte=now - timedelta(days=7)).count(),
+            'month': held.filter(start_at__gte=now - timedelta(days=30)).count(),
+        },
+        'daily': daily,
+        'top_courses': top_courses,
     })

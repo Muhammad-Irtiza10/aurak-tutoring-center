@@ -1,3 +1,140 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #eef0f6;
+    --text: #0d1220;
+    --muted: #566079;
+    --line: rgba(15, 23, 42, 0.1);
+    --panel: rgba(255, 255, 255, 0.88);
+    --chip: rgba(13, 18, 32, 0.06);
+    --red: #c8202f;
+    --red-2: #dc2f3f;
+    --gold: #9c6b15;
+    --gold-2: #b88a2f;
+    --glow: rgba(185, 28, 28, 0.22);
+    --links-bg: rgba(255, 255, 255, 0.78);
+    color-scheme: light;
+  }
+  :root.dark {
+    --bg: #070a13;
+    --text: #f3efe7;
+    --muted: #9aa4ba;
+    --line: rgba(255, 255, 255, 0.09);
+    --panel: rgba(16, 26, 47, 0.72);
+    --chip: rgba(255, 255, 255, 0.07);
+    --red: #e2303f;
+    --red-2: #ff5566;
+    --gold: #dcae55;
+    --gold-2: #f3cd82;
+    --glow: rgba(226, 48, 63, 0.32);
+    --links-bg: transparent;
+    color-scheme: dark;
+  }
+  html, body { background: var(--bg); }
+  body {
+    @apply font-sans text-slate-900 dark:text-slate-100 antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold-2);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .glass {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    @apply rounded-[22px] shadow-glass dark:shadow-glass-dark;
+  }
+  .eyebrow {
+    @apply font-mono text-xs font-semibold uppercase tracking-[0.14em];
+    color: var(--gold);
+  }
+  .btn-brand {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold text-white transition-all hover:-translate-y-0.5;
+    background: linear-gradient(135deg, var(--red-2), var(--red) 55%, #8c1226);
+    box-shadow: 0 14px 28px -12px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .h-title {
+    @apply font-display font-extrabold;
+    font-size: clamp(40px, 5.8vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .h-title em { font-style: normal; color: var(--red-2); }
+  .h-list li { @apply flex items-center gap-2.5; }
+  .h-list li::before {
+    content: "";
+    @apply h-1.5 w-1.5 flex-none rounded-full;
+    background: var(--red-2);
+    box-shadow: 0 0 10px var(--red-2);
+  }
+  .h-links {
+    @apply grid overflow-hidden rounded-2xl;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    border-block: 1px solid var(--line);
+    background: var(--links-bg);
+    backdrop-filter: blur(10px);
+  }
+  .h-links > a {
+    @apply flex min-h-[58px] items-center justify-between gap-3 px-4 font-semibold transition-colors;
+    border-right: 1px solid var(--line);
+  }
+  .h-links > a:last-child { border-right: 0; }
+  .h-links > a:hover { background: var(--chip); }
+  .h-links > a span { color: var(--gold-2); transition: transform 0.2s; }
+  .h-links > a:hover span { transform: translateX(5px); }
+  .live-dot {
+    @apply mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500;
+    box-shadow: 0 0 10px rgb(16 185 129);
+    animation: live-blink 1.6s infinite;
+  }
+}
+
+.tt-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  perspective: 900px;
+  overflow: hidden;
+}
+.tt-grid {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: 150vw;
+  height: 62vh;
+  transform: translateX(-50%) rotateX(64deg);
+  transform-origin: 50% 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 80%);
+  mask-image: linear-gradient(to top, #000 5%, transparent 80%);
+}
+.tt-grid > div {
+  position: relative;
+  border-left: 1px solid rgba(220, 174, 85, 0.24);
+  border-top: 1px solid rgba(220, 174, 85, 0.16);
+}
+.tt-pill {
+  position: absolute;
+  inset: 16% 8%;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 85, 102, 0.7), rgba(220, 174, 85, 0.45));
+  box-shadow: 0 0 26px var(--glow);
+  animation: tt-pulse 7s ease-in-out infinite;
+}
+
+@keyframes tt-pulse { 0%, 100% { opacity: 0.08; } 35%, 70% { opacity: 0.9; } }
+@keyframes live-blink { 50% { opacity: 0.3; } }

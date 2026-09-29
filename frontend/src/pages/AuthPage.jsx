@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, GraduationCap, Mail, Lock, Phone, BookOpen, Briefcase, Image, X, Check, AlertCircle } from 'lucide-react';
+import LogoCoin from '../components/LogoCoin.jsx';
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -78,33 +79,52 @@ export default function AuthPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-900 dark:via-slate-800 dark:to-indigo-900 flex items-center justify-center p-4">
-      <motion.div 
+    <div className="min-h-screen flex items-center justify-center px-4 py-10">
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-5xl"
+        className="w-full max-w-6xl grid gap-10 lg:grid-cols-[1.1fr_1fr] items-center"
       >
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
-            AURAK Tutoring Center
+        <div>
+          <div className="flex items-center gap-3 font-mono text-xs font-semibold uppercase tracking-[0.16em]">
+            <LogoCoin size={68} />
+            <span>AURAK Tutoring Center</span>
+          </div>
+          <h1 className="h-title mt-5 mb-6 max-w-[14ch] text-gray-900 dark:text-white">
+            The <em>smarter way</em> to learn at AURAK
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            Connect with expert tutors and excel in your studies
-          </p>
+          <div className="grid gap-6 sm:grid-cols-[1.3fr_1fr]">
+            <p className="max-w-[40ch] text-gray-600 dark:text-gray-300">
+              Connect with expert tutors and excel in your studies. Book live time slots and get a reminder before every session.
+            </p>
+            <ul className="h-list grid gap-2.5 text-sm font-semibold">
+              <li>Verified tutors</li>
+              <li>Live slot booking</li>
+              <li>Session reminders</li>
+            </ul>
+          </div>
+          <div className="h-links mt-8">
+            <button type="button" onClick={() => setActiveTab('student')} className="flex min-h-[58px] items-center justify-between gap-3 px-4 font-semibold border-r border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5">
+              I'm a student <span className="text-aurak-gold">&rarr;</span>
+            </button>
+            <button type="button" onClick={() => setActiveTab('tutor')} className="flex min-h-[58px] items-center justify-between gap-3 px-4 font-semibold hover:bg-black/5 dark:hover:bg-white/5">
+              I'm a tutor <span className="text-aurak-gold">&rarr;</span>
+            </button>
+          </div>
         </div>
 
         {/* Main Card */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+        <div className="glass overflow-hidden">
           {/* Tabs */}
-          <div className="flex border-b border-gray-200 dark:border-gray-700">
+          <div className="flex border-b border-black/10 dark:border-white/10">
             <button
               onClick={() => setActiveTab('student')}
               className={cls(
                 "flex-1 py-4 px-6 text-center font-semibold transition-all",
                 activeTab === 'student'
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-600"
+                  ? "bg-black/[.03] dark:bg-white/5 text-gray-900 dark:text-white shadow-[inset_0_-3px_0_#e2303f]"
+                  : "text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5"
               )}
             >
               <div className="flex items-center justify-center gap-2">
@@ -117,8 +137,8 @@ export default function AuthPage() {
               className={cls(
                 "flex-1 py-4 px-6 text-center font-semibold transition-all",
                 activeTab === 'tutor'
-                  ? "bg-amber-600 text-white"
-                  : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-600"
+                  ? "bg-black/[.03] dark:bg-white/5 text-gray-900 dark:text-white shadow-[inset_0_-3px_0_#dcae55]"
+                  : "text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/5"
               )}
             >
               <div className="flex items-center justify-center gap-2">
@@ -141,7 +161,7 @@ export default function AuthPage() {
         </div>
 
         {/* Footer */}
-        <div className="text-center mt-6 text-gray-600 dark:text-gray-400 text-sm">
+        <div className="lg:col-span-2 text-center text-gray-600 dark:text-gray-400 text-sm">
           <p>© {new Date().getFullYear()} AURAK Tutoring Center. All rights reserved.</p>
         </div>
       </motion.div>
