@@ -10,11 +10,11 @@ from catalog.models import Course
 
 
 class _FakeResponse:
-    def __init__(self):
-        self.status = 201
+    def __init__(self, body=b'{"messageId":"x"}'):
+        self.body = body
 
     def read(self):
-        return b'{"messageId":"x"}'
+        return self.body
 
     def __enter__(self):
         return self
@@ -46,6 +46,34 @@ class BrevoEmailBackendTests(TestCase):
         self.assertEqual(payload["subject"], "Reset")
         self.assertEqual(payload["textContent"], "Plain body")
         self.assertEqual(payload["htmlContent"], "<p>Html body</p>")
+
+
+@override_settings(
+    EMAIL_BACKEND="accounts.email_backend.MailjetEmailBackend",
+    MAILJET_API_KEY="pub",
+    MAILJET_SECRET_KEY="priv",
+    DEFAULT_FROM_EMAIL="AURAK Tutoring Center <auraktutoring.noreply@gmail.com>",
+)
+class MailjetEmailBackendTests(TestCase):
+    def test_sends_through_mailjet_with_verified_sender(self):
+        ok = _FakeResponse(b'{"Messages":[{"Status":"success"}]}')
+        with mock.patch("accounts.email_backend.urllib.request.urlopen", return_value=ok) as urlopen:
+            sent = mail.send_mail("OTP", "Your code is 123456", "noreply@aurak.tutoring", ["student@example.com"])
+
+        self.assertEqual(sent, 1)
+        request = urlopen.call_args.args[0]
+        message = json.loads(request.data)["Messages"][0]
+        self.assertEqual(request.full_url, "https://api.mailjet.com/v3.1/send")
+        self.assertEqual(request.get_header("Authorization"), "Basic cHViOnByaXY=")
+        self.assertEqual(message["From"], {"Email": "auraktutoring.noreply@gmail.com", "Name": "AURAK Tutoring Center"})
+        self.assertEqual(message["To"], [{"Email": "student@example.com"}])
+        self.assertEqual(message["TextPart"], "Your code is 123456")
+
+    def test_mailjet_error_status_raises(self):
+        bad = _FakeResponse(b'{"Messages":[{"Status":"error","Errors":[{"ErrorMessage":"sender not validated"}]}]}')
+        with mock.patch("accounts.email_backend.urllib.request.urlopen", return_value=bad):
+            with self.assertRaises(RuntimeError):
+                mail.send_mail("OTP", "body", None, ["student@example.com"])
 
 
 class LockedDownEndpointTests(TestCase):

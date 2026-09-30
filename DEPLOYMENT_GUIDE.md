@@ -101,8 +101,9 @@ Add these variables one by one (click "Add Environment Variable" for each):
 | `EMAIL_USE_TLS` | `True` |
 | `EMAIL_HOST_USER` | `auraktutoring.noreply@gmail.com` |
 | `EMAIL_HOST_PASSWORD` | Your Gmail app password (never commit it) |
-| `BREVO_API_KEY` | Brevo API key - required on Render's free tier, which blocks SMTP |
-| `DEFAULT_FROM_EMAIL` | `AURAK Tutoring Center <auraktutoring.noreply@gmail.com>` (must be a sender verified in Brevo) |
+| `MAILJET_API_KEY` / `MAILJET_SECRET_KEY` | Mailjet API key pair - Render's free tier blocks SMTP, so email must go through an HTTPS API |
+| `BREVO_API_KEY` | Alternative to Mailjet (used only if the Mailjet keys are not set) |
+| `DEFAULT_FROM_EMAIL` | `AURAK Tutoring Center <auraktutoring.noreply@gmail.com>` (must be a sender verified with your email provider) |
 | `DJANGO_SUPERUSER_PASSWORD` | A strong admin password |
 | `MANAGER_PASSWORD` | A strong manager password |
 | `TIME_ZONE` | `Asia/Dubai` |

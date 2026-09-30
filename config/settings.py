@@ -196,13 +196,17 @@ SIMPLE_JWT = {
 
 
 # Email - all credentials come from environment variables, never from code.
-# With BREVO_API_KEY set, mail goes out over HTTPS (Render's free tier blocks SMTP ports);
+# With Mailjet or Brevo keys set, mail goes out over HTTPS (Render's free tier blocks SMTP ports);
 # otherwise EMAIL_BACKEND decides (SMTP via Gmail locally, or the console backend for testing).
+MAILJET_API_KEY = env('MAILJET_API_KEY', default='')
+MAILJET_SECRET_KEY = env('MAILJET_SECRET_KEY', default='')
 BREVO_API_KEY = env('BREVO_API_KEY', default='')
-EMAIL_BACKEND = (
-    'accounts.email_backend.BrevoEmailBackend' if BREVO_API_KEY
-    else env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
-)
+if MAILJET_API_KEY and MAILJET_SECRET_KEY:
+    EMAIL_BACKEND = 'accounts.email_backend.MailjetEmailBackend'
+elif BREVO_API_KEY:
+    EMAIL_BACKEND = 'accounts.email_backend.BrevoEmailBackend'
+else:
+    EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
 EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
 EMAIL_PORT = env.int('EMAIL_PORT', default=587)
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
