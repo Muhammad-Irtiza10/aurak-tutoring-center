@@ -669,3 +669,21 @@ def get_free_booking_options(request, slot_id):
             for s, e in options
         ]
     })
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def run_session_reminders(request):
+    """Lets an external scheduler (e.g. cron-job.org) run the 1-hour reminder job; Render's free plan has no cron."""
+    import io
+    import secrets
+    from django.conf import settings
+    from django.core.management import call_command
+
+    expected = getattr(settings, 'CRON_SECRET', '')
+    supplied = request.headers.get('X-Cron-Secret', '')
+    if not expected or not secrets.compare_digest(supplied, expected):
+        return Response({'detail': 'Not found.'}, status=http_status.HTTP_404_NOT_FOUND)
+
+    output = io.StringIO()
+    call_command('send_session_reminders', stdout=output)
+    return Response({'detail': output.getvalue().strip().splitlines()[-1] if output.getvalue().strip() else 'done'})

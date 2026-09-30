@@ -267,3 +267,40 @@ class UploadSecurityTests(SecurityTestCase):
         fake = SimpleUploadedFile("evil.png", b"<script>alert(1)</script>", content_type="image/png")
         response = self.client.post("/api/accounts/upload-profile-picture/", {"photo": fake})
         self.assertEqual(response.status_code, 400)
+
+
+class ReminderTriggerTests(SecurityTestCase):
+    def setUp(self):
+        super().setUp()
+        student = User.objects.create_user(username="s", email="s@example.com", password="pw", role="STUDENT", first_name="Sara")
+        tutor = User.objects.create_user(username="t", email="t@example.com", password="pw", role="TUTOR", first_name="Omar")
+        course = Course.objects.create(code="MTH101", name="Calculus I")
+        start = timezone.now() + timedelta(minutes=60)
+        slot = AvailabilitySlot.objects.create(tutor=tutor, start_at=start, end_at=start + timedelta(hours=1))
+        self.booking = Booking.objects.create(student=student, tutor=tutor, course=course, slot=slot,
+                                              start_at=start, end_at=start + timedelta(minutes=30), status="CONFIRMED")
+
+    def test_trigger_is_hidden_without_the_secret(self):
+        from django.test import override_settings
+
+        self.assertEqual(self.client.post("/api/scheduling/run-reminders/").status_code, 404)
+        with override_settings(CRON_SECRET="s3cret-value"):
+            wrong = self.client.post("/api/scheduling/run-reminders/", HTTP_X_CRON_SECRET="guess")
+            self.assertEqual(wrong.status_code, 404)
+        self.booking.refresh_from_db()
+        self.assertFalse(self.booking.reminder_sent)
+
+    def test_trigger_sends_reminders_once(self):
+        from django.core import mail
+        from django.test import override_settings
+
+        with override_settings(CRON_SECRET="s3cret-value"):
+            first = self.client.post("/api/scheduling/run-reminders/", HTTP_X_CRON_SECRET="s3cret-value")
+            sent_first = len(mail.outbox)
+            second = self.client.post("/api/scheduling/run-reminders/", HTTP_X_CRON_SECRET="s3cret-value")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.booking.refresh_from_db()
+        self.assertTrue(self.booking.reminder_sent)
+        self.assertGreaterEqual(sent_first, 2)
+        self.assertEqual(len(mail.outbox), sent_first)

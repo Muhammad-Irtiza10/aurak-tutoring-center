@@ -227,6 +227,10 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='AURAK Tutoring Center <a
 # Frontend URL for password reset links
 FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
 
+# Shared secret an external scheduler sends as X-Cron-Secret to trigger session reminders.
+# Empty means the trigger endpoint is disabled.
+CRON_SECRET = env('CRON_SECRET', default='')
+
 # Reset links say they expire in 24 hours, so make that true (Django's default is 3 days).
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 

@@ -106,6 +106,7 @@ Add these variables one by one (click "Add Environment Variable" for each):
 | `DEFAULT_FROM_EMAIL` | `AURAK Tutoring Center <auraktutoring.noreply@gmail.com>` (must be a sender verified with your email provider) |
 | `DJANGO_SUPERUSER_PASSWORD` | A strong admin password |
 | `MANAGER_PASSWORD` | A strong manager password |
+| `CRON_SECRET` | Long random value; cron-job.org sends it as the `X-Cron-Secret` header to `POST /api/scheduling/run-reminders/` every 5 minutes |
 | `TIME_ZONE` | `Asia/Dubai` |
 
 ### Step 6: Deploy!
