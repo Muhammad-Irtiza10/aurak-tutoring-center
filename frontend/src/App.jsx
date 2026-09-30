@@ -3,13 +3,13 @@ import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useNav
 import { AnimatePresence } from "framer-motion";
 import { Search, CalendarDays, Star, User, LogIn, LogOut, Plus, BookOpen, MessageSquare, X, Check, AlertCircle, XCircle, Sun, Moon } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import HorizonBackground from "./components/HorizonBackground.jsx";
-import LogoCoin from "./components/LogoCoin.jsx";
+import { HorizonBackground, LogoCoin } from "./components/LazyThree.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import ManagerLoginPage from "./pages/ManagerLoginPage.jsx";
-import ManagerDashboard from "./pages/ManagerDashboard.jsx";
+// Manager-only libraries (charts, PDF export) load only when the dashboard is opened.
+const ManagerDashboard = React.lazy(() => import("./pages/ManagerDashboard.jsx"));
 
 
 const THEME_KEY = "theme";
@@ -4046,7 +4046,11 @@ function AppRouter() {
             <Route path="/reset-password/:uid/:token" element={<ResetPasswordPage/>} />
             <Route path="/manager" element={<Navigate to="/manager/login" replace />} />
             <Route path="/manager/login" element={<ManagerLoginPage/>} />
-            <Route path="/manager/dashboard" element={<ManagerDashboard/>} />
+            <Route path="/manager/dashboard" element={
+              <React.Suspense fallback={<p className="py-16 text-center text-slate-500 dark:text-slate-400">Loading dashboard…</p>}>
+                <ManagerDashboard/>
+              </React.Suspense>
+            } />
             <Route path="/home" element={<Home/>} />
             <Route path="/catalog" element={<Catalog/>} />
             <Route path="/tutors" element={<Tutors/>} />

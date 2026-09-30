@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, GraduationCap, Mail, Lock, Phone, BookOpen, Briefcase, Image, X, Check, AlertCircle } from 'lucide-react';
-import LogoCoin from '../components/LogoCoin.jsx';
+import { LogoCoin } from '../components/LazyThree.jsx';
 
 const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
