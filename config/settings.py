@@ -230,6 +230,16 @@ FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
 # Reset links say they expire in 24 hours, so make that true (Django's default is 3 days).
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
+# Rate-limit counters must be shared by all gunicorn workers on Render, otherwise each worker counts
+# separately and the limits multiply. The table is created by `createcachetable` in build.sh.
+if os.environ.get('RENDER'):
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+            'LOCATION': 'django_cache',
+        }
+    }
+
 # Production hardening. Render terminates HTTPS at its proxy and forwards the original scheme.
 # Render sets RENDER on its hosts; locally the site runs on plain http, where secure-only cookies would break admin login.
 if not DEBUG and (os.environ.get('RENDER') or env.bool('FORCE_HTTPS_SETTINGS', default=False)):
