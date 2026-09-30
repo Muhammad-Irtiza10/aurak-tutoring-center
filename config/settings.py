@@ -184,6 +184,15 @@ REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
+    # Per-IP limits on login, OTP checks and anything that sends email (brute force / email bombing).
+    'DEFAULT_THROTTLE_RATES': {
+        'login': env('THROTTLE_LOGIN', default='10/min'),
+        'otp': env('THROTTLE_OTP', default='10/min'),
+        'email_send': env('THROTTLE_EMAIL_SEND', default='5/min'),
+    },
+    # Render's proxy appends the real client IP last in X-Forwarded-For; trusting only that entry
+    # stops attackers from dodging the limits with a forged header.
+    'NUM_PROXIES': env.int('NUM_PROXIES', default=1),
 }
 
 # JWT Settings
@@ -217,6 +226,24 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='AURAK Tutoring Center <a
 
 # Frontend URL for password reset links
 FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
+
+# Reset links say they expire in 24 hours, so make that true (Django's default is 3 days).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+
+# Production hardening. Render terminates HTTPS at its proxy and forwards the original scheme.
+# Render sets RENDER on its hosts; locally the site runs on plain http, where secure-only cookies would break admin login.
+if not DEBUG and (os.environ.get('RENDER') or env.bool('FORCE_HTTPS_SETTINGS', default=False)):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=60 * 60 * 24 * 30)
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
+
+# Uploads above this go to a temp file instead of memory; the view itself caps photos at 5MB.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 # ImgBB Configuration for image uploads
 IMGBB_API_KEY = env('IMGBB_API_KEY', default='')

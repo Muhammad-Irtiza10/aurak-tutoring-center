@@ -1,9 +1,18 @@
+import logging
+
 from rest_framework import viewsets, status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from .security import (
+    EmailSendThrottle, LoginThrottle, OtpThrottle, generate_otp, hash_registration_password,
+    is_password_hash, otp_matches, sniff_image_type,
+)
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.conf import settings
@@ -13,9 +22,18 @@ import requests
 import base64
 from .models import User, StudentProfile, TutorProfile
 from .serializers import (
-    UserSerializer, StudentProfileSerializer, TutorProfileSerializer, 
-    RegisterSerializer, StudentRegistrationSerializer, TutorRegistrationSerializer
+    UserSerializer, StudentProfileSerializer, TutorProfileSerializer,
+    StudentRegistrationSerializer, TutorRegistrationSerializer
 )
+
+
+logger = logging.getLogger(__name__)
+
+
+def _set_registration_password(user, stored):
+    """Registration passwords are stored hashed; older pending records may still hold raw text."""
+    user.password = stored if is_password_hash(stored) else make_password(stored)
+    user.save(update_fields=["password"])
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -38,29 +56,29 @@ class TutorProfileViewSet(viewsets.ModelViewSet):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([EmailSendThrottle])
 def register_student(request):
     """Register a new student - Step 1: Send OTP to email"""
     from .models import PendingRegistration
     from datetime import timedelta
     from django.utils import timezone
-    import random
-    
+
     serializer = StudentRegistrationSerializer(data=request.data)
     if not serializer.is_valid():
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
     # Check if email already exists in User model
     email = serializer.validated_data['email']
     if User.objects.filter(email=email).exists():
-        return Response({"email": ["User with this email already exists."]}, 
+        return Response({"email": ["User with this email already exists."]},
                        status=status.HTTP_400_BAD_REQUEST)
-    
-    # Generate 6-digit OTP
-    otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
-    
-    # Store registration data temporarily (remove password2, keep password for later)
+
+    otp = generate_otp()
+
+    # Store registration data temporarily (remove password2, keep only a hash of the password)
     registration_data = serializer.validated_data.copy()
     registration_data.pop('password2', None)
+    registration_data = hash_registration_password(registration_data)
     
     # Delete any existing pending registration for this email
     PendingRegistration.objects.filter(email=email).delete()
@@ -105,6 +123,7 @@ AURAK Tutoring Center
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([OtpThrottle])
 def verify_student_otp(request):
     """Verify OTP and create student account"""
     from .models import PendingRegistration
@@ -129,26 +148,26 @@ def verify_student_otp(request):
         return Response({"error": "OTP has expired. Please register again."}, 
                        status=status.HTTP_400_BAD_REQUEST)
     
-    # Check if OTP matches
-    if pending.otp != otp:
-        return Response({"error": "Invalid OTP. Please try again."}, 
+    if not otp_matches(pending, otp):
+        return Response({"error": "Invalid OTP. Please try again."},
                        status=status.HTTP_400_BAD_REQUEST)
-    
+
     # OTP is valid - create the user account
     registration_data = pending.registration_data
-    
+
     # Create user
     user = User.objects.create_user(
         username=registration_data['username'],
         email=registration_data['email'],
-        password=registration_data['password'],
+        password=None,
         first_name=registration_data['first_name'],
         last_name=registration_data['last_name'],
         role='STUDENT',
         gender=registration_data.get('gender', ''),
         phone=registration_data.get('phone', '')
     )
-    
+    _set_registration_password(user, registration_data['password'])
+
     # Create student profile
     StudentProfile.objects.create(
         user=user,
@@ -171,14 +190,14 @@ def verify_student_otp(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([EmailSendThrottle])
 def register_tutor(request):
     """Register a new tutor - Step 1: Send OTP to email"""
     from .models import PendingRegistration
     from .serializers import TutorRegistrationSerializer
     from datetime import timedelta
     from django.utils import timezone
-    import random
-    
+
     # Validate the data
     serializer = TutorRegistrationSerializer(data=request.data)
     if not serializer.is_valid():
@@ -190,13 +209,13 @@ def register_tutor(request):
         return Response({"email": ["User with this email already exists."]}, 
                        status=status.HTTP_400_BAD_REQUEST)
     
-    # Generate 6-digit OTP
-    otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
-    
-    # Store registration data temporarily (remove password2, keep password for later)
+    otp = generate_otp()
+
+    # Store registration data temporarily (remove password2, keep only a hash of the password)
     registration_data = serializer.validated_data.copy()
     registration_data.pop('password2', None)
-    
+    registration_data = hash_registration_password(registration_data)
+
     # Delete any existing pending registration for this email
     PendingRegistration.objects.filter(email=email).delete()
     
@@ -242,6 +261,7 @@ AURAK Tutoring Center
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([OtpThrottle])
 def verify_tutor_otp(request):
     """Verify OTP and create tutor registration request for manager approval"""
     from .models import PendingRegistration, ChangeRequest
@@ -266,11 +286,10 @@ def verify_tutor_otp(request):
         return Response({"error": "OTP has expired. Please register again."}, 
                        status=status.HTTP_400_BAD_REQUEST)
     
-    # Check if OTP matches
-    if pending.otp != otp:
-        return Response({"error": "Invalid OTP. Please try again."}, 
+    if not otp_matches(pending, otp):
+        return Response({"error": "Invalid OTP. Please try again."},
                        status=status.HTTP_400_BAD_REQUEST)
-    
+
     # OTP is valid - create change request for manager approval
     registration_data = pending.registration_data
     
@@ -292,20 +311,7 @@ def verify_tutor_otp(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
-def register(request):
-    """Legacy register endpoint - keeping for backward compatibility"""
-    serializer = RegisterSerializer(data=request.data)
-    if serializer.is_valid():
-        user = serializer.save()
-        return Response({
-            "user": UserSerializer(user).data,
-            "message": "User registered successfully"
-        }, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
 def login(request):
     """
     Custom login endpoint that accepts email and password
@@ -356,6 +362,7 @@ def me(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([EmailSendThrottle])
 def forgot_password(request):
     """
     Request password reset email
@@ -422,6 +429,7 @@ AURAK Tutoring Center Team
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
 def reset_password(request):
     """
     Reset password using token from email
@@ -436,12 +444,6 @@ def reset_password(request):
             'error': 'Please provide uid, token, and new password'
         }, status=status.HTTP_400_BAD_REQUEST)
     
-    # Validate password strength
-    if len(new_password) < 8:
-        return Response({
-            'error': 'Password must be at least 8 characters long'
-        }, status=status.HTTP_400_BAD_REQUEST)
-    
     try:
         # Decode user ID
         user_id = force_str(urlsafe_base64_decode(uid))
@@ -450,13 +452,18 @@ def reset_password(request):
         return Response({
             'error': 'Invalid reset link'
         }, status=status.HTTP_400_BAD_REQUEST)
-    
+
     # Verify token
     if not default_token_generator.check_token(user, token):
         return Response({
             'error': 'Invalid or expired reset link'
         }, status=status.HTTP_400_BAD_REQUEST)
-    
+
+    try:
+        validate_password(new_password, user=user)
+    except DjangoValidationError as error:
+        return Response({'error': ' '.join(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
     # Set new password
     user.set_password(new_password)
     user.save()
@@ -734,7 +741,7 @@ def get_pending_requests(request):
                 'tutor_email': tutor_email,
                 'change_type': req.change_type,
                 'old_data': {},
-                'new_data': req.new_data,
+                'new_data': {k: v for k, v in req.new_data.items() if k not in ('password', 'password2')},
                 'created_at': req.created_at.isoformat(),
             }
             data.append(formatted_data)
@@ -804,14 +811,15 @@ def approve_change_request(request, request_id):
         user = User.objects.create_user(
             username=new_data['username'],
             email=new_data['email'],
-            password=new_data['password'],
+            password=None,
             first_name=new_data['first_name'],
             last_name=new_data['last_name'],
             gender=new_data.get('gender', ''),
             phone=new_data.get('phone', ''),
             role='TUTOR'
         )
-        
+        _set_registration_password(user, new_data['password'])
+
         # Create tutor profile
         TutorProfile.objects.create(
             user=user,
@@ -901,10 +909,11 @@ def approve_change_request(request, request_id):
                     granularity_minutes=15
                 )
     
-    # Mark as approved
+    # Mark as approved; the password is no longer needed on the request
     change_request.status = 'APPROVED'
     change_request.reviewed_at = timezone.now()
     change_request.reviewed_by = user
+    change_request.new_data = {k: v for k, v in new_data.items() if k not in ('password', 'password2')}
     change_request.save()
     
     # Send approval email to tutor
@@ -987,6 +996,7 @@ def reject_change_request(request, request_id):
     change_request.reviewed_at = timezone.now()
     change_request.reviewed_by = user
     change_request.rejection_reason = rejection_reason
+    change_request.new_data = {k: v for k, v in change_request.new_data.items() if k not in ('password', 'password2')}
     change_request.save()
     
     # Send rejection email to tutor
@@ -1047,14 +1057,14 @@ def upload_profile_picture(request):
         return Response({'error': 'No photo file provided'}, status=status.HTTP_400_BAD_REQUEST)
     
     photo = request.FILES['photo']
-    
-    # Validate file size (max 32MB - ImgBB limit)
-    if photo.size > 32 * 1024 * 1024:
-        return Response({'error': 'File size must be less than 32MB'}, status=status.HTTP_400_BAD_REQUEST)
-    
-    # Validate file type
-    allowed_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/gif']
-    if photo.content_type not in allowed_types:
+
+    if photo.size > 5 * 1024 * 1024:
+        return Response({'error': 'File size must be less than 5MB'}, status=status.HTTP_400_BAD_REQUEST)
+
+    # Check the file's actual bytes; the browser-reported content type can be forged
+    image_type = sniff_image_type(photo.read(16))
+    photo.seek(0)
+    if not image_type:
         return Response({'error': 'Only JPEG, PNG, WebP, and GIF images are allowed'}, status=status.HTTP_400_BAD_REQUEST)
     
     # Check if API key is configured
@@ -1071,10 +1081,10 @@ def upload_profile_picture(request):
         payload = {
             'key': api_key,
             'image': image_data,
-            'name': f'user_{request.user.id}_{photo.name}'
+            'name': f'user_{request.user.id}.{image_type}'
         }
-        
-        response = requests.post(url, data=payload)
+
+        response = requests.post(url, data=payload, timeout=30)
         
         if response.status_code != 200:
             raise Exception(f'ImgBB API error: {response.text}')
@@ -1108,9 +1118,10 @@ def upload_profile_picture(request):
             'user': serializer.data
         }, status=status.HTTP_200_OK)
         
-    except Exception as e:
+    except Exception:
+        logger.exception("Profile picture upload failed for user %s", request.user.id)
         return Response({
-            'error': f'Failed to upload image: {str(e)}'
+            'error': 'Failed to upload image. Please try again later.'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 

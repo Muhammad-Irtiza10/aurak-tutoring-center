@@ -21,6 +21,12 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
     ordering_fields = ['start_at', 'end_at']
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
+    def get_permissions(self):
+        # Raw create/edit/delete is for admins only; tutors and managers use the block and custom-slot actions.
+        if self.action in ('create', 'update', 'partial_update', 'destroy'):
+            return [permissions.IsAdminUser()]
+        return super().get_permissions()
+
     def get_queryset(self):
         """Show only future slots that are open"""
         queryset = AvailabilitySlot.objects.filter(
@@ -321,6 +327,8 @@ class BookingViewSet(viewsets.ModelViewSet):
     search_fields = ['course__name']
     ordering_fields = ['start_at', 'end_at']
     permission_classes = [permissions.IsAuthenticated]
+    # Bookings change only through the cancel/confirm/mark-completed actions, never by direct edit or delete.
+    http_method_names = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):
         """Filter bookings based on user role"""
@@ -348,30 +356,29 @@ class BookingViewSet(viewsets.ModelViewSet):
         slot_id = self.request.data.get('slot')
         additional_students = self.request.data.get('additional_students', [])
         
-        # Find tutor user
-        try:
-            tutor = User.objects.get(id=tutor_id, role='TUTOR')
-        except User.DoesNotExist:
-            from rest_framework.exceptions import ValidationError
-            raise ValidationError({'tutor': 'Invalid tutor ID'})
-        
-        # Find or create slot if not provided
+        from rest_framework.exceptions import ValidationError
+
         if not slot_id:
-            from rest_framework.exceptions import ValidationError
             raise ValidationError({'slot': 'Slot ID is required'})
-        
+
+        # The tutor always comes from the slot, so a booking can't be attached to someone else's slot
+        slot = serializer.validated_data['slot']
+        tutor = slot.tutor
+        if tutor_id and str(tutor_id) != str(tutor.id):
+            raise ValidationError({'tutor': 'This slot belongs to a different tutor'})
+
         # Get course for email
         from catalog.models import Course
         try:
             course = Course.objects.get(id=course_id)
         except Course.DoesNotExist:
-            from rest_framework.exceptions import ValidationError
             raise ValidationError({'course': 'Invalid course ID'})
-        
+
         # Create main booking
         booking = serializer.save(
             student=self.request.user,
-            tutor=tutor
+            tutor=tutor,
+            status='CONFIRMED',
         )
         
         # Create bookings for additional students
@@ -577,8 +584,13 @@ AURAK Tutoring Center System
                 status=http_status.HTTP_400_BAD_REQUEST
             )
         
-        # Get actual duration from request (only for tutors)
+        # Actual duration feeds tutor-hours reporting, so only the tutor may set it
         actual_duration = request.data.get('actual_duration_minutes')
+        if actual_duration is not None and request.user != booking.tutor:
+            return Response(
+                {'detail': 'Only the tutor can record the session duration'},
+                status=http_status.HTTP_403_FORBIDDEN
+            )
         if actual_duration is not None:
             try:
                 actual_duration = int(actual_duration)

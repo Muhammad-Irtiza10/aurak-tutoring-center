@@ -17,11 +17,13 @@ class ReviewViewSet(viewsets.ModelViewSet):
     ordering_fields = ['created_at', 'rating']
     ordering = ['-created_at']  # Default to newest first
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
-    
+    # Reviews can be read and posted; editing or deleting them is left to the admin site.
+    http_method_names = ['get', 'post', 'head', 'options']
+
     def perform_create(self, serializer):
         """Create a review and ensure proper validation"""
-        # The serializer's validate method will handle all checks
-        serializer.save()
+        # The serializer checks the booking; the reviewed tutor always comes from that booking.
+        serializer.save(tutor=serializer.validated_data['booking'].tutor)
     
     @action(detail=False, methods=['get'], url_path='check-reviewed')
     def check_reviewed(self, request):

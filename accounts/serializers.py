@@ -127,32 +127,6 @@ class TutorRegistrationSerializer(serializers.ModelSerializer):
         
         return user
 
-class RegisterSerializer(serializers.ModelSerializer):
-    """Legacy serializer - keeping for backward compatibility"""
-    password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
-    password2 = serializers.CharField(write_only=True, required=True)
-    
-    class Meta:
-        model = User
-        fields = ['username', 'email', 'password', 'password2', 'first_name', 'last_name', 'role', 'gender', 'phone']
-        
-    def validate(self, attrs):
-        if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError({"password": "Password fields didn't match."})
-        return attrs
-    
-    def create(self, validated_data):
-        validated_data.pop('password2')
-        user = User.objects.create_user(**validated_data)
-        
-        # Create profile based on role
-        if user.role == 'STUDENT':
-            StudentProfile.objects.create(user=user)
-        elif user.role == 'TUTOR':
-            TutorProfile.objects.create(user=user)
-            
-        return user
-
 class StudentProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer()
     class Meta:

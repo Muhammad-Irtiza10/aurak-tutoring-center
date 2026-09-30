@@ -31,6 +31,7 @@ class PendingRegistration(models.Model):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES)
     registration_data = models.JSONField(help_text="Temporary storage for registration form data")
     otp = models.CharField(max_length=6)
+    attempts = models.PositiveSmallIntegerField(default=0, help_text="Wrong OTP guesses so far")
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(help_text="OTP expiration time (10 minutes from creation)")
     
@@ -38,7 +39,7 @@ class PendingRegistration(models.Model):
         ordering = ['-created_at']
     
     def __str__(self):
-        return f"{self.email} ({self.role}) - OTP: {self.otp}"
+        return f"{self.email} ({self.role})"
 
 
 class ChangeRequest(models.Model):

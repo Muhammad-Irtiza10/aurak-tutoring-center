@@ -3,7 +3,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     UserViewSet, StudentProfileViewSet, TutorProfileViewSet, 
-    register, register_student, register_tutor, login, me,
+    register_student, register_tutor, login, me,
     forgot_password, reset_password, update_profile, update_tutor_info,
     update_tutor_courses, manage_weekly_availability, get_my_courses,
     get_pending_requests, approve_change_request, reject_change_request,
@@ -18,7 +18,6 @@ router.register(r'tutors', TutorProfileViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
-    path('register/', register, name='register'),  # Legacy
     path('register/student/', register_student, name='register-student'),
     path('register/tutor/', register_tutor, name='register-tutor'),
     path('verify-otp/student/', verify_student_otp, name='verify-student-otp'),

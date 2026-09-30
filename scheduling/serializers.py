@@ -35,7 +35,7 @@ class BookingSerializer(serializers.ModelSerializer):
             'course', 'subject', 'slot', 'start_at', 'end_at', 
             'status', 'cancel_reason', 'created_at', 'additional_students'
         ]
-        read_only_fields = ['student', 'student_name', 'tutor_id', 'tutor_name', 'subject', 'created_at']
+        read_only_fields = ['student', 'student_name', 'tutor_id', 'tutor_name', 'subject', 'created_at', 'status', 'cancel_reason']
     
     def get_student_name(self, obj):
         if obj.student:
@@ -54,6 +54,12 @@ class BookingSerializer(serializers.ModelSerializer):
 
         if start and start <= timezone.now():
             raise serializers.ValidationError("Booking must be in the future.")
+
+        if slot and not self.instance:
+            if slot.status != 'OPEN':
+                raise serializers.ValidationError("This slot is no longer available.")
+            if start and end and (start < slot.start_at or end > slot.end_at or end <= start):
+                raise serializers.ValidationError("The booking time must fall within the selected slot.")
 
         if slot and start and end:
             overlapping = Booking.objects.filter(
