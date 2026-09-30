@@ -225,6 +225,41 @@ class BookingReviewSlotSecurityTests(SecurityTestCase):
         self.assertTrue(AvailabilitySlot.objects.filter(pk=self.slot.pk).exists())
 
 
+class PublishedPasswordAndAdminTests(SecurityTestCase):
+    def test_accounts_with_published_passwords_are_locked(self):
+        from django.core.management import call_command
+
+        leaked = User.objects.create_user(username="old", email="old@example.com", password="password123", role="TUTOR")
+        safe = User.objects.create_user(username="safe", email="safe@example.com", password=STRONG, role="STUDENT")
+        call_command("lock_default_passwords", verbosity=0, stdout=__import__("io").StringIO())
+
+        leaked.refresh_from_db()
+        safe.refresh_from_db()
+        self.assertFalse(leaked.has_usable_password())
+        self.assertTrue(safe.check_password(STRONG))
+        denied = self.client.post("/api/accounts/login/", {"email": "old@example.com", "password": "password123"}, format="json")
+        self.assertEqual(denied.status_code, 401)
+        allowed = self.client.post("/api/accounts/login/", {"email": "safe@example.com", "password": STRONG}, format="json")
+        self.assertEqual(allowed.status_code, 200)
+
+    def test_admin_login_is_rate_limited(self):
+        from django.test import Client
+
+        browser = Client()
+        codes = [browser.post("/admin/login/", {"username": "admin", "password": "wrong"}).status_code for _ in range(11)]
+        self.assertEqual(codes[:10], [200] * 10)
+        self.assertEqual(codes[10], 429)
+
+    def test_admin_login_still_works(self):
+        from django.test import Client
+
+        User.objects.create_superuser(username="boss", email="boss@example.com", password=STRONG, role="ADMIN")
+        browser = Client()
+        response = browser.post("/admin/login/?next=/admin/", {"username": "boss", "password": STRONG})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(browser.get("/admin/").status_code, 200)
+
+
 class UploadSecurityTests(SecurityTestCase):
     def test_non_image_disguised_as_png_is_rejected(self):
         user = User.objects.create_user(username="s", email="s@example.com", password="pw", role="STUDENT")

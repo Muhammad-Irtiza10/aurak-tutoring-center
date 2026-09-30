@@ -16,7 +16,7 @@ from reviews.models import Review
 
 def migrate_data():
     # First, get the Neon connection string
-    neon_url = "postgres://neondb_owner:npg_H10PsijtJDOa@ep-divine-unit-a1xwh52k-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
+    neon_url = os.environ["NEON_DATABASE_URL"]  # never commit the connection string
     
     print("=" * 60)
     print("STEP 1: Collecting data from local database...")
@@ -106,7 +106,7 @@ def migrate_data():
                 created = False
             else:
                 user = User.objects.create(**user_data)
-                user.set_password('password123')  # Default password
+                user.set_unusable_password()  # users set their own via 'Forgot password'
                 user.save()
                 print(f"✓ Created user: {user.email}")
                 created = True

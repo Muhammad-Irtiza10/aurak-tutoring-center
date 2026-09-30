@@ -36,6 +36,22 @@ class EmailSendThrottle(_IPRateThrottle):
     scope = "email_send"
 
 
+class AdminLoginThrottle(_IPRateThrottle):
+    scope = "login"
+
+
+def throttled_admin_login(request, extra_context=None):
+    """The Django admin login shares the API login limit, so /admin/ can't be used to brute-force passwords."""
+    from django.contrib import admin
+    from django.http import HttpResponse
+
+    if request.method == "POST":
+        throttle = AdminLoginThrottle()
+        if not throttle.allow_request(request, None):
+            return HttpResponse("Too many login attempts. Please wait a minute and try again.", status=429)
+    return admin.site.login(request, extra_context)
+
+
 def generate_otp():
     return f"{secrets.randbelow(1_000_000):06d}"
 

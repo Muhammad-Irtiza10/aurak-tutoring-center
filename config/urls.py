@@ -17,7 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from accounts.security import throttled_admin_login
+
 urlpatterns = [
+    path('admin/login/', throttled_admin_login),
     path('admin/', admin.site.urls),
     path('api/accounts/', include('accounts.urls')),
     path('api/catalog/', include('catalog.urls')),
