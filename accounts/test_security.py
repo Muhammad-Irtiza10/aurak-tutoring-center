@@ -112,6 +112,27 @@ class LoginAndResetSecurityTests(SecurityTestCase):
         ]
         self.assertEqual(codes[10], 429)
 
+    def test_limit_holds_behind_cloudflare_with_rotating_edge_ips(self):
+        from django.test import override_settings
+
+        with override_settings(CLIENT_IP_HEADER="HTTP_CF_CONNECTING_IP"):
+            codes = [
+                self.client.post("/api/accounts/login/", {"email": "x@example.com", "password": "x"}, format="json",
+                                 HTTP_X_FORWARDED_FOR=f"198.51.100.20, 172.64.0.{i}",
+                                 HTTP_CF_CONNECTING_IP="198.51.100.20").status_code
+                for i in range(11)
+            ]
+        self.assertEqual(codes[:10], [401] * 10)
+        self.assertEqual(codes[10], 429)
+
+    def test_cloudflare_header_ignored_when_not_configured(self):
+        codes = [
+            self.client.post("/api/accounts/login/", {"email": "x@example.com", "password": "x"}, format="json",
+                             HTTP_CF_CONNECTING_IP=f"10.1.1.{i}").status_code
+            for i in range(11)
+        ]
+        self.assertEqual(codes[10], 429)
+
     def test_reset_rejects_weak_password(self):
         from django.contrib.auth.tokens import default_token_generator
         from django.utils.encoding import force_bytes

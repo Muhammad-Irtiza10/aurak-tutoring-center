@@ -232,6 +232,10 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
 # Rate-limit counters must be shared by all gunicorn workers on Render, otherwise each worker counts
 # separately and the limits multiply. The table is created by `createcachetable` in build.sh.
+# Render serves the site through Cloudflare, which overwrites CF-Connecting-IP with the real visitor IP.
+# Outside Render nothing guarantees that, so the header is not trusted there.
+CLIENT_IP_HEADER = env('CLIENT_IP_HEADER', default='HTTP_CF_CONNECTING_IP' if os.environ.get('RENDER') else '')
+
 if os.environ.get('RENDER'):
     CACHES = {
         'default': {

@@ -1,5 +1,6 @@
 import secrets
 
+from django.conf import settings
 from django.contrib.auth.hashers import identify_hasher, make_password
 from rest_framework.throttling import SimpleRateThrottle
 
@@ -8,6 +9,16 @@ MAX_OTP_ATTEMPTS = 5
 
 class _IPRateThrottle(SimpleRateThrottle):
     """Throttle by client IP even when a token is sent, so a logged-in attacker can't bypass it."""
+
+    def get_ident(self, request):
+        # Behind Cloudflare the last X-Forwarded-For hop is a rotating Cloudflare edge IP, so use the
+        # header Cloudflare sets to the real client IP. Only trusted when the setting says a CDN is in front.
+        header = getattr(settings, "CLIENT_IP_HEADER", None)
+        if header:
+            value = request.META.get(header, "").strip()
+            if value:
+                return value
+        return super().get_ident(request)
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
