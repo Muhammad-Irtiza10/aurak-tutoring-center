@@ -36,12 +36,12 @@ This guide explains how to test the new manager approval workflow for tutor prof
 
 ### Admin Account
 - Email: `admin@aurak.ac.ae`
-- Password: `admin123`
+- Password: the DJANGO_SUPERUSER_PASSWORD you set
 - Role: ADMIN
 
 ### Manager Account
 - Email: `manager@aurak.ac.ae`
-- Password: `manager123`
+- Password: the MANAGER_PASSWORD you set
 - Role: MANAGER
 - Login URL: http://localhost:5173/manager/login
 
@@ -76,7 +76,7 @@ npm run dev
 1. Navigate to http://localhost:5173/manager/login
 2. Login with manager credentials:
    - Email: `manager@aurak.ac.ae`
-   - Password: `manager123`
+   - Password: the MANAGER_PASSWORD you set
 3. **Expected Result**: Redirected to `/manager/dashboard`
 
 ### Step 5: Test Manager Dashboard
@@ -224,7 +224,7 @@ from accounts.models import User
 User.objects.create_user(
     username='manager',
     email='manager@aurak.ac.ae',
-    password='manager123',
+    password='<choose-a-strong-password>',
     first_name='Manager',
     last_name='User',
     role='MANAGER'

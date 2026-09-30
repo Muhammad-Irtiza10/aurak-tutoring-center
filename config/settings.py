@@ -157,7 +157,6 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-EMAIL_BACKEND = env('EMAIL_BACKEND')
 TIME_ZONE = env('TIME_ZONE', default='Asia/Dubai')
 USE_TZ = True
 
@@ -196,20 +195,24 @@ SIMPLE_JWT = {
 }
 
 
-# Email Configuration - REAL EMAIL SENDING via Gmail
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'tutorbot10@gmail.com'  # ← YOUR Gmail address
-EMAIL_HOST_PASSWORD = 'cbvz puic ybtj jssi'  # ← Paste the 16-char password from Step 2 (remove spaces)
-DEFAULT_FROM_EMAIL = 'AURAK Tutoring Center <noreply@aurak.tutoring>'
+# Email - all credentials come from environment variables, never from code.
+# With BREVO_API_KEY set, mail goes out over HTTPS (Render's free tier blocks SMTP ports);
+# otherwise EMAIL_BACKEND decides (SMTP via Gmail locally, or the console backend for testing).
+BREVO_API_KEY = env('BREVO_API_KEY', default='')
+EMAIL_BACKEND = (
+    'accounts.email_backend.BrevoEmailBackend' if BREVO_API_KEY
+    else env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+)
+EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
+EMAIL_PORT = env.int('EMAIL_PORT', default=587)
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_TIMEOUT = env.int('EMAIL_TIMEOUT', default=15)
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='AURAK Tutoring Center <tutorbot10@gmail.com>')
 
 # Frontend URL for password reset links
 FRONTEND_URL = env('FRONTEND_URL', default='http://localhost:5173')
-
-# For development/testing (prints to console instead):
-# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # ImgBB Configuration for image uploads
 IMGBB_API_KEY = env('IMGBB_API_KEY', default='')

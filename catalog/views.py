@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import SAFE_METHODS, AllowAny, BasePermission
 from .models import Course, Language, TutorLanguage, Teaches
 from .serializers import (
     CourseSerializer, LanguageSerializer, TutorLanguageSerializer, 
@@ -15,9 +15,15 @@ from .serializers import (
 from accounts.models import TutorProfile
 
 
+class IsStaffOrReadOnly(BasePermission):
+    def has_permission(self, request, view):
+        return request.method in SAFE_METHODS or bool(request.user and request.user.is_staff)
+
+
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
+    permission_classes = [IsStaffOrReadOnly]
     
     def get_queryset(self):
         queryset = Course.objects.all()
@@ -40,16 +46,19 @@ class CourseViewSet(viewsets.ModelViewSet):
 class LanguageViewSet(viewsets.ModelViewSet):
     queryset = Language.objects.all()
     serializer_class = LanguageSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
 class TutorLanguageViewSet(viewsets.ModelViewSet):
     queryset = TutorLanguage.objects.all()
     serializer_class = TutorLanguageSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
 class TeachesViewSet(viewsets.ModelViewSet):
     queryset = Teaches.objects.all()
     serializer_class = TeachesSerializer
+    permission_classes = [IsStaffOrReadOnly]
 
 
 @api_view(['GET'])

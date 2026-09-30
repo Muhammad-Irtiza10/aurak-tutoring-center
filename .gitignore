@@ -205,3 +205,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Database exports contain user emails, phones and password hashes - keep them out of git
+data_*.json

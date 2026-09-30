@@ -71,7 +71,7 @@ Added imports and routes:
 ### 4. Management Commands
 **New File: [accounts/management/commands/create_manager_user.py](accounts/management/commands/create_manager_user.py)**
 - Creates manager@aurak.ac.ae user with MANAGER role
-- Password: manager123
+- Password: set with the MANAGER_PASSWORD environment variable
 - Run with: `python manage.py create_manager_user`
 
 ### 5. Documentation
@@ -100,7 +100,7 @@ Added imports and routes:
 
 ### For Managers
 1. Manager navigates to `/manager/login` (separate from main site)
-2. Logs in with manager@aurak.ac.ae / manager123
+2. Logs in with manager@aurak.ac.ae and the MANAGER_PASSWORD you set
 3. Sees dashboard with pending requests table
 4. Each request shows:
    - Change type (Profile, Tutor Info, Courses, or Availability)

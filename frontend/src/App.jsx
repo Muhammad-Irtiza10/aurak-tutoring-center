@@ -1582,7 +1582,7 @@ function TutorDashboard() {
     
     try {
       // Use the custom backend action
-      const response = await fetch(`http://localhost:8000/api/scheduling/bookings/${selectedCompletionBooking.id}/mark-completed/`, {
+      const response = await fetch(`${API_BASE_URL}/api/scheduling/bookings/${selectedCompletionBooking.id}/mark-completed/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -3241,7 +3241,7 @@ function Account() {
     
     try {
       // Use the custom backend action
-      const response = await fetch(`http://localhost:8000/api/scheduling/bookings/${selectedCompletionBooking.id}/mark-completed/`, {
+      const response = await fetch(`${API_BASE_URL}/api/scheduling/bookings/${selectedCompletionBooking.id}/mark-completed/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

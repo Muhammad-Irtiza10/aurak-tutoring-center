@@ -6,7 +6,7 @@ Web application for AURAK’s tutoring center — built with Django and PostgreS
 - Tutors can now request changes to their profile, courses, bio, and availability
 - All tutor changes require manager approval before taking effect
 - Manager dashboard at `/manager/login` for reviewing and approving/rejecting requests
-- Manager credentials: `manager@aurak.ac.ae` / `manager123`
+- Manager credentials: `manager@aurak.ac.ae` with the password from the `MANAGER_PASSWORD` environment variable
 - See [MANAGER_APPROVAL_TESTING_GUIDE.md](MANAGER_APPROVAL_TESTING_GUIDE.md) for full details
 
 ### Password Reset Feature

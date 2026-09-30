@@ -3,7 +3,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     UserViewSet, StudentProfileViewSet, TutorProfileViewSet, 
-    register, register_student, register_tutor, login, me, import_data,
+    register, register_student, register_tutor, login, me,
     forgot_password, reset_password, update_profile, update_tutor_info,
     update_tutor_courses, manage_weekly_availability, get_my_courses,
     get_pending_requests, approve_change_request, reject_change_request,
@@ -26,7 +26,6 @@ urlpatterns = [
     path('login/', login, name='login'),  # Custom email-based login
     path('me/', me, name='me'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('import-data/', import_data, name='import-data'),  # Temporary data import
     path('forgot-password/', forgot_password, name='forgot-password'),
     path('reset-password/', reset_password, name='reset-password'),
     path('update-profile/', update_profile, name='update-profile'),

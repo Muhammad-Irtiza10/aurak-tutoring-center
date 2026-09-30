@@ -19,7 +19,7 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_fields = ['tutor', 'status']
     ordering_fields = ['start_at', 'end_at']
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
         """Show only future slots that are open"""
