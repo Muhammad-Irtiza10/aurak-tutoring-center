@@ -26,7 +26,7 @@ class _FakeResponse:
 @override_settings(
     EMAIL_BACKEND="accounts.email_backend.BrevoEmailBackend",
     BREVO_API_KEY="test-key",
-    DEFAULT_FROM_EMAIL="AURAK Tutoring Center <tutorbot10@gmail.com>",
+    DEFAULT_FROM_EMAIL="AURAK Tutoring Center <auraktutoring.noreply@gmail.com>",
 )
 class BrevoEmailBackendTests(TestCase):
     def test_sends_through_brevo_with_verified_sender(self):
@@ -41,7 +41,7 @@ class BrevoEmailBackendTests(TestCase):
         payload = json.loads(request.data)
         self.assertEqual(request.full_url, "https://api.brevo.com/v3/smtp/email")
         self.assertEqual(request.get_header("Api-key"), "test-key")
-        self.assertEqual(payload["sender"], {"email": "tutorbot10@gmail.com", "name": "AURAK Tutoring Center"})
+        self.assertEqual(payload["sender"], {"email": "auraktutoring.noreply@gmail.com", "name": "AURAK Tutoring Center"})
         self.assertEqual(payload["to"], [{"email": "student@example.com"}])
         self.assertEqual(payload["subject"], "Reset")
         self.assertEqual(payload["textContent"], "Plain body")
